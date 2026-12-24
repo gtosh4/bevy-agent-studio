@@ -1,0 +1,47 @@
+FROM fedora:45
+
+# Pinned to match the host toolchain; bump deliberately, not incidentally.
+ARG RUST_VERSION=1.98.1
+
+# Build deps for Bevy on Linux (alsa, udev, wayland, X11), plus the two Vulkan
+# paths: mesa-vulkan-drivers supplies lavapipe (deterministic CPU rendering for
+# golden-image tests), while the NVIDIA ICD is injected at run time by CDI.
+RUN dnf -y install --setopt=install_weak_deps=False \
+        gcc gcc-c++ clang lld mold make pkgconf-pkg-config \
+        alsa-lib-devel systemd-devel \
+        wayland-devel libxkbcommon-devel \
+        libX11-devel libXcursor-devel libXrandr-devel libXi-devel libXinerama-devel \
+        vulkan-loader vulkan-tools mesa-vulkan-drivers \
+        git just ffmpeg-free python3 xz \
+    && dnf clean all
+
+ENV RUSTUP_HOME=/usr/local/rustup \
+    CARGO_HOME=/cargo \
+    PATH=/cargo/bin:/usr/local/rustup/bin:/usr/local/cargo-bin:$PATH
+
+RUN curl -sSfL https://sh.rustup.rs \
+      | sh -s -- -y --no-modify-path --profile minimal \
+            --default-toolchain "${RUST_VERSION}" \
+            --component rustfmt,clippy,rust-src \
+    && ln -s /usr/local/rustup/bin/* /usr/local/bin/ \
+    && rustup target add wasm32-unknown-unknown
+
+# Prebuilt binary; compiling nextest from source in an image layer is wasteful.
+RUN mkdir -p /usr/local/cargo-bin \
+    && curl -LsSf https://get.nexte.st/latest/linux | tar zxf - -C /usr/local/cargo-bin
+
+# Fallback cargo config, used only when the host CARGO_HOME is not mounted over
+# it. `-fuse-ld=mold` is resolved through PATH deliberately: the host's mold is
+# a brew build at another absolute path, and an absolute path here would change
+# the rustflags string and invalidate every artifact the host built.
+RUN mkdir -p /cargo && printf '%s\n' \
+    '[target.x86_64-unknown-linux-gnu]' \
+    'linker = "clang"' \
+    'rustflags = ["-C", "link-arg=-fuse-ld=mold"]' \
+    > /cargo/config.toml
+
+# World-writable so rootless podman with an arbitrary --userns mapping can build.
+RUN chmod -R 0777 /cargo
+
+WORKDIR /work
+CMD ["/bin/bash"]

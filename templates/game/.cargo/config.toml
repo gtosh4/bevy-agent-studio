@@ -1,0 +1,6 @@
+# `mold` is resolved through PATH, not by absolute path: the same flag string
+# must work on the host and inside the dev container, otherwise cargo treats
+# host-built and container-built artifacts as different and rebuilds the world.
+[target.x86_64-unknown-linux-gnu]
+linker = "clang"
+rustflags = ["-C", "link-arg=-fuse-ld=mold"]

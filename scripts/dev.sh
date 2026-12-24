@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Run a command inside the toolkit dev container.
+#
+#   scripts/dev.sh [--gpu|--cpu|--windowed] <command...>
+#
+#   --cpu       (default) lavapipe software Vulkan: deterministic, no GPU needed.
+#               This is what golden-image tests and CI must use.
+#   --gpu       Real host GPU. On a host with distrobox this goes through
+#               `distrobox enter`, which is the only integration that gets the
+#               NVIDIA Vulkan ICD working here: plain rootless podman + CDI
+#               passes NVML through but the ICD fails to initialise.
+#               Fast, real driver; screenshots are NOT byte-stable across hosts.
+#   --windowed  --gpu plus the host display, for an actually visible window.
+#
+# Engine: podman if present, else docker. Image is built on demand.
+set -euo pipefail
+
+IMAGE="${BEVY_DEV_IMAGE:-bevy-dev:latest}"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORKDIR="${BEVY_DEV_WORKDIR:-$PWD}"
+
+ENGINE="${BEVY_DEV_ENGINE:-}"
+if [[ -z $ENGINE ]]; then
+    if command -v podman >/dev/null 2>&1; then ENGINE=podman
+    elif command -v docker >/dev/null 2>&1; then ENGINE=docker
+    else echo "dev.sh: neither podman nor docker found" >&2; exit 1
+    fi
+fi
+
+MODE=cpu
+case "${1:-}" in
+    --gpu) MODE=gpu; shift ;;
+    --cpu) MODE=cpu; shift ;;
+    --windowed) MODE=windowed; shift ;;
+esac
+
+if ! "$ENGINE" image exists "$IMAGE" 2>/dev/null && ! "$ENGINE" image inspect "$IMAGE" >/dev/null 2>&1; then
+    echo "dev.sh: building $IMAGE ..." >&2
+    "$ENGINE" build -t "$IMAGE" -f "$REPO_ROOT/container/Containerfile" "$REPO_ROOT/container"
+fi
+
+# One build cache for every execution path: the host's registry and the repo's
+# own target dir. Both are reachable from the host, podman and distrobox, and
+# the linker flags below match what templates/game/.cargo/config.toml sets, so
+# artifacts are not rebuilt just because the build moved into the container.
+# The repo is mounted at its host path, not /work: cargo fingerprints embed the
+# manifest's absolute path, so a different mount point rebuilds everything the
+# host or distrobox already built.
+args=(run --rm -i --init
+      -v "$WORKDIR:$WORKDIR:z"
+      -v "$HOME/.cargo:/cargo:z"
+      -w "$WORKDIR"
+      # Rootless keep-id leaves the uid without a passwd entry, so HOME falls
+      # back to the cwd and Mesa drops its shader cache into the repo. Park it
+      # under target/ instead, where it is ignored and survives between runs.
+      -e HOME="$WORKDIR/target/devhome"
+      -e CARGO_TARGET_DIR="$WORKDIR/target"
+      -e CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=clang
+      -e CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS=-Clink-arg=-fuse-ld=mold)
+[[ -t 0 && -t 1 ]] && args+=(-t)
+
+# Named volumes are root-owned under rootless podman unless the user is mapped in.
+[[ $ENGINE == podman ]] && args+=(--userns=keep-id)
+
+# Real-GPU execution. distrobox is preferred because it wires up the host
+# NVIDIA userspace (ld.so paths included) in a way rootless podman + CDI does
+# not: with CDI alone, nvidia-smi works but vkCreateInstance finds no driver.
+run_on_gpu() {
+    local box="${BEVY_DEV_BOX:-bevyshot}"
+    if command -v distrobox >/dev/null 2>&1; then
+        if ! distrobox list 2>/dev/null | grep -qE "\| +$box +\|"; then
+            echo "dev.sh: creating distrobox '$box' from $IMAGE ..." >&2
+            distrobox create --image "$IMAGE" --name "$box" --nvidia --yes >&2
+        fi
+        # distrobox mangles --additional-flags "-w <dir>" into a path with a
+        # leading space, so change directory inside the container instead.
+        local cmd
+        printf -v cmd '%q ' "${@:-bash}"
+        exec distrobox enter "$box" -- bash -lc \
+            "cd $(printf '%q' "$WORKDIR") && \
+             export CARGO_TARGET_DIR=$(printf '%q' "$WORKDIR/target") \
+                    CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=clang \
+                    CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS=-Clink-arg=-fuse-ld=mold && \
+             exec $cmd"
+    fi
+    # Fallback for hosts where the container runtime's GPU support is complete.
+    if [[ $ENGINE == podman ]]; then
+        [[ -f /etc/cdi/nvidia.yaml || -f /var/run/cdi/nvidia.yaml ]] || {
+            echo "dev.sh: no distrobox and no CDI spec; run 'sudo nvidia-ctk cdi generate --output=/etc/cdi/nvidia.yaml'" >&2
+            exit 1
+        }
+        args+=(--device nvidia.com/gpu=all --security-opt=label=disable)
+    else
+        args+=(--gpus all)
+    fi
+    args+=(-e VK_ICD_FILENAMES=/etc/vulkan/icd.d/nvidia_icd.x86_64.json -e BEVY_HEADLESS=1)
+    exec "$ENGINE" "${args[@]}" "$IMAGE" "${@:-bash}"
+}
+
+case $MODE in
+    cpu)
+        # Force lavapipe so a present GPU cannot silently change rendering output.
+        args+=(-e VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+               -e WGPU_BACKEND=vulkan
+               -e BEVY_HEADLESS=1)
+        ;;
+    gpu|windowed)
+        # distrobox already shares the host display, so both modes are the same
+        # call; the app decides whether it opens a window.
+        run_on_gpu "$@"
+        ;;
+esac
+
+mkdir -p "$WORKDIR/target/devhome"
+exec "$ENGINE" "${args[@]}" "$IMAGE" "${@:-bash}"
