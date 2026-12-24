@@ -2,5 +2,7 @@
 tests/smoke/target
 tests/smoke/Cargo.lock
 /out
+__pycache__/
+.pytest_cache/
 *.log
 .DS_Store

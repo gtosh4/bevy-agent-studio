@@ -24,6 +24,22 @@ check nextest    cargo-nextest nextest --version
 check just       just          --version
 check ffmpeg     ffmpeg        -version
 
+echo "tooling"
+check python3 python3 --version
+if python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/mcp_check.py" >/dev/null 2>&1; then
+    ok markdown-outline "vendored MCP server answers over stdio"
+else
+    no markdown-outline "scripts/mcp_check.py failed"
+fi
+# Blender is optional: only the greybox asset pipeline needs it.
+if command -v blender >/dev/null 2>&1; then
+    ok blender "$(blender --version 2>&1 | head -1)"
+elif flatpak info org.blender.Blender >/dev/null 2>&1; then
+    ok blender "flatpak org.blender.Blender"
+else
+    printf '  opt   %-16s %s\n' blender "absent; greybox asset generation unavailable"
+fi
+
 echo "vulkan"
 if command -v vulkaninfo >/dev/null 2>&1; then
     devices=$(vulkaninfo --summary 2>/dev/null | grep -E 'deviceName' | sed 's/.*= //')

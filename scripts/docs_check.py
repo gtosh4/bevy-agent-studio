@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Mechanical validation of the docs/ and work/ corpora.
+
+Deliberately uses the *same* parser the agent navigates with
+(`tools/markdown-outline/server.py`), so a document that validates here is a
+document `md_outline` / `md_locate` / `md_grep` / `md_backlinks` see the same
+way. A second parser would drift from the first and the corpus would satisfy
+neither.
+
+This pass is mechanical only: front matter, ownership collisions, work-item
+lifecycle, reference direction. Judgement checks — does the doc still describe
+the code, is the decision still true — are an agent's job, not this script's.
+
+    scripts/docs_check.py [repo-root]
+
+Exits non-zero on errors. Warnings never fail the run.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "markdown-outline"))
+from server import parse_document  # noqa: E402
+
+DEFAULTS = {
+    # Areas are the coarse routing buckets for design docs. Projects override
+    # the list in .docs-check.json; an unknown area is an error so a typo
+    # cannot quietly create a new bucket.
+    "areas": ["premise", "systems", "world", "interface", "art", "engineering", "process"],
+    "max_lines": 400,
+    "docs_dir": "docs",
+    "work_dir": "work",
+}
+
+# md_locate searches headings and front matter only, so a heading is this
+# corpus's index entry. These carry no search terms and make a section
+# unfindable and uncitable; the words belong in the heading.
+VAGUE_HEADINGS = {
+    "overview", "notes", "details", "misc", "miscellaneous", "introduction",
+    "background", "other", "summary", "info", "information", "general", "stuff",
+}
+# Beyond this, a retrieved section carries more than the question needed.
+MAX_SECTION_LINES = 80
+MAX_HEADING_LEVEL = 4
+# The corpus cites by heading: *Hit resolution* in `combat.md`.
+CITATION_RE = re.compile(r"\*([^*\n]{2,160}?)\*[ \t]+in[ \t]+`(?:docs/)?([A-Za-z0-9._/-]+\.md)`")
+
+WORK_KINDS = {"task", "epic", "decision"}
+WORK_STATUSES = ["proposed", "planned", "approved", "active", "review", "parked"]
+DOC_STATUSES = {"living", "draft", "spec", "generated"}
+DECISION_STATUSES = {"decided", "superseded"}
+GENERATED_MARKER = "<!-- generated"
+
+
+def normalise_heading(title: str) -> str:
+    return re.sub(r"[^a-z0-9 ]+", "", title.lower()).strip()
+
+
+class Report:
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+        self.warnings: list[str] = []
+
+    def error(self, where: str, msg: str) -> None:
+        self.errors.append(f"{where}: {msg}")
+
+    def warn(self, where: str, msg: str) -> None:
+        self.warnings.append(f"{where}: {msg}")
+
+
+def as_list(value) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return [str(v) for v in value]
+    return [str(value)]
+
+
+def check_outline_shape(doc: dict, rel: str, rep: Report) -> None:
+    """Hold a file to the shape that makes md_outline/md_locate worth calling.
+
+    The agent's entry point into any document is its outline, and md_locate
+    searches headings and front matter only. A heading is therefore an index
+    entry, and a section is the unit that gets retrieved: vague headings are
+    unfindable, duplicate headings are uncitable, and an oversized section
+    returns a page when a paragraph was asked for.
+    """
+    headings = doc["headings"]
+    if not headings:
+        rep.error(rel, "no headings: the whole file is one chunk, md_outline cannot route into it")
+        return
+
+    seen: dict[str, int] = {}
+    for idx, head in enumerate(headings):
+        where = f"{rel}:{head['line']}"
+        norm = normalise_heading(head["title"])
+        if norm in VAGUE_HEADINGS:
+            rep.warn(where, f"heading `{head['title']}` carries no search terms; name the topic")
+        if norm in seen:
+            rep.error(where, f"heading `{head['title']}` repeats line {seen[norm]}; citations become ambiguous")
+        else:
+            seen[norm] = head["line"]
+        if head["level"] > MAX_HEADING_LEVEL:
+            rep.warn(where, f"heading depth {head['level']}; flatten, deep trees outline badly")
+
+        end = headings[idx + 1]["line"] if idx + 1 < len(headings) else doc["lines"] + 1
+        own = end - head["line"] - 1
+        if own > MAX_SECTION_LINES:
+            rep.warn(where, f"section `{head['title']}` is {own} lines; retrieval returns all of it")
+
+
+def check_citations(path: Path, rel: str, docs_root: Path, root: Path, rep: Report) -> None:
+    """`*Heading* in `doc.md`` must resolve, or the citation sends an agent nowhere."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for match in CITATION_RE.finditer(text):
+        heading, target = match.group(1), match.group(2)
+        line = text.count("\n", 0, match.start()) + 1
+        candidates = [docs_root / target, root / target, path.parent / target]
+        found = next((c for c in candidates if c.is_file()), None)
+        if found is None:
+            rep.error(f"{rel}:{line}", f"cites `{target}`, which does not exist")
+            continue
+        titles = {normalise_heading(h["title"]) for h in parse_document(found)["headings"]}
+        if normalise_heading(heading) not in titles:
+            rep.error(f"{rel}:{line}", f"cites *{heading}* in `{target}`, which has no such heading")
+
+
+def check_decision(path: Path, front: dict, rel: str, rep: Report) -> None:
+    for key in ("kind", "status", "date", "title"):
+        if key not in front:
+            rep.error(rel, f"decision note is missing front-matter `{key}`")
+    if front.get("kind") not in (None, "decision"):
+        rep.error(rel, f"decision note has kind `{front['kind']}`, expected `decision`")
+    status = front.get("status")
+    if status and status not in DECISION_STATUSES:
+        rep.error(rel, f"status `{status}` not one of {sorted(DECISION_STATUSES)}")
+    date = str(front.get("date", ""))
+    if date and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        rep.error(rel, f"date `{date}` is not YYYY-MM-DD")
+    stem = path.stem
+    if date and not stem.startswith(date):
+        rep.warn(rel, f"filename does not start with its date `{date}`")
+
+
+def check_design_doc(
+    doc: dict, path: Path, rel: str, cfg: dict, owners: dict[str, str], rep: Report
+) -> None:
+    front = doc["front_matter"]
+    if not front:
+        rep.error(rel, "no front matter; design docs need `owns` and `area`")
+        return
+
+    status = front.get("status", "living")
+    if status not in DOC_STATUSES:
+        rep.error(rel, f"status `{status}` not one of {sorted(DOC_STATUSES)}")
+
+    if status == "generated":
+        head = path.read_text(encoding="utf-8", errors="replace")
+        if GENERATED_MARKER not in head:
+            rep.error(rel, "status is `generated` but the file carries no `<!-- generated ... -->` marker")
+        return  # generated files are not held to ownership or length rules
+
+    area = front.get("area")
+    if not area:
+        rep.error(rel, "missing front-matter `area`")
+    elif area not in cfg["areas"]:
+        rep.error(rel, f"area `{area}` not one of {cfg['areas']}")
+
+    topics = as_list(front.get("owns"))
+    if not topics:
+        rep.error(rel, "missing front-matter `owns`: a doc that owns no topic is unroutable")
+    for topic in topics:
+        if topic in owners and owners[topic] != rel:
+            rep.error(rel, f"topic `{topic}` is already owned by {owners[topic]}")
+        else:
+            owners[topic] = rel
+
+    exempt = as_list(front.get("exempt"))
+    for name in exempt:
+        if name not in ("length", "owns"):
+            rep.error(rel, f"unknown exemption `{name}`")
+    if doc["lines"] > cfg["max_lines"] and "length" not in exempt:
+        rep.warn(rel, f"{doc['lines']} lines, over {cfg['max_lines']}: split it or add `exempt: [length]`")
+
+
+def check_work_item(doc: dict, path: Path, rel: str, slugs: set[str], rep: Report) -> list[str]:
+    front = doc["front_matter"]
+    if not front:
+        rep.error(rel, "no front matter; work items need `kind` and `status`")
+        return []
+
+    kind = front.get("kind")
+    if kind not in WORK_KINDS:
+        rep.error(rel, f"kind `{kind}` not one of {sorted(WORK_KINDS)}")
+    status = front.get("status")
+    if status not in WORK_STATUSES:
+        rep.error(rel, f"status `{status}` not one of {WORK_STATUSES} (closed items are deleted, not marked)")
+
+    if status == "parked" and not front.get("hardens"):
+        rep.error(rel, "parked items need `hardens`: the event that makes the item due again")
+    if status != "parked" and front.get("hardens"):
+        rep.warn(rel, "`hardens` is only meaningful while parked")
+
+    titles = {h["title"].lower() for h in doc["headings"]}
+    if kind == "task":
+        for section in ("goal", "acceptance"):
+            if section not in titles:
+                rep.error(rel, f"task is missing `## {section.capitalize()}`")
+        rank = WORK_STATUSES.index(status) if status in WORK_STATUSES else -1
+        if rank >= WORK_STATUSES.index("planned") and "plan" not in titles:
+            rep.error(rel, f"status `{status}` requires a reviewable `## Plan`")
+        if rank >= WORK_STATUSES.index("review") and "report" not in titles:
+            rep.error(rel, f"status `{status}` requires `## Report`")
+    if kind == "decision":
+        for section in ("question", "options", "recommendation"):
+            if section not in titles:
+                rep.error(rel, f"decision item is missing `## {section.capitalize()}`")
+
+    refs = as_list(front.get("needs")) + as_list(front.get("parent"))
+    for ref in refs:
+        if ref not in slugs:
+            rep.error(rel, f"references work item `{ref}`, which does not exist")
+    return refs
+
+
+def check_reference_direction(root: Path, work_dir: str, slugs: set[str], rep: Report) -> None:
+    """A work item is deleted when it closes, so nothing outside work/ may cite one."""
+    pattern = re.compile(rf"\b{re.escape(work_dir)}/([A-Za-z0-9._-]+)")
+    for path in root.rglob("*"):
+        if not path.is_file() or path.suffix not in (".md", ".rs", ".py", ".toml", ".json"):
+            continue
+        rel = path.relative_to(root).as_posix()
+        if rel.startswith((f"{work_dir}/", "target/", "tools/markdown-outline/", ".git/")):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for match in pattern.finditer(text):
+            slug = match.group(1).removesuffix(".md")
+            if slug in slugs:
+                line = text.count("\n", 0, match.start()) + 1
+                rep.error(f"{rel}:{line}", f"cites `{work_dir}/{slug}`, which is deleted when the item closes")
+
+
+def corpus_budget(docs_root: Path, work_root: Path) -> str:
+    """Rough read cost of the whole corpus, in files and ~tokens (4 bytes each)."""
+    files = 0
+    size = 0
+    for root in (docs_root, work_root):
+        if not root.is_dir():
+            continue
+        for path in root.rglob("*.md"):
+            files += 1
+            size += path.stat().st_size
+    return f"corpus {files} file(s), ~{size // 4000}k tokens"
+
+
+def main() -> int:
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+    cfg = dict(DEFAULTS)
+    cfg_path = root / ".docs-check.json"
+    if cfg_path.exists():
+        cfg.update(json.loads(cfg_path.read_text(encoding="utf-8")))
+
+    rep = Report()
+    docs_root = root / cfg["docs_dir"]
+    work_root = root / cfg["work_dir"]
+
+    work_files = sorted(work_root.glob("*.md")) if work_root.is_dir() else []
+    slugs = {p.stem for p in work_files if p.name != "STATUS.md"}
+
+    if docs_root.is_dir():
+        owners: dict[str, str] = {}
+        for path in sorted(docs_root.rglob("*.md")):
+            rel = path.relative_to(root).as_posix()
+            doc = parse_document(path)
+            if path.name in ("README.md", "STATUS.md"):
+                continue
+            if path.parent.name == "decisions":
+                check_decision(path, doc["front_matter"], rel, rep)
+            else:
+                check_design_doc(doc, path, rel, cfg, owners, rep)
+            if doc["front_matter"].get("status") != "generated":
+                check_outline_shape(doc, rel, rep)
+            check_citations(path, rel, docs_root, root, rep)
+
+    for path in work_files:
+        if path.name == "STATUS.md":
+            continue
+        rel = path.relative_to(root).as_posix()
+        doc = parse_document(path)
+        check_work_item(doc, path, rel, slugs, rep)
+        check_outline_shape(doc, rel, rep)
+        check_citations(path, rel, docs_root, root, rep)
+
+    if slugs:
+        check_reference_direction(root, cfg["work_dir"], slugs, rep)
+
+    for line in rep.warnings:
+        print(f"warn  {line}")
+    for line in rep.errors:
+        print(f"ERROR {line}")
+    counted = f"{len(rep.errors)} error(s), {len(rep.warnings)} warning(s)"
+    # The corpus is re-read by agents constantly, so its size is a running cost,
+    # not a one-off. Report it every run; growth should be a decision.
+    budget = corpus_budget(docs_root, work_root)
+    print(f"docs-check: {counted}; {len(slugs)} work item(s); {budget}")
+    return 1 if rep.errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

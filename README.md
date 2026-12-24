@@ -25,7 +25,9 @@ skills/                      flat <name>/SKILL.md (discovery is not recursive)
 commands/                    /playtest, /art-pass, /milestone, /bevy-upgrade
 knowledge/bevy-0.20/         pinned API facts and migration deltas
 container/Containerfile      the dev image
-scripts/                     dev.sh, run_app.sh, doctor.sh
+scripts/                     dev.sh, run_app.sh, doctor.sh, docs_check.py, work_status.py
+tools/markdown-outline/      vendored MCP server; the docs corpus is built on it
+docs/, work/                 the permanent argument, and one file per work item
 templates/game/              scaffold dropped into a new game repo
 tests/smoke/                 environment fixture: builds Bevy, brings up the renderer
 docs/decisions/              atomic decision notes, one per file
@@ -76,6 +78,51 @@ Any other non-zero exit still fails.
 Note: `bevy lint` for Bevy 0.20 only exists in the unreleased `bevy_lint` 0.7.0-dev and needs the
 pinned `nightly-2026-05-28` toolchain with `rustc-dev`; released 0.6.0 targets Bevy 0.18 and will
 mislint 0.20. The CLI itself is installed; the linter is a deliberate omission until it releases.
+
+## Documentation and project management
+
+The corpus is built on the vendored `markdown-outline` MCP server (`tools/markdown-outline/`,
+wired in `.mcp.json`): agents navigate with `md_outline` / `md_locate` / `md_grep` /
+`md_backlinks` instead of grep, because those return `path:start-end` ranges that feed a ranged
+read or a section edit. Front matter is the only routing table — `owns` is searchable by
+`md_locate` with no index to maintain.
+
+`scripts/docs_check.py` validates the corpus **through the same parser the agent navigates
+with**, so a document that passes the gate is a document the tools see the same way. It checks
+front matter, `owns` collisions, work-item lifecycle, and that nothing outside `work/` cites a
+work item — items are deleted when they close. `scripts/work_status.py` generates
+`work/STATUS.md`, which is never hand-edited or merged.
+
+It also holds files to the shape that makes those tools pay off, because `md_locate` searches
+headings and front matter only: headings must name their topic and be unique within a file,
+sections stay small enough that retrieving one answers the question, and a `*Heading* in
+`doc.md`` citation must resolve to a heading that exists. Every run prints the corpus's size in
+files and approximate tokens — it is re-read constantly, so growth is a decision, not a drift.
+
+```bash
+just docs-check    # mechanical gate
+just docs-test     # 76 vendored server tests + 15 gate tests
+just mcp-check     # the server answers over stdio as .mcp.json promises
+just status        # regenerate work/STATUS.md (--check fails when stale)
+```
+
+`skills/project-docs/SKILL.md` is the schema and the lifecycle; read it before touching either
+tree.
+
+## Placeholder assets
+
+`just greybox` builds `.glb` parts from a JSON kit spec in headless Blender. Attachment points
+export as empties named `Socket_<name>` and arrive in `Gltf.named_nodes`, so the engine reads
+them from the model instead of a duplicated offsets table. Output is deterministic, which is
+what makes excluding generated art from git safe.
+
+Blender is optional — install it with `flatpak install --user flathub org.blender.Blender`, or
+put a native `blender` on PATH, or set `$BLENDER`. Nothing else in the toolkit needs it.
+
+```bash
+just greybox                 # export the example kit to out/greybox
+just smoke-assets            # export, then load the result in Bevy and read its sockets
+```
 
 ## Conventions this toolkit enforces
 

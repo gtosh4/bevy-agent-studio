@@ -1,0 +1,56 @@
+{
+  "_": "Greybox kit spec. Generated with:",
+  "_cmd": "scripts/blender.sh --require 'GREYBOX ok' scripts/blender/greybox.py -- --spec assets/greybox/kit.example.json --out assets/greybox",
+  "_space": "Coordinates are glTF/Bevy: right-handed, +Y up, -Z forward, metres. Rotations are XYZ euler degrees.",
+  "_sockets": "Each socket becomes an empty node named Socket_<name>; read them with Gltf.named_nodes.",
+  "_keys": "Any key starting with _ is a comment and is ignored.",
+  "schema": "greybox/1",
+  "parts": [
+    {
+      "name": "crate",
+      "primitive": "box",
+      "size": [0.8, 0.8, 0.8],
+      "color": [0.45, 0.32, 0.18],
+      "sockets": [
+        { "name": "lid", "position": [0.0, 0.4, 0.0] }
+      ]
+    },
+    {
+      "name": "turret_base",
+      "primitive": "cylinder",
+      "radius": 0.5,
+      "height": 0.4,
+      "segments": 24,
+      "color": [0.35, 0.37, 0.4],
+      "sockets": [
+        { "name": "barrel", "position": [0.0, 0.3, -0.5], "rotation": [-90.0, 0.0, 0.0] },
+        { "name": "hatch", "position": [0.0, 0.2, 0.25] },
+        { "name": "mount", "position": [0.0, -0.2, 0.0], "rotation": [180.0, 0.0, 0.0] }
+      ]
+    },
+    {
+      "name": "beacon",
+      "primitive": "sphere",
+      "radius": 0.25,
+      "segments": 16,
+      "rings": 8,
+      "color": [0.9, 0.75, 0.2],
+      "sockets": [
+        { "name": "stem", "position": [0.0, -0.25, 0.0], "rotation": [180.0, 0.0, 0.0] }
+      ]
+    },
+    {
+      "name": "pillar",
+      "primitive": "capsule",
+      "radius": 0.2,
+      "height": 2.0,
+      "segments": 16,
+      "rings": 8,
+      "color": [0.55, 0.55, 0.58],
+      "sockets": [
+        { "name": "top", "position": [0.0, 1.0, 0.0] },
+        { "name": "bracket", "position": [0.2, 0.6, 0.0], "rotation": [0.0, 0.0, -90.0] }
+      ]
+    }
+  ]
+}

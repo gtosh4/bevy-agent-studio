@@ -31,13 +31,55 @@ build-image:
 
 # Prove an environment can build Bevy and bring up its renderer headlessly.
 # CPU must report llvmpipe; GPU must report the discrete adapter.
+# All three run from the repo root so they share one target dir; the fixture is
+# reached by --manifest-path rather than by changing directory.
 smoke-cpu:
-    cd tests/smoke && ../../scripts/run_app.sh --expect "SMOKE adapter=llvmpipe" -- \
-        env BEVY_DEV_WORKDIR=$PWD ../../scripts/dev.sh --cpu cargo run --release
+    scripts/run_app.sh --expect "SMOKE adapter=llvmpipe" -- \
+        scripts/dev.sh --cpu cargo run --release --manifest-path tests/smoke/Cargo.toml
 
 smoke-gpu:
-    cd tests/smoke && ../../scripts/run_app.sh --expect "device_type=DiscreteGpu" -- \
-        env BEVY_DEV_WORKDIR=$PWD ../../scripts/dev.sh --gpu cargo run --release
+    scripts/run_app.sh --expect "device_type=DiscreteGpu" -- \
+        scripts/dev.sh --gpu cargo run --release --manifest-path tests/smoke/Cargo.toml
+
+# Export placeholder geometry from a kit spec. Needs Blender (optional dep).
+greybox spec="templates/game/assets/greybox/kit.example.json" out="out/greybox":
+    scripts/blender.sh --require "GREYBOX ok" scripts/blender/greybox.py -- \
+        --spec {{spec}} --out {{out}}
+
+# End to end: Blender exports a part, the engine loads it and sees its sockets.
+smoke-assets: (greybox)
+    scripts/run_app.sh --expect "named=[Socket_barrel,Socket_hatch,Socket_mount,turret_base]" -- \
+        scripts/dev.sh --cpu cargo run --release --manifest-path tests/smoke/Cargo.toml \
+        -- --gltf out/greybox/turret_base.glb
+
+# Mechanical validation of docs/ and work/ (front matter, ownership, lifecycle).
+docs-check *args:
+    scripts/docs_check.py {{args}}
+
+# Regenerate work/STATUS.md; `just status --check` fails instead when it is stale.
+status *args:
+    scripts/work_status.py {{args}}
+
+# Tests for the vendored markdown-outline server. Run after syncing it: the
+# docs checker imports its parser, so a change in return shape breaks the gate.
+docs-test:
+    cd tools/markdown-outline && python3 -m unittest discover -s tests -q
+    python3 tests/test_docs_check.py -q
+
+# Prove the MCP server answers over stdio the way a client will call it.
+mcp-check:
+    scripts/mcp_check.py
+
+# Pull upstream changes into the vendored copy, then re-run its tests.
+sync-markdown-outline src="~/claude-skills/plugins/markdown-outline":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    src=$(eval echo {{src}})
+    [[ -d $src ]] || { echo "upstream checkout not found at $src" >&2; exit 1; }
+    diff -ru tools/markdown-outline/server.py "$src/server.py" || true
+    cp "$src/server.py" tools/markdown-outline/server.py
+    rsync -a --delete --exclude __pycache__ "$src/tests/" tools/markdown-outline/tests/
+    just docs-test
 
 # Interactive shell in the container. Add --gpu for the real GPU.
 shell *args:
