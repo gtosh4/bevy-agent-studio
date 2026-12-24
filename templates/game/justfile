@@ -1,0 +1,42 @@
+# Game-facing recipes. Every one is a thin wrapper: the command it prints is
+# the command to run by hand when a recipe gets in the way.
+set positional-arguments
+
+# Where the toolkit (bevy_game_dev) is checked out, relative to this repo.
+toolkit := env_var_or_default("TOOLKIT", ".toolkit")
+
+default:
+    @just --list
+
+# Typecheck the whole workspace. The fastest signal that a change compiles.
+check *args:
+    cargo check --workspace --all-targets {{args}}
+
+# Run the tests. They are headless by construction: no window, no GPU.
+test *args:
+    cargo test --workspace {{args}}
+
+# Play it on the host GPU, in a window. `dev` turns on dynamic linking, which
+# is a faster relink and a binary that must not be shipped.
+run *args:
+    cargo run --features dev {{args}}
+
+# Deterministic headless run under software Vulkan, judged by its marker rather
+# than its exit status: the process can take a signal in driver teardown after a
+# clean exit, and only output proves the renderer actually produced frames.
+run-headless *args:
+    {{toolkit}}/scripts/env/run_app.sh --expect "GAME ready" -- \
+        {{toolkit}}/scripts/env/dev.sh --cpu cargo run --release -- --headless {{args}}
+
+# Mechanical gate on docs/ and work/: front matter, ownership, lifecycle.
+docs-check *args:
+    {{toolkit}}/scripts/docs/docs_check.py . {{args}}
+
+# Regenerate work/STATUS.md; `just status --check` fails instead when stale.
+status *args:
+    {{toolkit}}/scripts/docs/work_status.py . {{args}}
+
+# Export placeholder geometry from a kit spec into out/. Needs Blender.
+greybox spec="assets/greybox/kit.example.json" out="out/greybox":
+    {{toolkit}}/scripts/art/blender.sh --require "GREYBOX ok" \
+        {{toolkit}}/scripts/art/greybox.py -- --spec {{spec}} --out {{out}}

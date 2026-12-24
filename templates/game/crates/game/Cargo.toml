@@ -1,0 +1,29 @@
+[package]
+name = "game"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bevy = { workspace = true }
+
+[features]
+# Dynamic linking cuts an incremental link from seconds to under one, but it
+# makes the binary need libbevy_dylib at runtime, so it is a FEATURE that is off
+# by default and never a hard dependency feature: a release build that drags it
+# in is unshippable. Enable with `cargo run --features dev`.
+dev = ["bevy/dynamic_linking"]
+
+# The library holds state, system sets and plugins so tests can drive them
+# without a window; the binary is only the composition root.
+[lib]
+name = "game"
+path = "src/lib.rs"
+
+[[bin]]
+name = "game"
+path = "src/main.rs"

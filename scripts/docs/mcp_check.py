@@ -14,8 +14,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-SERVER = ROOT / "tools" / "markdown-outline" / "server.py"
+ROOT = Path(__file__).resolve().parents[2]
+SERVER = ROOT / "mcp" / "markdown-outline" / "server.py"
 EXPECTED_TOOLS = {"md_outline", "md_locate", "md_grep", "md_backlinks"}
 
 

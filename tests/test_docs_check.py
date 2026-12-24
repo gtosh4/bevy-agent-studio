@@ -11,8 +11,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CHECK = ROOT / "scripts" / "docs_check.py"
-STATUS = ROOT / "scripts" / "work_status.py"
+CHECK = ROOT / "scripts" / "docs" / "docs_check.py"
+STATUS = ROOT / "scripts" / "docs" / "work_status.py"
 
 GOOD_DOC = """---
 owns: [combat]

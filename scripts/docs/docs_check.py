@@ -2,7 +2,7 @@
 """Mechanical validation of the docs/ and work/ corpora.
 
 Deliberately uses the *same* parser the agent navigates with
-(`tools/markdown-outline/server.py`), so a document that validates here is a
+(`mcp/markdown-outline/server.py`), so a document that validates here is a
 document `md_outline` / `md_locate` / `md_grep` / `md_backlinks` see the same
 way. A second parser would drift from the first and the corpus would satisfy
 neither.
@@ -11,7 +11,7 @@ This pass is mechanical only: front matter, ownership collisions, work-item
 lifecycle, reference direction. Judgement checks — does the doc still describe
 the code, is the decision still true — are an agent's job, not this script's.
 
-    scripts/docs_check.py [repo-root]
+    scripts/docs/docs_check.py [repo-root]
 
 Exits non-zero on errors. Warnings never fail the run.
 """
@@ -23,7 +23,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools" / "markdown-outline"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "mcp" / "markdown-outline"))
 from server import parse_document  # noqa: E402
 
 DEFAULTS = {
@@ -234,7 +234,7 @@ def check_reference_direction(root: Path, work_dir: str, slugs: set[str], rep: R
         if not path.is_file() or path.suffix not in (".md", ".rs", ".py", ".toml", ".json"):
             continue
         rel = path.relative_to(root).as_posix()
-        if rel.startswith((f"{work_dir}/", "target/", "tools/markdown-outline/", ".git/")):
+        if rel.startswith((f"{work_dir}/", "target/", "mcp/markdown-outline/", ".git/")):
             continue
         try:
             text = path.read_text(encoding="utf-8", errors="replace")

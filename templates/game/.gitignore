@@ -1,0 +1,14 @@
+/target
+/out
+/tmp
+
+# Binary art is generated or fetched, never committed: a .glb or a .png in git
+# history is a permanent clone cost, and a binary conflict has no resolution.
+# This is only safe because generation is deterministic — `just greybox` on the
+# same spec produces the same bytes, so the file is recoverable, not lost.
+*.glb
+*.gltf
+*.png
+*.jpg
+*.wav
+*.ogg

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate greybox placeholder meshes from a JSON kit spec. Runs INSIDE Blender.
 
-    scripts/blender.sh scripts/blender/greybox.py -- --spec kit.json --out assets/greybox
-    scripts/blender.sh scripts/blender/greybox.py -- --spec kit.json --out x --list
+    scripts/art/blender.sh scripts/art/greybox.py -- --spec kit.json --out assets/greybox
+    scripts/art/blender.sh scripts/art/greybox.py -- --spec kit.json --out x --list
 
 One `.glb` per part. Attachment points are exported as empty nodes named
 `Socket_<name>` parented to the part, so Bevy reads them straight out of
@@ -368,7 +368,7 @@ def parse_args(argv):
 
 def main(argv):
     # The flatpak launcher starts Blender in its own prefix, so relative paths
-    # are resolved against the directory scripts/blender.sh was invoked from.
+    # are resolved against the directory scripts/art/blender.sh was invoked from.
     if os.environ.get("BLENDER_WRAPPER_CWD"):
         os.chdir(os.environ["BLENDER_WRAPPER_CWD"])
     args = parse_args(argv)

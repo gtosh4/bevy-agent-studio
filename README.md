@@ -19,19 +19,26 @@ Agent definitions are thin wrappers over those three things.
 ## Layout
 
 ```
-.claude-plugin/plugin.json   plugin manifest (agents + skills + commands)
-agents/                      role definitions
 skills/                      flat <name>/SKILL.md (discovery is not recursive)
-commands/                    /playtest, /art-pass, /milestone, /bevy-upgrade
-knowledge/bevy-0.20/         pinned API facts and migration deltas
+agents/                      role definitions            (not written yet)
+commands/                    /playtest, /art-pass, …     (not written yet)
+mcp/markdown-outline/        first-party MCP server; the docs corpus is built on it
+scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container harness
+scripts/docs/                docs_check.py, work_status.py, mcp_check.py
+scripts/art/                 blender.sh, greybox.py
 container/Containerfile      the dev image
-scripts/                     dev.sh, run_app.sh, doctor.sh, docs_check.py, work_status.py
-tools/markdown-outline/      vendored MCP server; the docs corpus is built on it
-docs/, work/                 the permanent argument, and one file per work item
-templates/game/              scaffold dropped into a new game repo
-tests/smoke/                 environment fixture: builds Bevy, brings up the renderer
-docs/decisions/              atomic decision notes, one per file
+templates/game/              scaffold a new game repo starts from
+fixtures/smoke/              Bevy fixture the smoke recipes drive
+tests/                       tests of this toolkit's own scripts
+docs/                        this repo's permanent argument, incl. decisions/
+work/                        one file per work item, deleted when it closes
+out/, tmp/                   regenerable artifacts; disposable scratch (both ignored)
 ```
+
+`scripts/` holds executables meant to be run directly. `just` is a discoverable index of them,
+never a dependency: every recipe is a one-line wrapper, and Rust work stays plain `cargo`.
+Bevy version facts live in `skills/bevy/` and nowhere else — one earlier project kept them in
+three places and they drifted apart.
 
 ## Environments
 
@@ -41,8 +48,8 @@ absolute manifest paths — a different mount point silently rebuilds everything
 
 | Mode | Command | Renderer | Use |
 |---|---|---|---|
-| CPU | `scripts/dev.sh --cpu <cmd>` | lavapipe (llvmpipe) | deterministic headless rendering; golden images; CI |
-| GPU | `scripts/dev.sh --gpu <cmd>` | NVIDIA, via distrobox | real-driver playtests, performance |
+| CPU | `scripts/env/dev.sh --cpu <cmd>` | lavapipe (llvmpipe) | deterministic headless rendering; golden images; CI |
+| GPU | `scripts/env/dev.sh --gpu <cmd>` | NVIDIA, via distrobox | real-driver playtests, performance |
 | Host | plain `cargo` | host GPU | interactive development |
 
 `--cpu` pins `VK_ICD_FILENAMES` to lavapipe so a present GPU cannot silently change rendered
@@ -62,7 +69,7 @@ just shell         # interactive container
 
 Bevy apps on this workstation intermittently crash in graphics-driver teardown *after* a clean
 `AppExit` — SIGSEGV on NVIDIA and on llvmpipe, one SIGABRT observed. It reproduces outside
-containers, so it is a driver bug. `scripts/run_app.sh` therefore requires a success marker
+containers, so it is a driver bug. `scripts/env/run_app.sh` therefore requires a success marker
 and/or an expected output file, and tolerates a crash signal only after that marker appeared.
 Any other non-zero exit still fails.
 
@@ -81,16 +88,16 @@ mislint 0.20. The CLI itself is installed; the linter is a deliberate omission u
 
 ## Documentation and project management
 
-The corpus is built on the vendored `markdown-outline` MCP server (`tools/markdown-outline/`,
+The corpus is built on the vendored `markdown-outline` MCP server (`mcp/markdown-outline/`,
 wired in `.mcp.json`): agents navigate with `md_outline` / `md_locate` / `md_grep` /
 `md_backlinks` instead of grep, because those return `path:start-end` ranges that feed a ranged
 read or a section edit. Front matter is the only routing table — `owns` is searchable by
 `md_locate` with no index to maintain.
 
-`scripts/docs_check.py` validates the corpus **through the same parser the agent navigates
+`scripts/docs/docs_check.py` validates the corpus **through the same parser the agent navigates
 with**, so a document that passes the gate is a document the tools see the same way. It checks
 front matter, `owns` collisions, work-item lifecycle, and that nothing outside `work/` cites a
-work item — items are deleted when they close. `scripts/work_status.py` generates
+work item — items are deleted when they close. `scripts/docs/work_status.py` generates
 `work/STATUS.md`, which is never hand-edited or merged.
 
 It also holds files to the shape that makes those tools pay off, because `md_locate` searches

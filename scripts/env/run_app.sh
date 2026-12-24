@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run a Bevy app and judge it by what it produced, not by exit status alone.
 #
-#   scripts/run_app.sh --expect <marker> [--expect-file <path>] -- <command...>
+#   scripts/env/run_app.sh --expect <marker> [--expect-file <path>] -- <command...>
 #
 # Why this exists: a Bevy app that shuts down cleanly via AppExit intermittently
 # dies in graphics-driver teardown anyway — observed as SIGSEGV (139) on NVIDIA

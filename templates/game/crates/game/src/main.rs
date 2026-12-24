@@ -1,0 +1,92 @@
+//! Composition root: plugins, schedule order, and the choice of runner.
+//!
+//! This is the only file that decides *when* things run. Every ordering edge in
+//! the game is one of the two `configure_sets` calls below, so reading them
+//! tells you the whole frame.
+
+use std::time::Duration;
+
+use bevy::app::ScheduleRunnerPlugin;
+use bevy::prelude::*;
+use bevy::window::ExitCondition;
+
+use game::{FixedSet, GameState, UpdateSet, world::WorldPlugin};
+
+/// Printed once the app has produced frames. `$TOOLKIT/scripts/env/run_app.sh
+/// --expect "GAME ready"` judges a headless run by this line rather than by the
+/// exit status, because a Bevy process on this stack can still take a signal in
+/// graphics-driver teardown *after* a clean `AppExit`.
+const READY_MARKER: &str = "GAME ready";
+
+/// Frames to render before declaring success. More than one, so the marker
+/// proves the render graph ran repeatedly rather than that the app started.
+const READY_FRAMES: u32 = 3;
+
+fn main() {
+    // Headless is an argument, not a build, so the binary a playtest runs is
+    // byte-identical to the one the harness runs.
+    let headless = std::env::args().any(|arg| arg == "--headless");
+
+    let mut app = App::new();
+
+    if headless {
+        app.add_plugins(
+            DefaultPlugins
+                .set(WindowPlugin {
+                    // No window at all, and no exit when there is none: the
+                    // renderer still comes up and still draws.
+                    primary_window: None,
+                    exit_condition: ExitCondition::DontExit,
+                    ..default()
+                })
+                .build()
+                .disable::<bevy::winit::WinitPlugin>(),
+        )
+        // Without winit nothing drives the loop; cap it so a headless run does
+        // not spin a core flat out.
+        .add_plugins(ScheduleRunnerPlugin::run_loop(Duration::from_secs_f64(
+            1.0 / 60.0,
+        )))
+        .add_systems(Update, report_ready.in_set(UpdateSet::Present));
+    } else {
+        app.add_plugins(DefaultPlugins);
+    }
+
+    app.init_state::<GameState>()
+        .configure_sets(
+            Update,
+            (
+                UpdateSet::Input,
+                UpdateSet::Simulate,
+                UpdateSet::Resolve,
+                UpdateSet::Present,
+            )
+                .chain(),
+        )
+        .configure_sets(FixedUpdate, (FixedSet::Advance, FixedSet::Collide).chain())
+        .add_systems(
+            Update,
+            enter_playing
+                .in_set(UpdateSet::Resolve)
+                .run_if(in_state(GameState::Loading)),
+        )
+        .add_plugins(WorldPlugin)
+        .run();
+}
+
+/// Leaves `Loading` on the first frame. A real game waits here for its asset
+/// handles to finish loading; the transition point is already wired so that
+/// change is one run condition, not a restructure.
+fn enter_playing(mut next: ResMut<NextState<GameState>>) {
+    next.set(GameState::Playing);
+}
+
+/// Announces a successful headless run and exits, so the harness never has to
+/// time the process out.
+fn report_ready(mut frames: Local<u32>, mut exit: MessageWriter<AppExit>) {
+    *frames += 1;
+    if *frames >= READY_FRAMES {
+        println!("{READY_MARKER} frames={}", *frames);
+        exit.write(AppExit::Success);
+    }
+}

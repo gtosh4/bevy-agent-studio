@@ -26,10 +26,10 @@ check ffmpeg     ffmpeg        -version
 
 echo "tooling"
 check python3 python3 --version
-if python3 "$(dirname "${BASH_SOURCE[0]}")/../scripts/mcp_check.py" >/dev/null 2>&1; then
-    ok markdown-outline "vendored MCP server answers over stdio"
+if python3 "$(dirname "${BASH_SOURCE[0]}")/../docs/mcp_check.py" >/dev/null 2>&1; then
+    ok markdown-outline "MCP server answers over stdio"
 else
-    no markdown-outline "scripts/mcp_check.py failed"
+    no markdown-outline "scripts/docs/mcp_check.py failed"
 fi
 # Blender is optional: only the greybox asset pipeline needs it.
 if command -v blender >/dev/null 2>&1; then

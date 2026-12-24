@@ -1,6 +1,6 @@
 {
   "_": "Greybox kit spec. Generated with:",
-  "_cmd": "scripts/blender.sh --require 'GREYBOX ok' scripts/blender/greybox.py -- --spec assets/greybox/kit.example.json --out assets/greybox",
+  "_cmd": "scripts/art/blender.sh --require 'GREYBOX ok' scripts/art/greybox.py -- --spec assets/greybox/kit.example.json --out assets/greybox",
   "_space": "Coordinates are glTF/Bevy: right-handed, +Y up, -Z forward, metres. Rotations are XYZ euler degrees.",
   "_sockets": "Each socket becomes an empty node named Socket_<name>; read them with Gltf.named_nodes.",
   "_keys": "Any key starting with _ is a comment and is ignored.",

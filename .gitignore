@@ -1,7 +1,11 @@
+# Build artifacts. `out/` holds regenerable artifacts the game consumes
+# (exported .glb, built atlases); `tmp/` holds disposable scratch (generated
+# views, logs, reports). Neither is ever committed.
 /target
-tests/smoke/target
-tests/smoke/Cargo.lock
+fixtures/smoke/target
+fixtures/smoke/Cargo.lock
 /out
+/tmp
 __pycache__/
 .pytest_cache/
 *.log

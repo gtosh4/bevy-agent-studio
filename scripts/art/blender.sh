@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run a Python script inside headless Blender.
 #
-#   scripts/blender.sh [--require <marker>] <script.py> [-- args...]
+#   scripts/art/blender.sh [--require <marker>] <script.py> [-- args...]
 #
 #   --require <marker>  fail unless <marker> appears in the run's output.
 #

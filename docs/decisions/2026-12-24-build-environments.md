@@ -33,12 +33,12 @@ runs enter the same image through `distrobox --nvidia`. Host, podman and distrob
 - Select `mold` by PATH (`-fuse-ld=mold`) rather than absolute path, so the host's brew build and
   the container's `/usr/bin/mold` yield the same rustflags string and share artifacts.
 
-**Verified:** `tests/smoke` (Bevy 0.20.1, `DefaultPlugins` minus `WinitPlugin`, no window) builds
+**Verified:** `fixtures/smoke` (Bevy 0.20.1, `DefaultPlugins` minus `WinitPlugin`, no window) builds
 in 2m07s in the container and reports `adapter=llvmpipe … device_type=Cpu` under `--cpu` and
 `adapter=NVIDIA GeForce RTX 4060 Ti … device_type=DiscreteGpu` under `--gpu`. Five consecutive
 `--cpu` runs passed.
 
 **Notes:** Bevy apps intermittently crash in driver teardown after a clean `AppExit` (SIGSEGV on
-both NVIDIA and llvmpipe, one SIGABRT), reproducing on the host too. `scripts/run_app.sh` judges
+both NVIDIA and llvmpipe, one SIGABRT), reproducing on the host too. `scripts/env/run_app.sh` judges
 runs by a success marker and expected files, tolerating a crash signal only after the marker.
 This is a workaround for a driver bug, not a harness bug; revisit on driver updates.

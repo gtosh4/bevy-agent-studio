@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run a command inside the toolkit dev container.
 #
-#   scripts/dev.sh [--gpu|--cpu|--windowed] <command...>
+#   scripts/env/dev.sh [--gpu|--cpu|--windowed] <command...>
 #
 #   --cpu       (default) lavapipe software Vulkan: deterministic, no GPU needed.
 #               This is what golden-image tests and CI must use.

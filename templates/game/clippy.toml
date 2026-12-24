@@ -1,0 +1,5 @@
+# The workspace warns on unwrap/expect in game code because a panic there is a
+# crash a player sees. In a test a panic *is* the failure report, so the lints
+# would only push noise into every assertion.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true

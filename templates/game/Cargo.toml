@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = ["crates/game"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# The toolkit pins the toolchain; a lower floor here would let a member compile
+# on a rustc the rest of the toolkit's scripts do not support.
+rust-version = "1.98"
+publish = false
+
+[workspace.dependencies]
+# Default features on purpose: they are the windowed 3D set (2d/3d/ui/audio and
+# the platform backends). Trimming them is a decision to make once the game
+# knows what it does not use, not a guess at scaffold time.
+bevy = "0.20.1"
+
+# Members opt in with `[lints] workspace = true`. These are warnings, not denies:
+# a panic in a prototype should cost a review comment, not a broken build. CI
+# runs `cargo clippy -- -D warnings` when a project wants them hard.
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+indexing_slicing = "warn"
+panic = "warn"
+todo = "warn"
+
+# opt-level = 1 on our own code keeps a debug build's frame time playable while
+# still compiling fast; dependencies get full optimisation because they are
+# rebuilt almost never and Bevy at opt-level 0 does not hit 60 fps.
+[profile.dev]
+opt-level = 1
+
+# debug = false on dependencies is about LINKER MEMORY, not speed. On an earlier
+# project ~30 test binaries each linked ~800 MB of dependency debug info and OOM'd
+# the workstation. Dependency debug symbols are not worth that; our own stay on.
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
