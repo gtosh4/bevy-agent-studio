@@ -12,6 +12,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
+# Exported, not merely read below. `fixtures/scenario` is its own workspace, so
+# without this cargo builds into `fixtures/scenario/target` while the driver
+# runs the binary under `$ROOT/target` — a stale one, silently, and the suite
+# then reports on code that is not the code under test. It did exactly that.
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
+
 # Release, because a scenario is a few hundred frames of simulation and a debug
 # Bevy build spends longer starting up than the whole run should take.
 cargo build --release --manifest-path fixtures/scenario/Cargo.toml
@@ -20,4 +26,4 @@ exec scripts/test/scenarios.py \
     --dir fixtures/scenario/scenarios \
     --flakes fixtures/scenario/flakes.toml \
     "$@" \
-    -- "${CARGO_TARGET_DIR:-$ROOT/target}/release/scenario_smoke"
+    -- "$CARGO_TARGET_DIR/release/scenario_smoke"

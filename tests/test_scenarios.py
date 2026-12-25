@@ -274,6 +274,42 @@ action = "wait"
         self.assertIn("--bless", r.stdout)
         self.assertIn("SCENARIOS fail passed=1 flaky=0 quarantined=0 failed=1", r.stdout)
 
+    def test_a_hash_mismatch_reports_the_field_that_changed(self):
+        # A hash mismatch alone sends a reader back through the whole scenario
+        # by hand. The runner dumps the published state one line per field, and
+        # the driver diffs it against the blessed baseline.
+        self.h.scenario("drifts")
+        (self.h.dir / "drifts.state").write_text("output.count = 2\nphase = \"Running\"\n")
+        (self.h.dir / "drifts.state.actual").write_text("output.count = 3\nphase = \"Running\"\n")
+        self.h.plan["drifts"] = [{"out": fail("drifts", reason="hash-mismatch", digest="beef")}]
+
+        result = self.h.run()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("-output.count = 2", result.stdout)
+        self.assertIn("+output.count = 3", result.stdout)
+
+    def test_blessing_promotes_the_dump_with_the_hash(self):
+        # The two move together: a baseline that disagreed with the pinned hash
+        # would produce a diff showing no difference, which is worse than none.
+        self.h.scenario("drifts")
+        actual = self.h.dir / "drifts.state.actual"
+        actual.write_text("output.count = 3\n")
+        self.h.plan["drifts"] = [{"out": fail("drifts", reason="hash-mismatch", digest="beef")}]
+
+        result = self.h.run("--bless")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual((self.h.dir / "drifts.state").read_text(), "output.count = 3\n")
+        self.assertFalse(actual.exists(), "the run's dump is consumed, not left to go stale")
+        self.assertIn('expected_hash = "beef"', (self.h.dir / "drifts.toml").read_text())
+
+    def test_a_mismatch_without_a_baseline_says_so(self):
+        self.h.scenario("drifts")
+        (self.h.dir / "drifts.state.actual").write_text("output.count = 3\n")
+        self.h.plan["drifts"] = [{"out": fail("drifts", reason="hash-mismatch", digest="beef")}]
+
+        result = self.h.run()
+        self.assertIn("no blessed dump", result.stdout)
+
     def test_bless_does_not_excuse_any_other_reason(self):
         self.h.scenario("alpha", self.BODY)
         self.h.plan["alpha"] = [{"out": fail("alpha", reason="assert")}]

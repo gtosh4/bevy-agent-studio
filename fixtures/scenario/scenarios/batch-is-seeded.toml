@@ -4,7 +4,7 @@
 # scenario without anyone having predicted the failure.
 name = "batch-is-seeded"
 seed = 99
-expected_hash = "453200fed2394359"
+expected_hash = "76b4b058cc9300ae"
 
 [[step]]
 until = "phase == \"Running\""

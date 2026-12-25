@@ -461,18 +461,22 @@ fn finish(world: &mut World) {
     let Some(Script(scenario)) = world.remove_resource::<Script>() else {
         return;
     };
-    let hash = hash::hash_state(world.resource::<AgentSnapshot>().sections());
+    let dump = hash::dump_state(world.resource::<AgentSnapshot>().sections());
+    let hash = hash::hash_dump(&dump);
 
     match &scenario.expected_hash {
         Some(expected) if *expected != hash => {
-            report(
-                world,
-                &scenario,
-                None,
-                "hash-mismatch",
-                &format!("state hash is {hash}, expected {expected}"),
-                Some(&hash),
-            );
+            // The hash says something changed; the dump says what. Written
+            // beside the scenario so the evidence sits next to the thing that
+            // failed, and a driver can diff it against the blessed baseline.
+            let detail = match write_dump(&scenario, &dump) {
+                Ok(path) => format!(
+                    "state hash is {hash}, expected {expected}; dump written to {}",
+                    path.display()
+                ),
+                Err(error) => format!("state hash is {hash}, expected {expected}; {error}"),
+            };
+            report(world, &scenario, None, "hash-mismatch", &detail, Some(&hash));
         }
         _ => {
             let frame = world.resource::<FrameCount>().0;
@@ -487,12 +491,30 @@ fn finish(world: &mut World) {
                 // Not a failure: a scenario being written for the first time has
                 // nothing to compare against, and refusing to run it would mean
                 // every new scenario starts red for a reason unrelated to the game.
-                println!("  no expected_hash recorded yet; bless this run to pin it");
+                match write_dump(&scenario, &dump) {
+                    Ok(path) => println!(
+                        "  no expected_hash recorded yet; bless this run to pin it and {}",
+                        path.display()
+                    ),
+                    Err(error) => println!("  no expected_hash recorded yet; {error}"),
+                }
             }
             world.write_message(AppExit::Success);
         }
     }
     world.insert_resource(Script(scenario));
+}
+
+/// Writes `<name>.state.actual` beside the scenario.
+///
+/// A failure to write is reported in the verdict rather than raised: the run
+/// already has an answer, and losing it to a read-only directory would be a
+/// worse outcome than losing the dump.
+fn write_dump(scenario: &Scenario, dump: &str) -> Result<PathBuf, String> {
+    let path = scenario.dump_path(true);
+    std::fs::write(&path, dump)
+        .map(|()| path.clone())
+        .map_err(|error| format!("could not write {}: {error}", path.display()))
 }
 
 fn report(

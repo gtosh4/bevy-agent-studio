@@ -23,6 +23,13 @@ over the remote protocol. The feature is off by default in the game template.
   reproduce.
 - Asserts catch the bug the author thought of; the hash catches the rest. That is the whole
   argument for paying for determinism.
+- **The hash is taken over a dump**, not over the state directly: the published state written one
+  line per field, sorted. `expected 9ff6…, got 7a76…` says something changed and nothing about
+  what, and the next move is reading the whole scenario by hand. Two dumps diffed name the field,
+  and computing the hash from the dump text means the two cannot disagree about what was hashed.
+  Borrowed from a real project whose drift instrument pairs every hash with the transcript that
+  produced it, for exactly this reason: a per-tick hash says *tick 412*, and *tick 412* is not a
+  diagnosis.
 - The hash covers only the published snapshot, not the raw world. Hashing the world would change
   every hash whenever any component gained a field, and a hash that is re-blessed routinely is a
   hash nobody reads.

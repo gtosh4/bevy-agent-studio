@@ -22,6 +22,7 @@ way to park a scenario quietly and forget it.
 from __future__ import annotations
 
 import argparse
+import difflib
 import re
 import subprocess
 import sys
@@ -126,6 +127,49 @@ def load_flakes(path: Path | None) -> dict[str, dict]:
             raise Problem(f"{path}: two flake entries for scenario '{name}'")
         entries[name] = entry
     return entries
+
+
+def dump_paths(path: Path, name: str) -> tuple[Path, Path]:
+    """The blessed state dump and the one this run produced."""
+    return path.with_name(f"{name}.state"), path.with_name(f"{name}.state.actual")
+
+
+def promote_dump(path: Path, name: str) -> None:
+    """Make this run's dump the baseline, alongside the hash it was blessed with.
+
+    The two are written together on purpose: a baseline that disagreed with the
+    pinned hash would produce a diff showing no difference, which is worse than
+    no baseline at all.
+    """
+    blessed, actual = dump_paths(path, name)
+    if actual.is_file():
+        blessed.write_text(actual.read_text(encoding="utf-8"), encoding="utf-8")
+        actual.unlink()
+
+
+def dump_diff(path: Path, name: str) -> list[str]:
+    """The lines that changed, which is what a hash mismatch does not say.
+
+    `expected 9ff6, got 7a76` sends a reader back through the whole scenario by
+    hand. The runner dumps the published state one line per field, so the two
+    diffed name the field — the move this borrows from a project whose own
+    drift instrument pairs every hash with the transcript that produced it.
+    """
+    blessed, actual = dump_paths(path, name)
+    if not actual.is_file():
+        return ["the run wrote no state dump"]
+    if not blessed.is_file():
+        return [f"no blessed dump at {blessed.name}; re-run with --bless once the change is intended"]
+    lines = list(difflib.unified_diff(
+        blessed.read_text(encoding="utf-8").splitlines(),
+        actual.read_text(encoding="utf-8").splitlines(),
+        fromfile=blessed.name, tofile=actual.name, lineterm="", n=1,
+    ))
+    # A long diff is a rewrite, not a regression to read here; the files stay on
+    # disk either way and naming them is more use than printing two hundred lines.
+    if len(lines) > 40:
+        return lines[:40] + [f"... {len(lines) - 40} more; diff {blessed} {actual}"]
+    return lines or ["the dumps are identical, so the hash was pinned from different state"]
 
 
 def rebless(path: Path, digest: str) -> None:
@@ -237,6 +281,7 @@ def main(argv: list[str]) -> int:
         if args.bless and verdict is not None and verdict["status"] == "fail" \
                 and verdict.get("reason") == "hash-mismatch" and verdict.get("hash"):
             rebless(path, verdict["hash"])
+            promote_dump(path, name)
             blessed += 1
             print(f"BLESSED name={name} {facts} — rewrote expected_hash in {path}")
             continue
@@ -247,6 +292,7 @@ def main(argv: list[str]) -> int:
                 # pinned now or reported; it must not slip through as a pass.
                 if args.bless:
                     rebless(path, verdict["hash"])
+                    promote_dump(path, name)
                     blessed += 1
                     print(f"BLESSED name={name} {facts} — pinned expected_hash in {path}")
                 else:
@@ -275,6 +321,9 @@ def main(argv: list[str]) -> int:
         else:
             failures.append(name)
             print(f"FAIL name={name} {facts}")
+        if verdict is not None and verdict.get("reason") == "hash-mismatch":
+            for line in dump_diff(path, name):
+                print(f"  {line}")
         for line in detail:
             print(f"  {line}")
 

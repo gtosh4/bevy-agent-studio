@@ -128,10 +128,31 @@ including the class this whole arrangement exists for: a change that quietly mak
 non-deterministic shows up as a hash difference in some unrelated scenario.
 
 - A hash mismatch is a **question**, not a verdict: either the logic changed on purpose, or
-  determinism broke. Read the diff before deciding.
+  determinism broke. Read the diff before deciding — and there is a diff to read.
 - Re-bless deliberately, with `just scenarios --bless`, and only once you know which it was.
 - A scenario with no `expected_hash` **fails** the run until it is blessed. An unpinned hash is a
   check that never checks anything.
+
+The hash is taken over a **dump**: the published state, one line per field, sorted.
+
+```
+batch = []
+line.running = true
+output.count = 2
+phase = "Running"
+```
+
+`<name>.state` beside the scenario is the blessed baseline; a failing run writes
+`<name>.state.actual` and the driver prints the difference, so the report names the field:
+
+```
+-output.count = 2
++output.count = 3
+```
+
+Because the hash is computed from that text, the two cannot disagree about what was hashed.
+`--bless` moves the dump and rewrites the hash together; a baseline that disagreed with its
+pinned hash would show a diff with no difference in it.
 
 ## Faults find what the happy path cannot
 

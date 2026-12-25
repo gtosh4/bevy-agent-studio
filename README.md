@@ -275,7 +275,9 @@ changes, and a delay long enough to be safe wastes every run. `timeout_frames` i
 wait.
 
 Asserts catch the bug the author thought of; the hash catches the rest, including a change that
-quietly makes the simulation non-deterministic. Faults — `duplicate_input`, `late_action`,
+quietly makes the simulation non-deterministic. A hash alone is not a diagnosis, so it is taken
+over a **dump** — the published state, one line per field — and a mismatch prints the difference:
+`-output.count = 2` / `+output.count = 3`. Faults — `duplicate_input`, `late_action`,
 `double_fixed_update` — reach the timing bugs a happy path never does. The flake policy is in
 `scenarios/flakes.toml` and it expires: past an entry's date the entry itself fails the run, so
 a quarantined scenario cannot be forgotten.

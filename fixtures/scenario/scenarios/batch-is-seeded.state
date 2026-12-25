@@ -1,0 +1,6 @@
+batch.0 = 3
+batch.1 = 64
+batch.2 = 27
+line.running = false
+output.count = 0
+phase = "Running"

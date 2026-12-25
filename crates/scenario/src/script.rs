@@ -5,7 +5,7 @@
 //! key. The alternative is a scenario that runs for its whole timeout and then
 //! blames the game for a typo.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
@@ -38,6 +38,10 @@ const BANNED_KEYS: &[(&str, &str)] = &[
 #[derive(Debug, Clone)]
 pub struct Scenario {
     pub name: String,
+    /// Where it was loaded from. The state dump is written beside it, so a
+    /// failure leaves the evidence next to the thing that failed rather than
+    /// in a temporary directory nobody looks in.
+    pub path: PathBuf,
     pub seed: u64,
     /// The state hash this scenario is expected to end with. `None` means it has
     /// never been blessed, so the first run records one instead of failing.
@@ -115,11 +119,21 @@ impl Scenario {
 
         Ok(Self {
             name: raw.name,
+            path: path.to_path_buf(),
             seed: raw.seed,
             expected_hash: raw.expected_hash,
             shuffle: raw.shuffle,
             steps,
         })
+    }
+
+    /// Where the run's state dump goes: beside the scenario file, named for it.
+    ///
+    /// `<name>.state` is the blessed baseline a driver diffs against;
+    /// `<name>.state.actual` is what this run produced.
+    pub fn dump_path(&self, actual: bool) -> PathBuf {
+        let suffix = if actual { "state.actual" } else { "state" };
+        self.path.with_file_name(format!("{}.{suffix}", self.name))
     }
 
     /// Action names this scenario will call, for checking against the registry

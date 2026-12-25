@@ -2,7 +2,13 @@
 # (exported .glb, built atlases); `tmp/` holds disposable scratch (generated
 # views, logs, reports). Neither is ever committed.
 /target
-fixtures/smoke/target
+# Every crate and fixture here is its own workspace — this repo has no root
+# one — so a cargo invocation that forgets CARGO_TARGET_DIR builds beside the
+# manifest instead of in /target. The scripts export it; these exist so a stray
+# build is never offered for commit, which once put 3297 artifacts in one.
+fixtures/*/target
+crates/*/target
+mcp/*/target
 fixtures/smoke/Cargo.lock
 # The scaffold must not ship a resolution: a game commits its own lockfile on
 # first build. This one only appears because the language server runs cargo in
@@ -14,4 +20,7 @@ templates/game/target
 __pycache__/
 .pytest_cache/
 *.log
+# What a scenario run produced, beside the blessed `.state` baseline it is
+# diffed against. Regenerated every failing run; the baseline is committed.
+*.state.actual
 .DS_Store
