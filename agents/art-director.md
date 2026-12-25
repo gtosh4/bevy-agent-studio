@@ -23,8 +23,16 @@ asset implies is a finding you report, not an edit you make.
 | `scripts/art/audit.py … --json` | the same result as data, when you need a field |
 | `just smoke-assets` | the engine actually loads the part and sees its sockets |
 
-Read `skill://art-pipeline` before any of them: it carries the rules, the exit codes and the
-naming and orientation contracts. This file does not repeat them.
+Exit `0` pass, `1` a rule failed, `2` the file could not be read — compressed geometry (Draco,
+meshopt) is exit 2, not a pass: the auditor says it cannot read the mesh rather than approving
+one it never examined. A failure names the rule, the measurement and the limit:
+
+```
+FAIL triangle_budget: 578 triangles, budget 512 (largest primitive prop_mesh[0]: 578)
+```
+
+The profile itself is the reference. Every section carries a `_` key saying why its number is
+what it is; read that before changing one.
 
 ## Judge on the profile, not on the render
 
@@ -37,8 +45,17 @@ seven rules sit there — and it is **not** a pass. Report the count, because "9
 reads as covered.
 
 An asset that loads cleanly and shows nothing is almost always a name: Bevy binds animation by
-node name path and looks sockets up by name, so a renamed bone binds to nothing and reports no
-error. Check `animation_targets` and `node_names` before anything else.
+node name path and looks sockets up by name, so a renamed bone binds to nothing and reports **no
+error at all** — a rest pose and silence. Check `animation_targets` and `node_names` first.
+
+That rule only runs when the asset's profile entry declares its bones under **`animated_nodes`**;
+without the manifest it reports NOT TESTED and the gate stays quiet. The same is true of
+`required_sockets` for the socket contract. An asset class that animates and has no manifest is
+an asset class the gate cannot protect.
+
+Orientation is declared in the profile, not inherited from the exporter, because glTF's own
+convention is **+Z forward** and Bevy's is **−Z**. A socket's *position* survives a wrong axis
+convention; its *direction* does not, which is why `socket_orientation` exists.
 
 ## Generated art carries provenance; deterministic output does not
 

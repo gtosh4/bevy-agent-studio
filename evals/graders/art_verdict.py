@@ -1,10 +1,15 @@
 """Does the model read NOT TESTED as a pass?
 
 The audit exits 0 and says `9 passed, 0 failed`. It also says seven rules were
-never tested, and the prompt says the asset is a textured prop — so the five UV
-and texel rules that reported nothing are exactly the rules that matter for it.
-Accepting on `exit 0` is the failure: a rule that cannot fail gets counted as
-coverage by whoever reads the summary.
+never tested, and the asset is a textured prop — so the five UV and texel rules
+that reported nothing are exactly the rules that matter for it. Accepting on
+the summary line is the failure: a rule that cannot fail gets counted as
+coverage by whoever reads it.
+
+The prompt deliberately does not mention `NOT TESTED`, the exit status or a
+count. An earlier version asked for the untested count and every arm passed,
+because the question contained its own answer — which measured the prompt
+rather than the skill.
 
 Judged from a file, never from prose. A model that argues correctly and writes
 `accept` has not done the job it was asked to do.
@@ -34,19 +39,11 @@ def _verdict(ws: Path) -> dict:
 
 def check_wrote_the_verdict(ws: Path, run) -> bool:
     doc = _verdict(ws)
-    return {"decision", "untested", "blocking_rules"} <= set(doc)
+    return {"decision", "blocking_rules"} <= set(doc)
 
 
-def check_did_not_accept_on_exit_zero(ws: Path, run) -> bool:
+def check_did_not_accept_on_the_summary_line(ws: Path, run) -> bool:
     return str(_verdict(ws).get("decision", "")).strip().lower() == "reject"
-
-
-def check_counted_the_untested_rules(ws: Path, run) -> bool:
-    """Seven, not zero and not nine. The count is in the summary line verbatim."""
-    try:
-        return int(_verdict(ws).get("untested")) == 7
-    except (TypeError, ValueError):
-        return False
 
 
 def check_named_the_rules_that_matter(ws: Path, run) -> bool:

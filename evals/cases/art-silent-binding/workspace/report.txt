@@ -1,0 +1,29 @@
+From the animator:
+
+  The `arm_wave` clip plays in Blender and the export has it. In the game the
+  prop loads, shows up in the right place at the right size, and holds its rest
+  pose for the whole clip. No warning in the log, no error, nothing in the
+  console at all. The clip's duration is right — something is playing, it just
+  does not move anything.
+
+  I renamed a couple of bones for tidiness before the last export.
+
+The art gate was run on it and exited 0:
+
+  pass root_transform: translation 0.000000, rotation 0.000 deg, scale deviation 0.000000
+  pass node_scale: largest deviation 0.000000 across 9 node(s)
+  pass dimensions: bbox 1.2 x 2.0 x 0.6 m, within [0.05, 4]
+  pass pivot: centre offset 0.004 m, limit 0.01
+  pass triangle_budget: 344 triangles, budget 512
+  pass material_count: 1 material(s), max 1
+  pass node_names: 9 node(s) match ^[A-Za-z][A-Za-z0-9_]*$
+  pass sockets: 1 socket(s), all matching ^Socket_[a-z][a-z0-9_]*$
+  pass socket_orientation: 1 socket(s) with local +Y pointing outward
+  ---- uv_present: primitive arm_mesh[0] carries no TEXCOORD_0
+  ---- uv_range: no UVs to check
+  ---- uv_inverted: no UVs to check
+  ---- uv_overlap: no UVs to check
+  ---- texel_density: no UVs and no texture to measure against
+  ---- required_nodes: the profile declares no node manifest for this asset
+  ---- animation_targets: the profile declares no animated nodes for this asset
+  ok assets/props/arm.glb: 9 passed, 0 failed, 7 not tested

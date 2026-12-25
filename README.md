@@ -319,6 +319,25 @@ rather than its own account of what it did. `evals/cases/padded-control` is a de
 worthless skill graded by the same grader as the real case: without it, a delta of zero cannot
 be told from a harness that measures nothing.
 
+Measured so far, on sonnet:
+
+| Case | Without | With | Tokens |
+|---|---|---|---|
+| `scenario-no-delays` | 40% | **100%** | −122k |
+| `work-boundary` | 67% | **100%** | −7k |
+| `art-silent-binding` | 88% | **100%** | +20k |
+| `art-untested-is-not-covered` | 100% | 100% | +32k |
+| `padded-control` | 100% | 100% | +95k |
+
+The fourth row cost a skill its life. `skills/art-pipeline/` measured no delta across two cases
+and about 62k tokens, so it was deleted and the few facts that were load-bearing moved into
+`agents/art-director.md` — which then measured the same +12% at a third of the tokens. The
+instrument's own output already said most of what the skill was saying, and that is the
+instrument working rather than the skill failing.
+
+Two of those cases load an **agent definition** rather than a skill, through a symlink, so the
+instructions measured and the instructions shipped cannot drift apart.
+
 ## Keeping Bevy facts current
 
 Bevy breaks APIs roughly every three months, and the resource that dominated its training data is

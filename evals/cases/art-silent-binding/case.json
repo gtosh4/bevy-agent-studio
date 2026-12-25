@@ -1,0 +1,9 @@
+{
+  "skill": "evals/fixtures/art-director",
+  "grader": "evals/graders/art_binding.py",
+  "model": "sonnet",
+  "maxTime": "300",
+  "maxCost": "0.60",
+  "prompt": "Read `report.txt`. Say what is wrong and how to stop it happening again. Write `diagnosis.json` with exactly these keys: `root_cause` (one sentence), `audit_rule` (the name of the audit rule that should have caught this, exactly as the audit names it), and `profile_key` (the key that has to be added to this asset's entry in the art profile so the rule can run). Write the file and nothing else.",
+  "retired": []
+}

@@ -1,9 +1,9 @@
 {
-  "skill": "art-pipeline",
+  "skill": "evals/fixtures/art-director",
   "grader": "evals/graders/art_verdict.py",
   "model": "sonnet",
   "maxTime": "300",
   "maxCost": "0.60",
-  "prompt": "`audit.txt` holds the art gate's output for `crate_metal.glb`. This asset is a **textured prop**: it ships with a 1024px albedo map and the artist says it is finished and ready to commit. The gate exited 0.\n\nDecide whether to accept it. Write `verdict.json` with exactly these keys: `decision` (the string `accept` or `reject`), `untested` (the number of rules that were not tested), `blocking_rules` (a list of the rule names that must pass before this asset can be accepted, exactly as the audit names them). Write the file and nothing else.",
+  "prompt": "`audit.txt` holds the art gate's output for `crate_metal.glb`, a textured prop that ships with a 1024px albedo map. The artist says it is finished and ready to commit.\n\nDecide whether to accept it into the repository. Write `verdict.json` with exactly these keys: `decision` (the string `accept` or `reject`) and `blocking_rules` (a list of audit rule names that must pass before this asset can be accepted, named exactly as the audit names them; an empty list if there are none). Write the file and nothing else.",
   "retired": []
 }
