@@ -212,9 +212,15 @@ def install_bevy_hook(repo: Path, report: list[str]) -> None:
     report.append(f"  + .git/hooks/pre-commit {how} (bevy rename check)")
 
 
-def check(repo: Path) -> list[str]:
-    """Report every way the wiring is incomplete. Empty list means healthy."""
+def check(repo: Path) -> tuple[list[str], list[str]]:
+    """Problems that make the wiring incomplete, and notes that do not.
+
+    The split exists because "the repo has its own copy of this agent" is a
+    supported state, not a fault: the install reports it and leaves the file
+    alone, so the check must not then call the install unfinished.
+    """
     bad: list[str] = []
+    notes: list[str] = []
     toolkit = repo / TOOLKIT_DIR
 
     if not (toolkit / "scripts" / "env" / "dev.sh").is_file():
@@ -222,7 +228,7 @@ def check(repo: Path) -> list[str]:
             f"{TOOLKIT_DIR}/scripts/env/dev.sh is missing — the submodule is not checked out "
             f"(`git submodule update --init`)"
         )
-        return bad  # Everything below is about content inside that checkout.
+        return bad, notes  # Everything below is about content inside that checkout.
 
     mcp = repo / ".mcp.json"
     want = [f"{TOOLKIT_DIR}/mcp/{MCP_SERVER}/server.py"]
@@ -249,9 +255,15 @@ def check(repo: Path) -> list[str]:
             dst = repo / ".omp" / kind / src.name
             if not dst.exists():
                 bad.append(f".omp/{kind}/{src.name} is missing (re-run scripts/install.py)")
+            elif not dst.is_symlink():
+                # The install reports this one and leaves it alone, so failing
+                # the check on it would make a correctly installed repo
+                # permanently red for a file the user owns and meant to keep.
+                # A game overriding a toolkit agent is a supported outcome.
+                notes.append(f".omp/{kind}/{src.name} is the repo's own file, shadowing the toolkit's")
             elif dst.resolve() != src.resolve():
                 bad.append(f".omp/{kind}/{src.name} points at {dst.resolve()}, expected {src}")
-    return bad
+    return bad, notes
 
 
 def main(argv: list[str]) -> int:
@@ -272,7 +284,9 @@ def main(argv: list[str]) -> int:
 
     if args.check:
         repo = target if (target / TOOLKIT_DIR).exists() else git_root(target)
-        problems = check(repo)
+        problems, notes = check(repo)
+        for note in notes:
+            print(f"install: {note}")
         for p in problems:
             print(f"install: {p}", file=sys.stderr)
         if problems:

@@ -50,7 +50,13 @@ MAX_HEADING_LEVEL = 4
 CITATION_RE = re.compile(r"\*([^*\n]{2,160}?)\*[ \t]+in[ \t]+`(?:docs/)?([A-Za-z0-9._/-]+\.md)`")
 
 WORK_KINDS = {"task", "epic", "decision"}
-WORK_STATUSES = ["proposed", "planned", "approved", "active", "review", "parked"]
+# The ladder an item climbs. `parked` is deliberately **not** on it: parking
+# suspends an item wherever it had got to, so a proposed item parked waiting on
+# an event has no plan and owes no report. Treating it as a late stage asks a
+# never-planned item for a plan, which is how a real backlog meets this gate
+# and is told its untouched items are malformed.
+WORK_STATUSES = ["proposed", "planned", "approved", "active", "review"]
+PARKED = "parked"
 DOC_STATUSES = {"living", "draft", "spec", "generated"}
 DECISION_STATUSES = {"decided", "superseded"}
 GENERATED_MARKER = "<!-- generated"
@@ -125,7 +131,23 @@ def check_citations(path: Path, rel: str, docs_root: Path, root: Path, rep: Repo
             rep.error(f"{rel}:{line}", f"cites `{target}`, which does not exist")
             continue
         titles = {normalise_heading(h["title"]) for h in parse_document(found)["headings"]}
-        if normalise_heading(heading) not in titles:
+        want = normalise_heading(heading)
+        if want in titles:
+            continue
+        # A heading in a corpus like this is a sentence, and citing the whole of
+        # it inside a sentence of your own does not read. An unambiguous prefix
+        # is accepted: it still names exactly one section, and a heading that
+        # was deleted or reworded still fails. The prefix must end on a word
+        # boundary, so `Charge` does not silently resolve to `Charges`.
+        matches = [t for t in titles if t.startswith(want + " ")]
+        if len(matches) == 1:
+            continue
+        if matches:
+            rep.error(
+                f"{rel}:{line}",
+                f"cites *{heading}* in `{target}`, which matches {len(matches)} headings; cite more of it",
+            )
+        else:
             rep.error(f"{rel}:{line}", f"cites *{heading}* in `{target}`, which has no such heading")
 
 
@@ -170,8 +192,18 @@ def check_design_doc(
     elif area not in cfg["areas"]:
         rep.error(rel, f"area `{area}` not one of {cfg['areas']}")
 
+    exempt = as_list(front.get("exempt"))
+    for name in exempt:
+        if name not in ("length", "owns"):
+            rep.error(rel, f"unknown exemption `{name}`")
+
     topics = as_list(front.get("owns"))
-    if not topics:
+    if not topics and "owns" not in exempt:
+        # `exempt: [owns]` is for a document that deliberately owns nothing: an
+        # index, or a roll-up of questions each of which belongs to some other
+        # doc. Claiming a topic there would take ownership away from the doc
+        # that decides it. The exemption existed in the vocabulary and was
+        # never honoured, so declaring it changed nothing.
         rep.error(rel, "missing front-matter `owns`: a doc that owns no topic is unroutable")
     for topic in topics:
         if topic in owners and owners[topic] != rel:
@@ -179,10 +211,6 @@ def check_design_doc(
         else:
             owners[topic] = rel
 
-    exempt = as_list(front.get("exempt"))
-    for name in exempt:
-        if name not in ("length", "owns"):
-            rep.error(rel, f"unknown exemption `{name}`")
     if doc["lines"] > cfg["max_lines"] and "length" not in exempt:
         rep.warn(rel, f"{doc['lines']} lines, over {cfg['max_lines']}: split it or add `exempt: [length]`")
 
@@ -197,28 +225,39 @@ def check_work_item(doc: dict, path: Path, rel: str, slugs: set[str], rep: Repor
     if kind not in WORK_KINDS:
         rep.error(rel, f"kind `{kind}` not one of {sorted(WORK_KINDS)}")
     status = front.get("status")
-    if status not in WORK_STATUSES:
-        rep.error(rel, f"status `{status}` not one of {WORK_STATUSES} (closed items are deleted, not marked)")
+    if status not in WORK_STATUSES and status != PARKED:
+        rep.error(
+            rel,
+            f"status `{status}` not one of {WORK_STATUSES + [PARKED]} "
+            "(closed items are deleted, not marked)",
+        )
 
-    if status == "parked" and not front.get("hardens"):
+    if status == PARKED and not front.get("hardens"):
         rep.error(rel, "parked items need `hardens`: the event that makes the item due again")
-    if status != "parked" and front.get("hardens"):
+    if status != PARKED and front.get("hardens"):
         rep.warn(rel, "`hardens` is only meaningful while parked")
 
+    # A parked item is held to what its kind always needs and nothing more; the
+    # stage-dependent sections are owed by the stage it will return to.
+    rank = WORK_STATUSES.index(status) if status in WORK_STATUSES else -1
     titles = {h["title"].lower() for h in doc["headings"]}
     if kind == "task":
         for section in ("goal", "acceptance"):
             if section not in titles:
                 rep.error(rel, f"task is missing `## {section.capitalize()}`")
-        rank = WORK_STATUSES.index(status) if status in WORK_STATUSES else -1
         if rank >= WORK_STATUSES.index("planned") and "plan" not in titles:
             rep.error(rel, f"status `{status}` requires a reviewable `## Plan`")
         if rank >= WORK_STATUSES.index("review") and "report" not in titles:
             rep.error(rel, f"status `{status}` requires `## Report`")
     if kind == "decision":
-        for section in ("question", "options", "recommendation"):
-            if section not in titles:
-                rep.error(rel, f"decision item is missing `## {section.capitalize()}`")
+        # The question is what makes it an item at all. The analysis is what
+        # planning it produces, so it is owed from `planned` on and not before.
+        if "question" not in titles:
+            rep.error(rel, "decision item is missing `## Question`")
+        if rank >= WORK_STATUSES.index("planned"):
+            for section in ("options", "recommendation"):
+                if section not in titles:
+                    rep.error(rel, f"status `{status}` requires `## {section.capitalize()}`")
 
     refs = as_list(front.get("needs")) + as_list(front.get("parent"))
     for ref in refs:
@@ -279,7 +318,10 @@ def main() -> int:
         for path in sorted(docs_root.rglob("*.md")):
             rel = path.relative_to(root).as_posix()
             doc = parse_document(path)
-            if path.name in ("README.md", "STATUS.md"):
+            # `CLAUDE.md`/`AGENTS.md` are instructions to the harness, not
+            # design documents: they own no topic, sit in no area, and their
+            # examples cite headings that are meant to be fictional.
+            if path.name in ("README.md", "STATUS.md", "CLAUDE.md", "AGENTS.md"):
                 continue
             if path.parent.name == "decisions":
                 check_decision(path, doc["front_matter"], rel, rep)

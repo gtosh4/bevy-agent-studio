@@ -93,6 +93,17 @@ class DocsCheckTest(unittest.TestCase):
         self.c.write("docs/combat.md", "---\narea: systems\n---\n\n# Combat\n")
         self.assertFails("missing front-matter `owns`")
 
+    def test_a_doc_may_declare_that_it_owns_nothing(self):
+        # An index or a roll-up of questions owns none of them: the topic
+        # belongs to the doc that decides it. The exemption was in the
+        # vocabulary and did nothing, so declaring it was silently useless.
+        self.c.write(
+            "docs/open-questions.md",
+            "---\narea: systems\nexempt: [owns]\n---\n\n# Open questions\n\n## What is undecided\n\nx\n",
+        )
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_task_without_acceptance_is_an_error(self):
         self.c.write("work/do-thing.md", GOOD_TASK.split("## Acceptance")[0])
         self.assertFails("missing `## Acceptance`")
@@ -104,6 +115,41 @@ class DocsCheckTest(unittest.TestCase):
     def test_parked_task_needs_hardens(self):
         self.c.write("work/do-thing.md", GOOD_TASK.replace("status: proposed", "status: parked"))
         self.assertFails("parked items need `hardens`")
+
+    def test_parked_task_is_not_asked_for_a_plan_it_never_had(self):
+        # Parking suspends an item wherever it had got to. A real backlog parks
+        # proposed items waiting on an event, and asking those for a plan and a
+        # report declares a whole untouched corpus malformed.
+        self.c.write(
+            "work/do-thing.md",
+            GOOD_TASK.replace("status: proposed", "status: parked\nhardens: the save file exists"),
+        )
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_a_proposed_decision_owes_only_its_question(self):
+        # The options and the recommendation are what planning produces; a
+        # decision item exists from the moment the question blocks something.
+        item = GOOD_TASK.replace("kind: task", "kind: decision").replace(
+            "## Goal\nWhy.\n\n## Acceptance\nObservable.", "## Question\nWhich way?"
+        )
+        self.c.write("work/do-thing.md", item)
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_a_planned_decision_owes_its_analysis(self):
+        item = GOOD_TASK.replace("kind: task", "kind: decision").replace(
+            "status: proposed", "status: planned"
+        ).replace("## Goal\nWhy.\n\n## Acceptance\nObservable.", "## Question\nWhich way?")
+        self.c.write("work/do-thing.md", item)
+        self.assertFails("requires `## Options`")
+
+    def test_harness_instruction_files_are_not_design_docs(self):
+        # CLAUDE.md owns no topic, sits in no area, and its examples cite
+        # headings that are meant to be fictional.
+        self.c.write("docs/CLAUDE.md", "# How to work here\n\nCite as *Heading* in `doc.md`.\n")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_dangling_needs_is_an_error(self):
         self.c.write(
@@ -176,6 +222,43 @@ class OutlineShapeTest(unittest.TestCase):
         result = self.c.check()
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("does not exist", result.stdout)
+
+    def test_an_unambiguous_prefix_of_a_heading_resolves(self):
+        # Headings in a corpus like this are sentences; citing the whole of one
+        # inside a sentence of your own does not read.
+        self.c.write(
+            "docs/combat.md",
+            GOOD_DOC + "\n## Hits are integer shapes, resolved on the server\n\nText.\n",
+        )
+        self.c.write("docs/duel.md", GOOD_DOC.replace("# Combat", "# Duel").replace(
+            "owns: [combat]", "owns: [duel]"
+        ) + "\nSee *Hits are integer shapes* in `combat.md`.\n")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_an_ambiguous_prefix_is_an_error(self):
+        self.c.write(
+            "docs/combat.md",
+            GOOD_DOC
+            + "\n## Hits are integer shapes\n\nA.\n\n## Hits are integer shapes on the server\n\nB.\n",
+        )
+        self.c.write("docs/duel.md", GOOD_DOC.replace("# Combat", "# Duel").replace(
+            "owns: [combat]", "owns: [duel]"
+        ) + "\nSee *Hits are* in `combat.md`.\n")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("matches 2 headings", result.stdout)
+
+    def test_a_prefix_must_end_on_a_word_boundary(self):
+        # `Charge` must not silently resolve to `Charges`, which is a different
+        # section making a different claim.
+        self.c.write("docs/combat.md", GOOD_DOC + "\n## Charges and how they build\n\nText.\n")
+        self.c.write("docs/duel.md", GOOD_DOC.replace("# Combat", "# Duel").replace(
+            "owns: [combat]", "owns: [duel]"
+        ) + "\nSee *Charge* in `combat.md`.\n")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("has no such heading", result.stdout)
 
     def test_resolving_citation_passes(self):
         self.c.write("docs/combat.md", GOOD_DOC + "\n## Hit resolution\n\nx\n")
