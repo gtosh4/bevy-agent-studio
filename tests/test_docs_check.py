@@ -85,6 +85,10 @@ class DocsCheckTest(unittest.TestCase):
         self.c.write("docs/duel.md", GOOD_DOC.replace("# Combat", "# Duel"))
         self.assertFails("already owned by")
 
+    def test_unknown_doc_kind_is_an_error(self):
+        self.c.write("docs/combat.md", GOOD_DOC.replace("area: systems", "kind: refrence"))
+        self.assertFails("kind `refrence`")
+
     def test_unknown_area_is_an_error(self):
         self.c.write("docs/combat.md", GOOD_DOC.replace("area: systems", "area: sytems"))
         self.assertFails("area `sytems`")
@@ -92,6 +96,25 @@ class DocsCheckTest(unittest.TestCase):
     def test_doc_without_owns_is_an_error(self):
         self.c.write("docs/combat.md", "---\narea: systems\n---\n\n# Combat\n")
         self.assertFails("missing front-matter `owns`")
+
+    def test_reference_material_owns_no_topic_and_sits_in_no_area(self):
+        # A write-up of another game's systems is cited by the design docs and
+        # decides nothing. Demanding an area and an owned topic forces a false
+        # answer, and the answer then competes for ownership with the doc that
+        # actually decides the thing.
+        self.c.write(
+            "docs/reference-other-game.md",
+            "---\nkind: reference\n---\n\n# Another game\n\n## How it handles hits\n\nx\n",
+        )
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_reference_material_may_not_claim_an_area(self):
+        self.c.write(
+            "docs/reference-other-game.md",
+            "---\nkind: reference\narea: systems\n---\n\n# Another game\n\n## How it handles hits\n\nx\n",
+        )
+        self.assertFails("carry no `area`")
 
     def test_a_doc_may_declare_that_it_owns_nothing(self):
         # An index or a roll-up of questions owns none of them: the topic

@@ -58,6 +58,10 @@ WORK_KINDS = {"task", "epic", "decision"}
 WORK_STATUSES = ["proposed", "planned", "approved", "active", "review"]
 PARKED = "parked"
 DOC_STATUSES = {"living", "draft", "spec", "generated"}
+# `design` argues for something this game decided and is routed by `area`.
+# `reference` is material the design docs cite — another game's systems, a
+# glossary, a record — and `index` is a roll-up that owns nothing of its own.
+DOC_KINDS = {"design", "reference", "index"}
 DECISION_STATUSES = {"decided", "superseded"}
 GENERATED_MARKER = "<!-- generated"
 
@@ -185,6 +189,20 @@ def check_design_doc(
         if GENERATED_MARKER not in head:
             rep.error(rel, "status is `generated` but the file carries no `<!-- generated ... -->` marker")
         return  # generated files are not held to ownership or length rules
+
+    # Not everything under docs/ argues for a decision this game made. A
+    # write-up of another game's systems, or a glossary, is material the design
+    # docs cite; it belongs to no area and owns no topic, and demanding both
+    # forces a false answer. `kind` says which it is, in front matter rather
+    # than by filename, so the rule travels to a repo that names files
+    # differently.
+    kind = front.get("kind", "design")
+    if kind not in DOC_KINDS:
+        rep.error(rel, f"kind `{kind}` not one of {sorted(DOC_KINDS)}")
+    if kind != "design":
+        if front.get("area"):
+            rep.error(rel, f"`{kind}` docs carry no `area`: only a design doc sits in one")
+        return
 
     area = front.get("area")
     if not area:
