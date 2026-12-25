@@ -18,6 +18,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("evalrun", ROOT / "scripts" / "evals" / "run.py")
 evalrun = importlib.util.module_from_spec(spec)
+# @dataclass resolves annotations through sys.modules[cls.__module__]; a module
+# loaded from a path is absent from it, and the decorator then fails outright
+# on Python 3.13 while happening to work on later versions.
+sys.modules[spec.name] = evalrun
 spec.loader.exec_module(evalrun)
 
 

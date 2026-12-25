@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("facts", ROOT / "scripts" / "bevy" / "facts.py")
 facts = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = facts
 spec.loader.exec_module(facts)
 
 

@@ -139,6 +139,9 @@ def load_checks(case_dir: Path, case: dict) -> dict:
         raise Problem(f"{case_dir.name} has no grader at {path}; a case without one proves nothing")
     spec = importlib.util.spec_from_file_location(f"grade_{case_dir.name}", path)
     mod = importlib.util.module_from_spec(spec)
+    # Registered before execution: a grader using @dataclass or typing lookups
+    # resolves them through sys.modules, and a path-loaded module is not there.
+    sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     return {n[len("check_"):]: getattr(mod, n)
             for n in dir(mod) if n.startswith("check_")}

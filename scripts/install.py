@@ -202,6 +202,7 @@ def install_bevy_hook(repo: Path, report: list[str]) -> None:
     # unrelated pre-commit hook here is normal rather than exceptional.
     spec = importlib.util.spec_from_file_location("bevy_facts", facts_py)
     facts = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = facts
     spec.loader.exec_module(facts)
     try:
         _, how = facts.install_hook(repo, f"{TOOLKIT_DIR}/scripts/bevy/facts.py")
