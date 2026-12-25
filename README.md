@@ -6,6 +6,43 @@ game repo rather than copied into it.
 
 Targets Bevy **0.20**, Rust **1.98**, Linux/x86-64, 3D.
 
+## It is not a simulated game studio
+
+The obvious design is an org chart: a producer, a designer, a writer, a gameplay programmer, an
+artist, a QA lead. Most published attempts build that. This one deliberately does not, because
+dividing agents by **discipline** reproduces a fact about human careers rather than anything
+about how a language model fails — and the measurements are not kind to it.
+
+| Measurement | Result |
+|---|---|
+| Agents assigned waterfall roles ([arXiv 2511.09794](https://arxiv.org/abs/2511.09794)) | pass@1 **−37.8%**, runtime errors +10–53%, adaptability issues **+391%**; only the Testing role helped |
+| Seven multi-agent frameworks ([MAST, arXiv 2503.13657](https://arxiv.org/abs/2503.13657)) | 41–86.7% of runs failed; verification failures present even in *successful* runs |
+| A shipping studio's persona files | deleted them, and reported the agent improved |
+
+A role prompt does not give a model ability it lacks; it gives it a costume, plus a handoff
+boundary where context goes to die. So agents here are split by **context**, not by discipline,
+on the three conditions Anthropic publishes: measurable context bloat, discardable parallel
+work, or demonstrable tool-selection failure.
+
+Three qualify, each owning a tree nobody else writes to:
+
+| Agent | Why it earns a context boundary | Writes |
+|---|---|---|
+| `playtester` | run logs, frames and state dumps are high volume and compress to a seed | `reports/` |
+| `art-director` | ComfyUI and Blender are a disjoint toolchain, and images are the largest payloads | `assets/` |
+| `project-manager` | a write boundary: it cannot edit code or docs to make a status true | `work/` |
+
+Coding and design stay in the main thread with the user. They fail every condition — a diff is
+small, the understanding behind it is the opposite of discardable, and the tool surface is the
+ordinary one. They are also the trunk every other output feeds into, and the place the
+conversation lives; delegate the trunk and the parent becomes a relay approving work it does not
+understand. Design additionally cannot close its own loop here, because **approval is the
+user's and only the user's**.
+
+Expertise lives in skills and instruments that any of them can load, which is why three agents
+is sufficient rather than austere. The full argument, with the evidence, is in
+`docs/decisions/2026-12-25-agent-and-skill-roster.md`; the surveys behind it are in `research/`.
+
 ## Why it is a toolkit and not a game repo
 
 The reusable value is not agent prompts. It is:
@@ -14,7 +51,9 @@ The reusable value is not agent prompts. It is:
 2. a **machine-readable project state** (markdown with front matter) that agents can query, and
 3. **version-pinned Bevy knowledge**, because Bevy breaks APIs roughly every three months.
 
-Agent definitions are thin wrappers over those three things.
+Agent definitions are thin wrappers over those three things, and are written **last** — one
+written before its instrument exists has nothing concrete to say and decays into the role
+description the table above argues against.
 
 ## Layout
 
@@ -22,6 +61,7 @@ Agent definitions are thin wrappers over those three things.
 skills/                      flat <name>/SKILL.md (discovery is not recursive)
 agents/                      role definitions            (not written yet)
 commands/                    /playtest, /art-pass, …     (not written yet)
+crates/agent_view/           the game-side plugin an agent watches a run through
 mcp/markdown-outline/        first-party MCP server; the docs corpus is built on it
 scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container harness
 scripts/docs/                docs_check.py, work_status.py, mcp_check.py
@@ -34,6 +74,7 @@ scripts/new_game.py          scaffold a game repo from templates/game
 container/Containerfile      the dev image
 templates/game/              scaffold a new game repo starts from
 fixtures/smoke/              Bevy fixture the smoke recipes drive
+fixtures/agent/              end-to-end proof of the agent-facing view
 tests/                       tests of this toolkit's own scripts
 docs/                        this repo's permanent argument, incl. decisions/
 work/                        one file per work item, deleted when it closes
@@ -152,6 +193,31 @@ that wants the skills without adopting the harness:
 
 The **dev image** is published to `ghcr.io/gtosh4/bevy-dev`; `scripts/env/dev.sh` pulls it and
 falls back to a local build when the registry is unreachable.
+
+## Watching a running game
+
+A game built with `--features agent` serves four methods over Bevy's remote protocol, on top of
+the built-in ECS ones:
+
+| Method | Answers |
+|---|---|
+| `studio.snapshot` | the game's own state, in sections it publishes itself |
+| `studio.ui` | the interface as labelled rects in physical pixels — rows, not an image |
+| `studio.capture` / `studio.frame` | take a frame, and say whether it is blank |
+
+Raw `world.*` access stays reachable as a debug tier. The split is the point: three independent
+Bevy bridges converged on raw ECS state being the page source rather than what the page means,
+and an agent handed thousands of component rows infers badly. Input goes in through the built-in
+`world.write_message`, because Bevy clears input *resources* every frame and one written from
+outside is silently gone before a system reads it.
+
+```bash
+just smoke-agent     # protocol, interface tree, injected input and a real frame, headless
+just agent-test      # the crate's unit tests
+```
+
+The feature is off by default and belongs in a development build only: the port is
+unauthenticated and carries spawn, despawn and mutate.
 
 ## Measuring whether a skill is worth its tokens
 

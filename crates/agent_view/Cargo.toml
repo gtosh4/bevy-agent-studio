@@ -1,0 +1,28 @@
+[package]
+name = "agent_view"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "A semantic view of a running Bevy game, served over the Bevy Remote Protocol."
+
+[dependencies]
+# `bevy_remote` is an optional Bevy feature and is off in a normal build. It
+# force-enables `serialize` and pulls in bevy_dev_tools, hyper and smol, so it
+# belongs behind a feature in the game that depends on this crate — never in a
+# shipped binary. The crate opens an unauthenticated port with spawn, despawn
+# and mutate on it, and documents nothing about security.
+bevy = { version = "0.20.1", default-features = false, features = [
+    "bevy_remote",
+    "bevy_ui",
+    "bevy_render",
+] }
+serde_json = "1"
+
+[dev-dependencies]
+bevy = { version = "0.20.1" }
+
+[lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"

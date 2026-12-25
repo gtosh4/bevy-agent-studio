@@ -1,0 +1,15 @@
+[package]
+name = "agent_smoke"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Proves the agent-facing view end to end: a real app, the real protocol over
+# real HTTP, and a real frame — not the handlers called directly, which the
+# crate's own unit tests already do.
+[dependencies]
+agent_view = { path = "../../crates/agent_view" }
+bevy = { version = "0.20.1", features = ["bevy_remote"] }
+serde_json = "1"
+# `json` is not a default feature in ureq 3; without it `send_json` does not exist.
+ureq = { version = "3", features = ["json"] }

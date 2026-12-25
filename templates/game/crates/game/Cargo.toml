@@ -10,6 +10,10 @@ workspace = true
 
 [dependencies]
 bevy = { workspace = true }
+# Off by default. The remote protocol opens an unauthenticated port carrying
+# spawn, despawn and mutate, force-enables serialisation and pulls in a web
+# stack, so it belongs in a development build and nowhere else.
+agent_view = { path = "../../.toolkit/crates/agent_view", optional = true }
 
 [features]
 # Dynamic linking cuts an incremental link from seconds to under one, but it
@@ -17,6 +21,11 @@ bevy = { workspace = true }
 # by default and never a hard dependency feature: a release build that drags it
 # in is unshippable. Enable with `cargo run --features dev`.
 dev = ["bevy/dynamic_linking"]
+
+# The agent-facing view: a semantic snapshot, the interface as labelled rects,
+# and frame capture with a blank-frame verdict. Enable it to let an agent watch
+# the game run: `cargo run --features agent`.
+agent = ["dep:agent_view", "bevy/bevy_remote"]
 
 # The library holds state, system sets and plugins so tests can drive them
 # without a window; the binary is only the composition root.

@@ -53,6 +53,15 @@ smoke-gpu:
     scripts/env/run_app.sh --expect "device_type=DiscreteGpu" -- \
         scripts/env/dev.sh --gpu cargo run --release --manifest-path fixtures/smoke/Cargo.toml
 
+# Prove the agent-facing view end to end: protocol, interface tree, input, frame.
+smoke-agent:
+    scripts/env/run_app.sh --expect "AGENT ok" -- \
+        scripts/env/dev.sh --cpu cargo run --release --manifest-path fixtures/agent/Cargo.toml
+
+# Unit tests for the agent_view crate; the smoke run covers the wire contract.
+agent-test:
+    scripts/env/dev.sh --cpu cargo test --manifest-path crates/agent_view/Cargo.toml
+
 # Export placeholder geometry from a kit spec. Needs Blender (optional dep).
 greybox spec=kit out="out/greybox":
     scripts/art/blender.sh --require "GREYBOX ok" scripts/art/greybox.py -- \

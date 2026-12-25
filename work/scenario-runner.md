@@ -2,7 +2,6 @@
 kind: task
 status: proposed
 track: testing
-needs: [brp-feedback-plane]
 docs:
   - "*Why exit codes are not evidence* in `decisions/2026-12-25-agent-and-skill-roster.md`"
 ---

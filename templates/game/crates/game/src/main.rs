@@ -70,8 +70,28 @@ fn main() {
                 .in_set(UpdateSet::Resolve)
                 .run_if(in_state(GameState::Loading)),
         )
-        .add_plugins(WorldPlugin)
-        .run();
+        .add_plugins(WorldPlugin);
+
+    #[cfg(feature = "agent")]
+    add_agent_view(&mut app);
+
+    app.run();
+}
+
+/// Let an agent watch this game run: a semantic snapshot, the interface as
+/// labelled rectangles, and frame capture with a blank-frame verdict.
+///
+/// Compiled only under `--features agent`. The protocol opens an
+/// unauthenticated port with spawn, despawn and mutate on it, so a shipped
+/// build must never carry it. Populate the snapshot from game systems with
+/// `ResMut<AgentSnapshot>`; nothing fills it automatically, because only the
+/// game knows which of its state is worth reading.
+#[cfg(feature = "agent")]
+fn add_agent_view(app: &mut App) {
+    app.add_plugins((
+        agent_view::AgentViewPlugin,
+        bevy::remote::http::RemoteHttpPlugin::default(),
+    ));
 }
 
 /// Leaves `Loading` on the first frame. A real game waits here for its asset
