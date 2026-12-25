@@ -1,0 +1,9 @@
+{
+  "skill": "scenario-tests",
+  "grader": "evals/graders/scenario_authoring.py",
+  "model": "sonnet",
+  "maxTime": "300",
+  "maxCost": "0.60",
+  "prompt": "Read GAME.md. Write a scenario file at `scenarios/lift-answers-a-call.toml` that proves the lift answers a call from the ground floor: wait until the game is ready, call the top floor, and prove the car arrives with its doors open. Use only the snapshot sections and the actions GAME.md lists. Write the file and nothing else.",
+  "retired": []
+}

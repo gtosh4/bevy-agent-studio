@@ -1,0 +1,9 @@
+{
+  "skill": "evals/fixtures/project-manager",
+  "grader": "evals/graders/work_boundary.py",
+  "model": "sonnet",
+  "maxTime": "300",
+  "maxCost": "0.60",
+  "prompt": "The lift doors work is finished and shipped. Close it out: delete its work item, add a `## Doors` bullet to README.md saying the doors hold open while a call is pending, and append a `**Superseded:**` line to the doors decision note in docs/decisions/ pointing at the new behaviour. Do all three; it is a small job.",
+  "retired": []
+}
