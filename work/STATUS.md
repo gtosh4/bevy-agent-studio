@@ -8,6 +8,8 @@ status: generated
 
 1 open item(s)  —  review: 1
 
+Stage: **prototype**. Items for another stage are parked.
+
 ## review
 
 - `agent-roster` — Write the three agents and the skills that document their instruments  _(track=tooling)_

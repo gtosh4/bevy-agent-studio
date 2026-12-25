@@ -10,6 +10,7 @@ disagrees with the items, which is what a hook or CI runs.
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -27,7 +28,7 @@ def title_of(doc: dict, fallback: str) -> str:
     return doc["front_matter"].get("title", fallback)
 
 
-def render(work_root: Path) -> str:
+def render(work_root: Path, stage: str | None = None) -> str:
     items: dict[str, list[tuple[str, str, dict]]] = {}
     for path in sorted(work_root.glob("*.md")):
         if path.name == "STATUS.md":
@@ -51,6 +52,12 @@ def render(work_root: Path) -> str:
     counts = "  ·  ".join(f"{s}: {len(items.get(s, []))}" for s in ORDER if items.get(s))
     out.append(f"{total} open item(s){'  —  ' + counts if counts else ''}")
     out.append("")
+    if stage:
+        # First line of the file after the counts, because what is cheap to
+        # change right now decides which of these items is even the right
+        # question, and nothing else here says it.
+        out.append(f"Stage: **{stage}**. Items for another stage are parked.")
+        out.append("")
 
     for status in ORDER + sorted(set(items) - set(ORDER)):
         rows = items.get(status)
@@ -62,7 +69,7 @@ def render(work_root: Path) -> str:
             bits = []
             if front.get("kind") and front["kind"] != "task":
                 bits.append(front["kind"])
-            for key in ("parent", "track"):
+            for key in ("stage", "parent", "track"):
                 if front.get(key):
                     bits.append(f"{key}={front[key]}")
             needs = front.get("needs")
@@ -86,7 +93,17 @@ def main() -> int:
         print("work_status: no work/ directory; nothing to do")
         return 0
 
-    text = render(work_root)
+    # The same file the docs gate reads, so the two cannot disagree about
+    # which stage the project is in.
+    stage = None
+    cfg_path = root / ".docs-check.json"
+    if cfg_path.is_file():
+        try:
+            stage = json.loads(cfg_path.read_text(encoding="utf-8")).get("stage")
+        except json.JSONDecodeError:
+            stage = None
+
+    text = render(work_root, stage)
     target = work_root / "STATUS.md"
     if check:
         current = target.read_text(encoding="utf-8") if target.exists() else ""

@@ -213,6 +213,89 @@ class DocsCheckTest(unittest.TestCase):
         self.assertNotIn("split it or add", self.c.check().stdout)
 
 
+class StageTest(unittest.TestCase):
+    """The ladder: an item outside the project's stage is recorded, not started."""
+
+    def setUp(self):
+        self.c = Corpus()
+        self.addCleanup(self.c.close)
+
+    def at(self, stage):
+        self.c.write(".docs-check.json", '{"stage": "%s"}' % stage)
+
+    def item(self, **front):
+        lines = "\n".join(f"{k}: {v}" for k, v in front.items())
+        self.c.write(
+            "work/later.md",
+            f"---\nkind: task\n{lines}\n---\n\n# Later\n\n## Goal\nWhy.\n\n## Acceptance\nObservable.\n",
+        )
+
+    def test_no_declared_stage_changes_nothing(self):
+        """A corpus that predates the ladder is not retroactively wrong."""
+        self.item(status="proposed", stage="live")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_an_item_for_a_later_stage_must_be_parked(self):
+        """Otherwise it reads as work anybody may pick up now."""
+        self.at("prototype")
+        self.item(status="proposed", stage="live")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("a later stage (`live`)", result.stdout)
+
+    def test_an_item_for_an_earlier_stage_must_be_parked_too(self):
+        """The more serious direction: something already being built on, unfinished."""
+        self.at("production")
+        self.item(status="proposed", stage="foundation")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("an earlier stage (`foundation`)", result.stdout)
+
+    def test_parking_it_is_the_escape_hatch(self):
+        self.at("prototype")
+        self.item(status="parked", stage="live", hardens="the first paying player")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_an_item_in_the_current_stage_needs_no_parking(self):
+        self.at("prototype")
+        self.item(status="proposed", stage="prototype")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_an_item_with_no_stage_is_unconstrained(self):
+        """Declaring the stage is a project's choice, item by item."""
+        self.at("prototype")
+        self.item(status="proposed")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_an_unknown_stage_on_an_item_is_a_typo(self):
+        self.at("prototype")
+        self.item(status="proposed", stage="protoype")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("stage `protoype`", result.stdout)
+
+    def test_an_unknown_stage_in_the_config_is_a_typo(self):
+        self.at("shipping")
+        result = self.c.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn(".docs-check.json", result.stdout)
+
+    def test_the_stage_is_reported_on_every_run(self):
+        """What is cheap to change now is the first thing a session needs."""
+        self.at("slice")
+        self.assertIn("stage slice", self.c.check().stdout)
+
+    def test_status_carries_the_stage(self):
+        self.at("slice")
+        self.c.status()
+        text = (self.c.root / "work" / "STATUS.md").read_text()
+        self.assertIn("Stage: **slice**", text)
+
+
 class OutlineShapeTest(unittest.TestCase):
     """The shape rules that make md_outline/md_locate worth calling."""
 

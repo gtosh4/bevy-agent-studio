@@ -8,6 +8,8 @@ status: generated
 
 1 open item(s)  —  proposed: 1
 
+Stage: **foundation**. Items for another stage are parked.
+
 ## proposed
 
 - `example-greybox-kit` — Build the greybox kit for the first playable scene  _(track=art)_

@@ -39,6 +39,39 @@ DEFAULTS = {
     "max_lines": 400,
     "docs_dir": "docs",
     "work_dir": "work",
+    # The stage this project is in, or null for a repo that does not use the
+    # ladder. Setting it turns on the rule below; leaving it off changes
+    # nothing, so a corpus that predates stages is not retroactively wrong.
+    "stage": None,
+}
+
+# How reversible a decision is, in order. The ladder exists because the cost of
+# a change is not a property of the change: the same edit is free in the first
+# column and a migration in the last, and the thing that goes wrong is work
+# taken at the wrong end of it.
+#
+# `stage:` on a work item says which column that item belongs in. An item that
+# is not in the project's current stage must be `parked`, with `hardens` naming
+# what makes it due — the backlog then shows what is actionable now, and the
+# rest is recorded rather than started.
+STAGES = {
+    # Nothing can be changed later: determinism, the write path, the save and
+    # wire formats, the engine version. Cheap now because nothing depends on
+    # it; impossible later because everything does.
+    "foundation": "what cannot be changed once anything depends on it",
+    # Mechanics proven by instruments rather than by feel. Numbers are guesses
+    # and content is minimal on purpose: tuning a mechanic that may be cut is
+    # the most expensive way to discover it should have been cut.
+    "prototype": "whether the mechanics work, measured rather than felt",
+    # One path playable end to end, so the parts that can only be judged by
+    # feel get judged. Systems still move; content does not exist to be kept.
+    "slice": "whether it is good, judged by playing it",
+    # Content and tuning at volume. Systems are expensive to move now because
+    # the content is authored against them; numbers are still cheap.
+    "production": "content and tuning against systems that have stopped moving",
+    # Shipped. Save compatibility and what players already expect are now
+    # constraints on every change, including the ones that are obviously right.
+    "live": "shipped, where compatibility and expectation constrain every change",
 }
 
 # md_locate searches headings and front matter only, so a heading is this
@@ -238,6 +271,39 @@ def check_design_doc(
         rep.warn(rel, f"{doc['lines']} lines, over {cfg['max_lines']}: split it or add `exempt: [length]`")
 
 
+def check_stage(front: dict, rel: str, cfg: dict, rep: Report) -> None:
+    """An item outside the project's stage is recorded, not started.
+
+    The whole value of the ladder is that it costs something to ignore. An item
+    for a later stage that sits at `proposed` is indistinguishable from work
+    anyone may pick up, and the one reliably expensive mistake in a game is
+    building the later stage's thing while the earlier stage's question is
+    still open. Parking it keeps the record and removes it from the backlog.
+
+    The same rule catches the opposite and more serious case: an item for an
+    *earlier* stage, still open, after the project has moved on. That is
+    something the project is already building on top of, unfinished, and it
+    fails here rather than being discovered when it cannot be changed.
+    """
+    stage = front.get("stage")
+    current = cfg.get("stage")
+    if stage is not None and stage not in STAGES:
+        rep.error(rel, f"stage `{stage}` not one of {list(STAGES)}")
+        return
+    if current is None or stage is None:
+        return
+    if current not in STAGES:
+        return
+    if stage != current and front.get("status") != PARKED:
+        order = list(STAGES)
+        where = "a later" if order.index(stage) > order.index(current) else "an earlier"
+        rep.error(
+            rel,
+            f"is for {where} stage (`{stage}`) than the project's (`{current}`) and is not "
+            "parked: park it with `hardens`, or move the project's stage",
+        )
+
+
 def check_work_item(doc: dict, path: Path, rel: str, slugs: set[str], rep: Report) -> list[str]:
     front = doc["front_matter"]
     if not front:
@@ -360,11 +426,15 @@ def main() -> int:
         rel = path.relative_to(root).as_posix()
         doc = parse_document(path)
         check_work_item(doc, path, rel, slugs, rep)
+        check_stage(doc["front_matter"], rel, cfg, rep)
         check_outline_shape(doc, rel, rep)
         check_citations(path, rel, docs_root, root, rep)
 
     if slugs:
         check_reference_direction(root, cfg["work_dir"], slugs, rep)
+
+    if cfg.get("stage") is not None and cfg["stage"] not in STAGES:
+        rep.error(".docs-check.json", f"stage `{cfg['stage']}` not one of {list(STAGES)}")
 
     for line in rep.warnings:
         print(f"warn  {line}")
@@ -374,7 +444,11 @@ def main() -> int:
     # The corpus is re-read by agents constantly, so its size is a running cost,
     # not a one-off. Report it every run; growth should be a decision.
     budget = corpus_budget(docs_root, work_root)
-    print(f"docs-check: {counted}; {len(slugs)} work item(s); {budget}")
+    # The stage is printed on every run rather than only when something is
+    # wrong with it: what is cheap to change right now is the first thing a
+    # session needs to know and the last thing anybody remembers to look up.
+    where = f"stage {cfg['stage']}; " if cfg.get("stage") else ""
+    print(f"docs-check: {counted}; {where}{len(slugs)} work item(s); {budget}")
     return 1 if rep.errors else 0
 
 

@@ -361,6 +361,35 @@ the project-manager definition moved no assertion with the file present, and an 
 version of it scored **−20%**: it buried the instrument under advice, and the arm that read it
 missed `budgets.toml` entirely.
 
+## The stage decides which questions are still cheap
+
+The cost of a change is not a property of the change. Making the save format deterministic is
+free before anything writes one and a migration after; tuning a number is wasted before the
+mechanic is proven and routine once it is. Nearly every expensive mistake in a game is a decision
+taken at the wrong end of that.
+
+So a project declares where it is, in `.docs-check.json`, and work items may say which part of
+the lifecycle they belong to:
+
+| Stage | Cheap now | Expensive after |
+|---|---|---|
+| `foundation` | determinism, the write path, save and wire formats, the engine version | everything, because everything is built on it |
+| `prototype` | cutting a mechanic, changing what a system is | tuning, because the numbers belong to mechanics that may be cut |
+| `slice` | how a system feels, what the loop is | nothing much; the last stage where systems are free |
+| `production` | numbers, content, polish | moving a system the content was authored against |
+| `live` | content | anything a save file or a player's habit depends on |
+
+**An item that is not in the project's current stage must be `parked`**, with `hardens` naming
+what makes it due, and `just docs-check` fails otherwise — in both directions. A later-stage item
+left unparked reads as work anybody may pick up now. An *earlier*-stage item still open is the
+serious one: it is something the project is already building on, unfinished, and the gate says so
+while it is still changeable.
+
+The field is optional and a repo that declares no stage is unaffected, so this is a ladder to opt
+into rather than a process to comply with. What it is **not** is a milestone plan: what goes in a
+slice, and which claims it has to falsify, is a game's own document and belongs in its `docs/`.
+The toolkit ships the thing a tool can check — where you are, and whether the backlog agrees.
+
 ## Measuring whether a skill is worth its tokens
 
 A skill is re-read every session, so padding is a recurring tax rather than a one-off mistake.
