@@ -1,0 +1,16 @@
+# The scenario a fresh scaffold ships with: the game reaches `Playing` and the
+# camera actually moves. Thin, and deliberately about behaviour rather than
+# about startup — a scenario that only proves the process started is a slower
+# version of the exit code.
+#
+# Delete it once this game has scenarios about its own mechanics.
+name = "boots-and-orbits"
+seed = 1
+
+[[step]]
+until = "state == \"Playing\""
+
+[[step]]
+# The camera starts on the +x side and orbits. Waiting for the position to
+# change proves the frame loop is advancing the simulation, not merely running.
+until = "camera.x < 11.0"

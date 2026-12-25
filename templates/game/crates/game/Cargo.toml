@@ -14,6 +14,12 @@ bevy = { workspace = true }
 # spawn, despawn and mutate, force-enables serialisation and pulls in a web
 # stack, so it belongs in a development build and nowhere else.
 agent_view = { path = "../../.toolkit/crates/agent_view", optional = true }
+# Scripted gameplay scenarios, judged by a state hash. Development-only for the
+# same reason, and it pulls `agent_view` in with it: a scenario's conditions
+# read the same published snapshot an agent reads.
+scenario = { path = "../../.toolkit/crates/scenario", optional = true }
+# Only for building snapshot sections; it comes in with either feature anyway.
+serde_json = { version = "1", optional = true }
 
 [features]
 # Dynamic linking cuts an incremental link from seconds to under one, but it
@@ -25,7 +31,12 @@ dev = ["bevy/dynamic_linking"]
 # The agent-facing view: a semantic snapshot, the interface as labelled rects,
 # and frame capture with a blank-frame verdict. Enable it to let an agent watch
 # the game run: `cargo run --features agent`.
-agent = ["dep:agent_view", "bevy/bevy_remote"]
+agent = ["dep:agent_view", "dep:serde_json", "bevy/bevy_remote"]
+
+# Run one scenario and print a verdict: `cargo run --features scenario -- \
+# --scenario scenarios/<name>.toml`. `$TOOLKIT/scripts/test/scenarios.py` runs
+# the whole directory and applies the flake policy.
+scenario = ["dep:scenario", "dep:agent_view", "dep:serde_json"]
 
 # The library holds state, system sets and plugins so tests can drive them
 # without a window; the binary is only the composition root.

@@ -88,6 +88,12 @@ impl AgentSnapshot {
     pub fn is_empty(&self) -> bool {
         self.sections.is_empty()
     }
+
+    /// Every section at once, for a caller that hashes or serialises the whole
+    /// published view rather than reading one field.
+    pub fn sections(&self) -> &Map<String, Value> {
+        &self.sections
+    }
 }
 
 fn snapshot_handler(

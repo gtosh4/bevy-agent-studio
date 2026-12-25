@@ -62,6 +62,7 @@ skills/                      flat <name>/SKILL.md (discovery is not recursive)
 agents/                      role definitions            (not written yet)
 commands/                    /playtest, /art-pass, …     (not written yet)
 crates/agent_view/           the game-side plugin an agent watches a run through
+crates/scenario/             scripted scenarios, judged on a state hash
 mcp/markdown-outline/        first-party MCP server; the docs corpus is built on it
 scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container harness
 scripts/docs/                docs_check.py, work_status.py, mcp_check.py
@@ -75,6 +76,7 @@ container/Containerfile      the dev image
 templates/game/              scaffold a new game repo starts from
 fixtures/smoke/              Bevy fixture the smoke recipes drive
 fixtures/agent/              end-to-end proof of the agent-facing view
+fixtures/scenario/           a tiny fixed-timestep game the scenarios drive
 tests/                       tests of this toolkit's own scripts
 docs/                        this repo's permanent argument, incl. decisions/
 work/                        one file per work item, deleted when it closes
@@ -218,6 +220,42 @@ just agent-test      # the crate's unit tests
 
 The feature is off by default and belongs in a development build only: the port is
 unauthenticated and carries spawn, despawn and mutate.
+
+## Checking that the game still works
+
+A scenario is a short scripted play session, run deterministically, judged by a hash of the state
+the game published:
+
+```toml
+name = "takes-damage"
+seed = 7
+expected_hash = "9ff6b30f790c60f0"
+
+[[step]]
+until = "phase == \"Playing\""
+
+[[step]]
+do = "hit"
+
+[[step]]
+assert = "score.value == 1"
+```
+
+```bash
+just scenarios                # run them all, with the flake policy applied
+just scenarios --bless        # pin a hash whose logic changed on purpose
+```
+
+There is **no way to wait a fixed number of frames** — `wait_frames`, `delay` and `sleep` are
+rejected by name at load. A delay encodes an implementation detail, so it breaks when that detail
+changes, and a delay long enough to be safe wastes every run. `timeout_frames` is a bound, not a
+wait.
+
+Asserts catch the bug the author thought of; the hash catches the rest, including a change that
+quietly makes the simulation non-deterministic. Faults — `duplicate_input`, `late_action`,
+`double_fixed_update` — reach the timing bugs a happy path never does. The flake policy is in
+`scenarios/flakes.toml` and it expires: past an entry's date the entry itself fails the run, so
+a quarantined scenario cannot be forgotten.
 
 ## Measuring whether a skill is worth its tokens
 

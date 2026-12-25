@@ -78,11 +78,15 @@ step "docs gate passes on the scaffolded corpus"
 step "it compiles and its tests pass"
 (cd "$GAME" && cargo test --workspace --quiet)
 
-step "the agent feature compiles"
-# Off by default, so the normal build never touches it. A feature nobody builds
-# is a feature that is already broken, and its path dependency reaches through
-# the toolkit checkout, which is exactly the wiring this test exists to prove.
+step "the development features compile, together and apart"
+# Off by default, so the normal build never touches them. A feature nobody
+# builds is a feature that is already broken, and their path dependencies reach
+# through the toolkit checkout, which is exactly the wiring this test proves.
+# Both at once as well as each alone: they share the snapshot plugin, and adding
+# a Bevy plugin twice panics.
 (cd "$GAME" && cargo check --workspace --features agent --quiet)
+(cd "$GAME" && cargo check --workspace --features scenario --quiet)
+(cd "$GAME" && cargo check --workspace --features "agent scenario" --quiet)
 
 step "every toolkit path the template names exists"
 python3 - "$GAME" <<'PY'

@@ -10,6 +10,13 @@
   ],
   "verified_against": "0.20.1",
   "renames": {
+    "ExecutorKind": {
+      "to": "Schedule::set_executor",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "verified absent from 0.20.1 sources; `Schedule::set_executor(impl SystemExecutor)` replaces it, so the kind is now a value: `set_executor(SingleThreadedExecutor::default())`",
+      "still_defined": false
+    },
     "Access::reads_and_writes": {
       "to": "reads",
       "version": "0.20",

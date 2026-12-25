@@ -1,0 +1,6 @@
+# No quarantined scenarios. The file exists anyway, so the policy is in the
+# repository before the first flake rather than written in a hurry after it,
+# and so the driver's load path is exercised on every run.
+#
+# The rules the driver enforces are documented in `templates/game/scenarios/
+# flakes.toml`, which is the copy a game repository gets.

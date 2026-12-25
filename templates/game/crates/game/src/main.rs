@@ -26,6 +26,9 @@ fn main() {
     // Headless is an argument, not a build, so the binary a playtest runs is
     // byte-identical to the one the harness runs.
     let headless = std::env::args().any(|arg| arg == "--headless");
+    // A scenario decides for itself when the run is over, so the headless
+    // ready-marker must not exit three frames in and take the scenario with it.
+    let scripted = std::env::args().any(|arg| arg == "--scenario");
 
     let mut app = App::new();
 
@@ -46,8 +49,11 @@ fn main() {
         // not spin a core flat out.
         .add_plugins(ScheduleRunnerPlugin::run_loop(Duration::from_secs_f64(
             1.0 / 60.0,
-        )))
-        .add_systems(Update, report_ready.in_set(UpdateSet::Present));
+        )));
+
+        if !scripted {
+            app.add_systems(Update, report_ready.in_set(UpdateSet::Present));
+        }
     } else {
         app.add_plugins(DefaultPlugins);
     }
@@ -75,7 +81,37 @@ fn main() {
     #[cfg(feature = "agent")]
     add_agent_view(&mut app);
 
+    #[cfg(feature = "scenario")]
+    add_scenario(&mut app);
+
     app.run();
+}
+
+/// Run one scripted scenario and print a verdict:
+///
+/// ```text
+/// cargo run --features scenario -- --headless --scenario scenarios/boots-and-orbits.toml
+/// ```
+///
+/// `$TOOLKIT/scripts/test/scenarios.py` runs the whole directory, retries once,
+/// and applies the flake policy in `scenarios/flakes.toml`. Register the things
+/// a scenario can tell this game to do with `App::add_scenario_action`, so a
+/// scenario names an intent rather than a key binding.
+#[cfg(feature = "scenario")]
+fn add_scenario(app: &mut App) {
+    ensure_observed(app);
+    if let Some(plugin) = scenario::ScenarioPlugin::from_args() {
+        app.add_plugins(plugin);
+    }
+}
+
+/// Both features need the snapshot and either may be enabled alone, so the one
+/// that gets there first adds it. Adding a plugin twice panics.
+#[cfg(any(feature = "agent", feature = "scenario"))]
+fn ensure_observed(app: &mut App) {
+    if !app.is_plugin_added::<game::observed::ObservedPlugin>() {
+        app.add_plugins(game::observed::ObservedPlugin);
+    }
 }
 
 /// Let an agent watch this game run: a semantic snapshot, the interface as
@@ -92,6 +128,7 @@ fn add_agent_view(app: &mut App) {
         agent_view::AgentViewPlugin,
         bevy::remote::http::RemoteHttpPlugin::default(),
     ));
+    ensure_observed(app);
 }
 
 /// Leaves `Loading` on the first frame. A real game waits here for its asset

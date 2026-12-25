@@ -15,6 +15,11 @@ use bevy::prelude::*;
 
 pub mod world;
 
+// One module, two readers: `agent` serves the snapshot over the protocol,
+// `scenario` judges it. Either feature needs it, neither build pays for it.
+#[cfg(any(feature = "agent", feature = "scenario"))]
+pub mod observed;
+
 /// Top-level app state.
 ///
 /// `Loading` is the default because a game always has something to wait for;

@@ -6,11 +6,10 @@ status: generated
 
 # Work status
 
-4 open item(s)  —  proposed: 4
+3 open item(s)  —  proposed: 3
 
 ## proposed
 
-- `agent-roster` — Write the three agents and the skills that document their instruments  _(track=tooling; needs=scenario-runner,gltf-audit-profile)_
+- `agent-roster` — Write the three agents and the skills that document their instruments  _(track=tooling; needs=gltf-audit-profile)_
 - `gltf-audit-profile` — Make agent-produced art objectively rejectable  _(track=art)_
 - `pin-lavapipe-determinism` — Prove the software-render path is byte-stable instead of assuming it  _(track=testing)_
-- `scenario-runner` — Make gameplay mechanically checkable, and keep the checks from rotting  _(track=testing)_

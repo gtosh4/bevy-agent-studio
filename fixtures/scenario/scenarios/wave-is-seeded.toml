@@ -1,0 +1,16 @@
+# The case the state hash exists for. Nothing here asserts what the wave
+# contains — the scenario could not know — but the hash pins it, so a change
+# that makes spawning depend on anything other than the seed fails this
+# scenario without anyone having predicted the failure.
+name = "wave-is-seeded"
+seed = 99
+
+expected_hash = "8e574328cfc8b025"
+[[step]]
+until = "phase == \"Playing\""
+
+[[step]]
+do = "spawn_wave"
+
+[[step]]
+assert = "wave.2 exists"

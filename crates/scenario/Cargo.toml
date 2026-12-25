@@ -1,0 +1,28 @@
+[package]
+name = "scenario"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+publish = false
+license = "MIT OR Apache-2.0"
+description = "Scripted, deterministically judged gameplay scenarios for a Bevy game."
+
+[dependencies]
+# `debug` carries `ScheduleBuildSettings::shuffle_seed`, which is `#[cfg(feature
+# = "debug")]` in bevy_ecs. Shuffling system order is how a scenario catches an
+# ordering constraint that is only correct by accident, so the feature is not
+# optional here. This crate is development-only, so paying for it is free.
+bevy = { version = "0.20.1", default-features = false, features = ["debug"] }
+# The scenario judges the same view an agent reads. One description of game
+# state, not two that drift apart.
+agent_view = { path = "../agent_view" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.9"
+
+[dev-dependencies]
+bevy = { version = "0.20.1" }
+
+[lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"

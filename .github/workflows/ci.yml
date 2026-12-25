@@ -38,7 +38,7 @@ jobs:
       # The pre-commit hook is the fast path, but hooks are not cloned, so a
       # fresh checkout has none. CI is where the gate actually holds.
       - name: no identifiers Bevy renamed away
-        run: scripts/bevy/facts.py check fixtures templates
+        run: scripts/bevy/facts.py check fixtures templates crates
 
       - name: unit tests
         run: |
@@ -46,6 +46,7 @@ jobs:
           python3 tests/test_docs_check.py -q
           python3 tests/test_bevy_facts.py -q
           python3 tests/test_evals.py -q
+          python3 tests/test_scenarios.py -q
 
       # Validates the cases without starting a session: CI never spends on models.
       - name: eval cases load
@@ -100,3 +101,16 @@ jobs:
         run: |
           scripts/env/run_app.sh --expect "SMOKE adapter=llvmpipe" -- \
             scripts/env/dev.sh --cpu cargo run --release --manifest-path fixtures/smoke/Cargo.toml
+
+      # In the container because that is where a rustc exists on this runner.
+      # The fixture itself simulates and never renders, so it needs no GPU of
+      # any kind — the state hash it reports is the same one a workstation gets.
+      - name: scenarios
+        run: scripts/env/dev.sh --cpu scripts/test/run_scenarios.sh
+
+      # The predicate language, the loader's refusals and the state hash. Same
+      # job because this is the only one with a rustc and a warm target dir.
+      - name: crate unit tests
+        run: |
+          scripts/env/dev.sh --cpu cargo test --manifest-path crates/scenario/Cargo.toml
+          scripts/env/dev.sh --cpu cargo test --manifest-path crates/agent_view/Cargo.toml

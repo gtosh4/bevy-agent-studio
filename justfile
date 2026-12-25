@@ -62,6 +62,16 @@ smoke-agent:
 agent-test:
     scripts/env/dev.sh --cpu cargo test --manifest-path crates/agent_view/Cargo.toml
 
+# Run every scenario against the fixture game, with the flake policy applied.
+# No container: the fixture simulates and never renders, so it runs anywhere.
+# Add --bless to pin the state hash of a scenario whose logic changed on purpose.
+scenarios *args:
+    scripts/test/run_scenarios.sh {{args}}
+
+# Unit tests for the scenario crate: the predicate language, loading, the hash.
+scenario-test:
+    cargo test --manifest-path crates/scenario/Cargo.toml
+
 # Export placeholder geometry from a kit spec. Needs Blender (optional dep).
 greybox spec=kit out="out/greybox":
     scripts/art/blender.sh --require "GREYBOX ok" scripts/art/greybox.py -- \
@@ -108,6 +118,7 @@ docs-test:
     python3 tests/test_docs_check.py -q
     python3 tests/test_bevy_facts.py -q
     python3 tests/test_evals.py -q
+    python3 tests/test_scenarios.py -q
 
 # Prove the MCP server answers over stdio the way a client will call it.
 mcp-check:

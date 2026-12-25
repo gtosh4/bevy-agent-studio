@@ -1,0 +1,28 @@
+# The flake policy, written before the first flake.
+#
+# A scenario suite does not usually die of failures. It dies of disablement: one
+# test is skipped "for now", then another, and a year later nobody trusts the
+# suite enough to read its output. The rules below exist so that cannot happen
+# quietly, and `$TOOLKIT/scripts/test/scenarios.py` enforces all of them.
+#
+#   1. A failing scenario is retried once. Only a second failure is a failure.
+#   2. A scenario that passes on retry is reported FLAKY, never ok, so an
+#      intermittent failure is visible in the log instead of being swallowed.
+#   3. A scenario listed here is quarantined: it still runs and still reports,
+#      but it cannot break the build.
+#   4. Every entry has an owner and an expiry. Past the expiry date the entry
+#      itself fails the run, whether or not the scenario passed. The choice then
+#      is to fix the scenario or delete it. If nobody will prioritise fixing it,
+#      what it tests was not important enough to keep.
+#   5. An entry naming a scenario that no longer exists fails the run too.
+#   6. A quarantined scenario that passes is only a warning. An improvement over
+#      expectations must never break a build.
+#
+# Add entries like this:
+#
+#   [[flake]]
+#   scenario = "takes-damage"
+#   owner = "your-name"
+#   opened = "2026-12-25"
+#   expires = "2027-01-15"
+#   reason = "one sentence saying what is intermittent and why"
