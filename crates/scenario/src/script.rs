@@ -291,8 +291,17 @@ mod tests {
         // The template's game needs a GPU to run, so nothing else in this repo
         // ever loads the file it ships. A scaffold whose one scenario does not
         // parse is a scaffold that teaches the format wrong.
-        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../templates/game/scenarios/boots-and-orbits.toml");
+        //
+        // Found by walking up rather than by a fixed relative path: a game repo
+        // consumes this crate through `.toolkit/`, where the templates
+        // directory is genuinely absent and there is nothing to check.
+        let Some(path) = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .map(|dir| dir.join("templates/game/scenarios/boots-and-orbits.toml"))
+            .find(|candidate| candidate.is_file())
+        else {
+            return;
+        };
         let scenario = Scenario::load(&path).expect("template scenario loads");
         assert_eq!(scenario.name, "boots-and-orbits");
         assert!(!scenario.steps.is_empty());

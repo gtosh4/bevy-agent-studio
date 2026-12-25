@@ -17,6 +17,13 @@
 # Image: $BEVY_DEV_IMAGE wins and is used verbatim. Otherwise the published
 # image is used and pulled on first use; BEVY_DEV_NO_PULL=1 (or a failed pull)
 # falls back to building container/Containerfile locally under the same tag.
+#
+# CPU rendering: BEVY_DEV_CPU_CAPS and BEVY_DEV_VECTOR_WIDTH override the pinned
+# lavapipe CPU capabilities, and BEVY_DEV_SHADER_CACHE overrides the per-pin
+# shader cache. They exist so scripts/env/determinism.py can render the same
+# scene under a *different* pin, and under a cache written by another pin, and
+# show which pixels each owns; normal runs leave them alone, because a run under
+# another pin is not comparable to a baseline captured under this one.
 set -euo pipefail
 
 DEFAULT_IMAGE=ghcr.io/gtosh4/bevy-dev:0.20
@@ -128,6 +135,32 @@ case $MODE in
         args+=(-e VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json
                -e WGPU_BACKEND=vulkan
                -e BEVY_HEADLESS=1)
+        # Pinning the ICD is only half of it: lavapipe JIT-compiles shaders with
+        # LLVM tuned to whatever the *host* CPU advertises, so the same image on
+        # a machine with wider vectors can emit different code. Mesa documents
+        # these two variables to pin that (docs.mesa3d.org/envvars.html,
+        # docs.mesa3d.org/drivers/llvmpipe.html); sse4.1 is the widest level
+        # every x86-64-v2 machine has, so a CI runner and this workstation
+        # compile the same code. Measured in
+        # docs/decisions/2026-12-26-pin-lavapipe-cpu-capabilities.md.
+        caps="${BEVY_DEV_CPU_CAPS:-sse4.1}"
+        # 256, not 128: at 128 lavapipe advertises VK_KHR_cooperative_matrix
+        # with the feature bit off, wgpu 30 asks for it anyway, and
+        # vkCreateDevice fails before the first frame. The width is a vector
+        # width, not a CPU requirement — sse4.1 codegen runs it on a machine
+        # with no AVX at all.
+        vecwidth="${BEVY_DEV_VECTOR_WIDTH:-256}"
+        # The shader cache is keyed on the shader, not on the CPU features the
+        # cached code was compiled for (Red Hat KB 6998839), so a cache written
+        # under one pin is silently reused under another. Putting the pin in the
+        # path makes changing it miss the cache instead of reading stale code,
+        # and states where the cache lives rather than leaving it wherever HOME
+        # happened to point.
+        cache="${BEVY_DEV_SHADER_CACHE:-$WORKDIR/target/mesa-cache/$caps-$vecwidth}"
+        mkdir -p "$cache"
+        args+=(-e GALLIUM_OVERRIDE_CPU_CAPS="$caps"
+               -e LP_NATIVE_VECTOR_WIDTH="$vecwidth"
+               -e MESA_SHADER_CACHE_DIR="$cache")
         ;;
     gpu|windowed)
         # distrobox already shares the host display, so both modes are the same

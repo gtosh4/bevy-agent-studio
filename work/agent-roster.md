@@ -2,7 +2,6 @@
 kind: task
 status: proposed
 track: tooling
-needs: [gltf-audit-profile]
 docs:
   - "*Why three agents and not a studio* in `decisions/2026-12-25-agent-and-skill-roster.md`"
 ---

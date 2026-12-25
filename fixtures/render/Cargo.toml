@@ -1,0 +1,15 @@
+[package]
+name = "render_determinism"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# No agent_view dependency on purpose: its capture path runs over the remote
+# protocol, and an HTTP round trip plus a poll loop is exactly the kind of
+# timing the measurement below is trying to hold still. This fixture uses the
+# engine's own `Screenshot` + `save_to_disk` and adds nothing but the verdict.
+[dependencies]
+bevy = "0.20.1"
+
+[profile.dev.package."*"]
+opt-level = 3

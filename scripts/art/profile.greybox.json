@@ -1,0 +1,91 @@
+{
+  "_": "Audit profile for greybox placeholder parts. Checked with:",
+  "_cmd": "scripts/art/audit.py --profile scripts/art/profile.greybox.json assets/greybox/*.glb",
+  "_space": "Coordinates are glTF/Bevy: right-handed, +Y up, -Z forward, +X right, metres.",
+  "_forward": "glTF's own convention is +Z forward, Bevy's is -Z; the two disagree, so the asset-side convention is declared here instead of being inherited from whichever exporter ran.",
+  "_keys": "Any key starting with _ is a comment and is ignored.",
+  "_assets": "An entry under `assets` is keyed by file stem and overrides or extends the global sections for that file. It is where an export contract lives: the sockets and bones the engine will look up by name.",
+  "schema": "art-profile/1",
+  "name": "greybox",
+
+  "orientation": {
+    "_": "A socket's position survives a wrong axis convention; its direction does not. The outward direction of a socket is its local +Y, because a Blender empty's +Z becomes +Y under the exporter's `export_yup`.",
+    "up": "+Y",
+    "forward": "-Z",
+    "right": "+X",
+    "units": "metres",
+    "socket_out_axis": "+Y",
+    "_min_outward_cos": "A socket must not aim back into the body it is attached to. 0.0 means perpendicular is the worst allowed; the greybox kit's tightest socket measures 0.32.",
+    "min_outward_cos": 0.0
+  },
+
+  "root_transform": {
+    "_": "Baked transforms, so an instance's own transform is the only one in play. Tolerances are float32 noise, not slack.",
+    "max_translation": 0.0005,
+    "max_rotation_degrees": 0.01,
+    "max_scale_deviation": 0.0005
+  },
+
+  "dimensions": {
+    "_": "A placeholder larger than a room or smaller than a bolt is a unit mistake, and unit mistakes are the most common failure of generated geometry.",
+    "max_extent": 4.0,
+    "min_extent": 0.05,
+    "pivot": "center",
+    "max_pivot_offset": 0.01
+  },
+
+  "node_scale": {
+    "_": "Non-unit scale survives import and then breaks physics shapes and normals. allow_uniform false means even a uniform 0.01 scale fails.",
+    "max_deviation": 0.0005,
+    "allow_uniform": false
+  },
+
+  "triangles": {
+    "_": "Greybox parts are silhouettes. The kit's densest part measures 256 triangles; the budget is deliberately close to it so a part that quietly becomes real geometry fails here first.",
+    "max": 512
+  },
+
+  "materials": {
+    "_": "One flat material per part. A second one means shading work landed in a placeholder.",
+    "max": 1
+  },
+
+  "nodes": {
+    "_": "Bevy derives AnimationTargetId from the node name path, so names are an interface. The pattern rejects the exporter's `.001` dedupe suffix and anything with a space.",
+    "name_pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+  },
+
+  "sockets": {
+    "_": "The socket contract of docs/decisions/2026-12-24-blender-greybox-assets.md: attachment points are empties named Socket_<name>, read through Gltf.named_nodes.",
+    "prefix": "Socket_",
+    "name_pattern": "^Socket_[a-z][a-z0-9_]*$",
+    "max": 8
+  },
+
+  "uvs": {
+    "_": "Greybox parts are untextured: the exporter writes POSITION and NORMAL only, so `required` is false and the UV rules report NOT TESTED rather than passing. The limits are still here, and still fire, for any file in this class that does carry TEXCOORD_0.",
+    "required": false,
+    "min": 0.0,
+    "max": 1.0,
+    "tolerance": 0.0001,
+    "max_inverted_fraction": 0.0,
+    "max_overlapping_fraction": 0.0,
+    "_overlap_triangle_limit": "Exact pairwise overlap is grid-accelerated, measured at 2.3 s for 199712 triangles on this workstation. Past this count the rule reports NOT TESTED rather than stalling a commit; a mesh that dense is not a greybox part anyway.",
+    "overlap_triangle_limit": 200000,
+    "texture_size": 1024,
+    "texel_density_min": 128.0,
+    "texel_density_max": 2048.0
+  },
+
+  "animations": {
+    "_": "Greybox parts export with export_animations=False. An asset class that does animate sets required true, and lists its bones under assets.<stem>.animated_nodes.",
+    "required": false
+  },
+
+  "assets": {
+    "crate": { "required_sockets": ["lid"] },
+    "turret_base": { "required_sockets": ["barrel", "hatch", "mount"] },
+    "beacon": { "required_sockets": ["stem"] },
+    "pillar": { "required_sockets": ["top", "bracket"] }
+  }
+}

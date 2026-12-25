@@ -47,6 +47,8 @@ jobs:
           python3 tests/test_bevy_facts.py -q
           python3 tests/test_evals.py -q
           python3 tests/test_scenarios.py -q
+          python3 tests/test_art_audit.py -q
+          python3 tests/test_determinism.py -q
 
       # Validates the cases without starting a session: CI never spends on models.
       - name: eval cases load
@@ -107,6 +109,11 @@ jobs:
       # any kind — the state hash it reports is the same one a workstation gets.
       - name: scenarios
         run: scripts/env/dev.sh --cpu scripts/test/run_scenarios.sh
+
+      # The byte-stability every visual check rests on. Here rather than in the
+      # docs job because it renders, and renders twelve times.
+      - name: software render is byte-stable
+        run: scripts/env/determinism.py --runs 5
 
       # The predicate language, the loader's refusals and the state hash. Same
       # job because this is the only one with a rustc and a warm target dir.

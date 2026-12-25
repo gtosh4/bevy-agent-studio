@@ -59,10 +59,10 @@ description the table above argues against.
 
 ```
 skills/                      flat <name>/SKILL.md (discovery is not recursive)
-agents/                      role definitions            (not written yet)
 commands/                    /playtest, /art-pass, …     (not written yet)
 crates/agent_view/           the game-side plugin an agent watches a run through
 crates/scenario/             scripted scenarios, judged on a state hash
+agents/                      playtester, art-director, project-manager
 mcp/markdown-outline/        first-party MCP server; the docs corpus is built on it
 scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container harness
 scripts/docs/                docs_check.py, work_status.py, mcp_check.py
@@ -77,6 +77,7 @@ templates/game/              scaffold a new game repo starts from
 fixtures/smoke/              Bevy fixture the smoke recipes drive
 fixtures/agent/              end-to-end proof of the agent-facing view
 fixtures/scenario/           a tiny fixed-timestep game the scenarios drive
+fixtures/render/             one fixed scene, for the byte-stability measurement
 tests/                       tests of this toolkit's own scripts
 docs/                        this repo's permanent argument, incl. decisions/
 work/                        one file per work item, deleted when it closes
@@ -266,6 +267,40 @@ quietly makes the simulation non-deterministic. Faults — `duplicate_input`, `l
 `double_fixed_update` — reach the timing bugs a happy path never does. The flake policy is in
 `scenarios/flakes.toml` and it expires: past an entry's date the entry itself fails the run, so
 a quarantined scenario cannot be forgotten.
+
+## Rejecting art on evidence
+
+Art is otherwise the one track judged only by looking at it. A profile is data in the repo, and
+`scripts/art/audit.py` fails a `.glb` that violates it, naming the rule and the measurement:
+
+```
+FAIL triangle_budget: 578 triangles, budget 512 (largest primitive prop_mesh[0]: 578)
+FAIL animation_targets: 1 animated node(s) outside the manifest, so the clip binds to
+     nothing: Bone_arm_Left (manifest: Bone_arm_L)
+```
+
+That second one is the reason the gate exists: Bevy binds animation by node name path, so a bone
+renamed after export binds to nothing and reports **no error at all** — a rest pose and silence.
+
+There is a third result besides pass and fail. `NOT TESTED` means a rule had no input; greybox
+parts carry no UVs, so seven rules sit there, and `9 passed` alone would read as covered.
+
+```bash
+just audit path/to/model.glb
+just audit-greybox            # export the kit and audit every part
+```
+
+## Proving the software renderer is byte-stable
+
+Every visual check rests on it, and it was assumed rather than measured. Lavapipe JIT-compiles
+shaders against host CPU features, so byte-stability is a property of *image + CPU capabilities +
+cache state*, not of the image. `scripts/env/dev.sh --cpu` now pins the capabilities and the
+shader cache directory, and `just determinism` renders one scene five times under the pin, five
+times under a differing pin, and compares byte for byte.
+
+Measured: five identical frames under the pin; a differing pin changes **7640 of 230400 pixels,
+every differing channel by exactly 1/255**. The pin is load-bearing, and a one-value frame is a
+failure rather than a very stable result.
 
 ## Measuring whether a skill is worth its tokens
 

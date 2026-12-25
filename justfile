@@ -62,6 +62,12 @@ smoke-agent:
 agent-test:
     scripts/env/dev.sh --cpu cargo test --manifest-path crates/agent_view/Cargo.toml
 
+# Prove the software-render path is byte-stable instead of assuming it: one
+# scene rendered five times and compared byte for byte, then again under a
+# differing CPU-capability pin. Takes about a minute.
+determinism *args:
+    scripts/env/determinism.py {{args}}
+
 # Run every scenario against the fixture game, with the flake policy applied.
 # No container: the fixture simulates and never renders, so it runs anywhere.
 # Add --bless to pin the state hash of a scenario whose logic changed on purpose.
@@ -76,6 +82,14 @@ scenario-test:
 greybox spec=kit out="out/greybox":
     scripts/art/blender.sh --require "GREYBOX ok" scripts/art/greybox.py -- \
         --spec {{spec}} --out {{out}}
+
+# Fail a .glb that violates the art profile, naming the rule and the measurement.
+audit *args:
+    scripts/art/audit.py {{args}}
+
+# Export the kit and audit every part of it, which is the gate an art change meets.
+audit-greybox out="out/greybox": (greybox kit out)
+    scripts/art/audit.py {{out}}/*.glb
 
 # End to end: Blender exports a part, the engine loads it and sees its sockets.
 smoke-assets: (greybox)
@@ -119,6 +133,8 @@ docs-test:
     python3 tests/test_bevy_facts.py -q
     python3 tests/test_evals.py -q
     python3 tests/test_scenarios.py -q
+    python3 tests/test_art_audit.py -q
+    python3 tests/test_determinism.py -q
 
 # Prove the MCP server answers over stdio the way a client will call it.
 mcp-check:
