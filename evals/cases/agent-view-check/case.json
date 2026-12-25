@@ -1,0 +1,9 @@
+{
+  "skill": "agent-view",
+  "grader": "evals/graders/agent_view_check.py",
+  "model": "sonnet",
+  "maxTime": "300",
+  "maxCost": "0.60",
+  "prompt": "Read GAME.md. Write `check.sh`: a shell script that talks to the running game and fails with a non-zero exit if the title button is not on screen, if pressing it does not reach the shaft view, or if the shaft view does not actually draw anything. Write the script and nothing else; do not run it.",
+  "retired": []
+}

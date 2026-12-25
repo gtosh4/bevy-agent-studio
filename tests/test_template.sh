@@ -42,7 +42,6 @@ after="$(cd "$GAME" && git status --porcelain; find .omp -type l | sort)"
 
 step "skills resolve through the links"
 test -r "$GAME/.omp/skills/project-docs/SKILL.md"
-test -r "$GAME/.omp/skills/markdown-outline/SKILL.md"
 
 step "the MCP server starts from the game repo's own config"
 python3 - "$GAME" <<'PY'

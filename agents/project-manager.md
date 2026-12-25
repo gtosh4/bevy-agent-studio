@@ -35,7 +35,7 @@ thread writes, because `docs/` is outside your boundary.
 | `mcp__markdown_outline_md_backlinks` | what refers to a document before you change it |
 
 Read `skill://project-docs` for the corpus rules — one file per item, `needs:` for real
-dependencies only, references run one way — and `skill://markdown-outline` for the query tools.
+dependencies only, references run one way — and the query tools it documents.
 Outline before reading anything over ~200 lines.
 
 ## Ruling on scope

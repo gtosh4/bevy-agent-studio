@@ -10,7 +10,7 @@ tags: [docs, project-management, mcp, tooling]
 
 **Decision:** `mcp/markdown-outline/` is the home of the `markdown-outline` MCP server, not a
 vendored copy of one. It is wired through `.omp/mcp.json` for development here, documented
-for agents in `skills/markdown-outline/SKILL.md`, and `scripts/docs/docs_check.py` imports its
+for agents in `skills/project-docs/SKILL.md`, and `scripts/docs/docs_check.py` imports its
 `parse_document` to enforce the corpus schema. Other projects consume it from here.
 
 **Rationale:**

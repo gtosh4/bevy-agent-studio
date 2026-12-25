@@ -40,6 +40,11 @@ CASES = ROOT / "evals" / "cases"
 # task; a case that costs more is not worth running twice per arm per repeat.
 DEFAULT_MAX_TIME = "300"
 DEFAULT_MAX_COST = "1.50"
+# Placeholder a case workspace writes where it needs this checkout's path. An
+# `.mcp.json` naming the bundled server is the only use so far, and it is why
+# the substitution exists at all: a committed workspace cannot hard-code the
+# absolute path of a machine it has never seen.
+TOOLKIT_TOKEN = "{{TOOLKIT}}"
 
 
 class Problem(Exception):
@@ -100,6 +105,20 @@ def run_arm(case: dict, case_dir: Path, arm: str, model: str | None) -> Run:
     setup = case_dir / "workspace"
     if setup.is_dir():
         shutil.copytree(setup, workspace, dirs_exist_ok=True)
+        # A workspace that wires an MCP server has to name where the server
+        # lives, and that path is this checkout's. Substituted after the copy
+        # so the committed file stays machine-independent, and in both arms
+        # equally: the server is part of the repository the case is pretending
+        # to be, not part of the skill under test.
+        for path in workspace.rglob("*"):
+            if not path.is_file():
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+            if TOOLKIT_TOKEN in text:
+                path.write_text(text.replace(TOOLKIT_TOKEN, str(ROOT)), encoding="utf-8")
 
     cmd = ["omp", "-p", "--mode", "json", "--cwd", str(workspace),
            "--max-time", str(case.get("maxTime", DEFAULT_MAX_TIME)),

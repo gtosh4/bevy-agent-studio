@@ -6,8 +6,10 @@ party — this repo is its home. It was written for exactly this job and is shar
 projects from here.
 
 `server.py` is stdlib-only Python, wired for development in `.omp/mcp.json` and for installs in
-the root `mcp.json` the plugin manifest ships; it is documented for agents in
-`skills/markdown-outline/SKILL.md`. It previously lived in `gtosh4/claude-skills` as a Claude
+the root `mcp.json` the plugin manifest ships. The tools carry their own descriptions and the
+corpus conventions around them are in `skills/project-docs/SKILL.md`; a skill repeating what the
+tool descriptions already say was measured and deleted. It previously lived in
+`gtosh4/claude-skills` as a Claude
 plugin; that copy is upstream history, not the source of truth.
 
 ## Why it sits inside the toolkit

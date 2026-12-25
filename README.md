@@ -64,6 +64,7 @@ crates/agent_view/           the game-side plugin an agent watches a run through
 crates/scenario/             scripted scenarios, judged on a state hash
 agents/                      playtester, art-director, project-manager
 mcp/markdown-outline/        first-party MCP server; the docs corpus is built on it
+                             (its tools are documented by skills/project-docs/)
 scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container harness
 scripts/docs/                docs_check.py, work_status.py, mcp_check.py
 scripts/art/                 blender.sh, greybox.py
@@ -337,20 +338,29 @@ Measured so far, on sonnet:
 
 | Case | Without | With | Tokens |
 |---|---|---|---|
+| `agent-view-check` | 17% | **100%** | unstable |
 | `scenario-no-delays` | 40% | **100%** | −122k |
 | `work-boundary` | 67% | **100%** | −7k |
+| `approval-is-the-users` | 67% | **100%** | +76k |
 | `art-silent-binding` | 88% | **100%** | +20k |
 | `art-untested-is-not-covered` | 100% | 100% | +32k |
 | `padded-control` | 100% | 100% | +95k |
 
-The fourth row cost a skill its life. `skills/art-pipeline/` measured no delta across two cases
-and about 62k tokens, so it was deleted and the few facts that were load-bearing moved into
-`agents/art-director.md` — which then measured the same +12% at a third of the tokens. The
-instrument's own output already said most of what the skill was saying, and that is the
-instrument working rather than the skill failing.
+Two skills have been deleted on these numbers. `skills/art-pipeline/` measured no delta across
+two cases and about 62k tokens; its load-bearing facts moved into `agents/art-director.md`, which
+then measured the same +12% at a third of the tokens. `skills/markdown-outline/` measured no
+delta on a rename that planted every kind of reference its tools can find and plain grep cannot —
+an eval workspace is a few files, where reading everything is correct and cheap, and the skill's
+claim is about corpora much larger than that. In both cases the instrument's own output already
+said most of what the skill was saying, which is the instrument working rather than the skill
+failing.
 
 Two of those cases load an **agent definition** rather than a skill, through a symlink, so the
 instructions measured and the instructions shipped cannot drift apart.
+
+The token column is reported only where it is reproducible. `agent-view-check` is marked unstable
+because the unaided arm spent 817k tokens on one run and 712k on the next while the pass rates at
+both ends held — a token figure taken from an arm that is flailing measures how long it flailed.
 
 ## Keeping Bevy facts current
 

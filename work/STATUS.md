@@ -6,8 +6,8 @@ status: generated
 
 # Work status
 
-1 open item(s)  —  proposed: 1
+1 open item(s)  —  review: 1
 
-## proposed
+## review
 
 - `agent-roster` — Write the three agents and the skills that document their instruments  _(track=tooling)_
