@@ -31,6 +31,11 @@ DEFAULTS = {
     # the list in .docs-check.json; an unknown area is an error so a typo
     # cannot quietly create a new bucket.
     "areas": ["premise", "systems", "world", "interface", "art", "engineering", "process"],
+    # Exemptions this script implements. A repo whose own tooling reads further
+    # ones adds them here, so they are accepted rather than reported as typos —
+    # and a name in neither list still is a typo, which is the point of the
+    # list being closed at all.
+    "exemptions": ["length", "owns"],
     "max_lines": 400,
     "docs_dir": "docs",
     "work_dir": "work",
@@ -212,8 +217,8 @@ def check_design_doc(
 
     exempt = as_list(front.get("exempt"))
     for name in exempt:
-        if name not in ("length", "owns"):
-            rep.error(rel, f"unknown exemption `{name}`")
+        if name not in cfg["exemptions"]:
+            rep.error(rel, f"unknown exemption `{name}`, not one of {cfg['exemptions']}")
 
     topics = as_list(front.get("owns"))
     if not topics and "owns" not in exempt:

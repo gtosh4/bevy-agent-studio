@@ -97,6 +97,16 @@ class DocsCheckTest(unittest.TestCase):
         self.c.write("docs/combat.md", "---\narea: systems\n---\n\n# Combat\n")
         self.assertFails("missing front-matter `owns`")
 
+    def test_a_repo_may_add_an_exemption_its_own_tooling_reads(self):
+        # A project whose generator writes `exempt: [rollup]` means something by
+        # it; the gate does not implement it, but reporting it as a typo would
+        # be wrong. The list stays closed so a real typo is still caught.
+        self.c.write("docs/combat.md", GOOD_DOC.replace("area: systems", "area: systems\nexempt: [rollup]"))
+        self.assertFails("unknown exemption `rollup`")
+        self.c.write(".docs-check.json", '{"exemptions": ["length", "owns", "rollup"]}')
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_reference_material_owns_no_topic_and_sits_in_no_area(self):
         # A write-up of another game's systems is cited by the design docs and
         # decides nothing. Demanding an area and an owned topic forces a false

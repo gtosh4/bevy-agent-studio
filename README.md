@@ -178,13 +178,25 @@ scripts/install.py ../mygame
 
 # Developing the toolkit and a game together: link instead of pinning.
 just new-game ../mygame --link
+scripts/install.py ../mygame --link ../bevy-agent-studio   # existing repo
 ```
+
+In link mode `.toolkit/` is a symlink to a local checkout, so the game exercises the toolkit as
+it is being written rather than at a pinned commit. Nothing pins it, so the path belongs in the
+game's `.gitignore` rather than its history; re-running without `--link` puts the submodule back,
+and the `.omp/` links underneath are relative, so they resolve either way.
 
 The **build harness** arrives as a git submodule at `.toolkit/`, so the game's own history
 records the toolkit SHA it builds against and CI reproduces it with
 `git clone --recurse-submodules`. The installer writes the game's `.mcp.json` and symlinks each
 skill and agent into its `.omp/`, so bumping the submodule updates them. `scripts/install.py
---check` verifies the wiring and is what a game repo's CI runs.
+--check` verifies the wiring and is what a game repo's CI runs. A game that keeps its own copy of
+a toolkit agent is a supported outcome: the install leaves the file alone and the check reports
+it as a note rather than a fault.
+
+Two settings a game overrides in `.docs-check.json`: `areas`, the routing buckets its design docs
+use, and `exemptions`, when its own tooling reads an exemption this gate does not implement.
+Both lists stay closed, so a typo is still a typo.
 
 **Agent content** is also published as a marketplace plugin from this repository, for a machine
 that wants the skills without adopting the harness:
