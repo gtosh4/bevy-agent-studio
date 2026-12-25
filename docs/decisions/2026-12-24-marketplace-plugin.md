@@ -62,5 +62,6 @@ portable file whose `${PLUGIN_ROOT}` nothing expands there. Moving dev wiring up
 provider removes the overlap instead of papering over it. The cwd-relative alternative — a bare
 `mcp/markdown-outline/server.py` argument, leaning on the subprocess working directory defaulting
 to the plugin root — was rejected: it is unverifiable without a real install, and a wrong guess
-breaks every installed copy silently. No `LICENSE` file exists yet, so no `license` field was
-asserted in the catalog or manifests.
+breaks every installed copy silently. The package is `MIT OR Apache-2.0`, declared in both
+manifests and both catalogs and backed by `LICENSE-MIT` and `LICENSE-APACHE`: a public plugin
+with no license grants nobody the right to install it, which would defeat publishing it.

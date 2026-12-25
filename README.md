@@ -180,3 +180,8 @@ Derived from two earlier Bevy projects (`exergon`, `instar`); see `docs/decision
   verifiable.
 - **Bevy facts are read out of the vendored crate sources**, never recalled, and live in exactly
   one place per version.
+
+## License
+
+MIT or Apache-2.0, at your option — the Rust ecosystem's dual default, and what Bevy itself
+uses, so nothing here constrains a project that depends on it.

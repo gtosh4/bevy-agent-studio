@@ -9,5 +9,6 @@
   },
   "homepage": "https://github.com/gtosh4/bevy-agent-studio",
   "repository": "https://github.com/gtosh4/bevy-agent-studio",
-  "keywords": ["bevy", "rust", "gamedev", "docs", "markdown", "mcp"]
+  "keywords": ["bevy", "rust", "gamedev", "docs", "markdown", "mcp"],
+  "license": "MIT OR Apache-2.0"
 }
