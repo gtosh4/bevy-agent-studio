@@ -4,6 +4,11 @@
 /target
 fixtures/smoke/target
 fixtures/smoke/Cargo.lock
+# The scaffold must not ship a resolution: a game commits its own lockfile on
+# first build. This one only appears because the language server runs cargo in
+# the template to index it.
+templates/game/Cargo.lock
+templates/game/target
 /out
 /tmp
 __pycache__/
