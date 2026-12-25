@@ -6,13 +6,12 @@ status: generated
 
 # Work status
 
-6 open item(s)  —  proposed: 6
+5 open item(s)  —  proposed: 5
 
 ## proposed
 
-- `agent-roster` — Write the three agents and the skills that document their instruments  _(track=tooling; needs=skill-eval-harness,scenario-runner,gltf-audit-profile)_
+- `agent-roster` — Write the three agents and the skills that document their instruments  _(track=tooling; needs=scenario-runner,gltf-audit-profile)_
 - `brp-feedback-plane` — Give the agent a semantic view of the running game, not an ECS dump  _(track=tooling)_
 - `gltf-audit-profile` — Make agent-produced art objectively rejectable  _(track=art)_
 - `pin-lavapipe-determinism` — Prove the software-render path is byte-stable instead of assuming it  _(track=testing)_
 - `scenario-runner` — Make gameplay mechanically checkable, and keep the checks from rotting  _(track=testing; needs=brp-feedback-plane)_
-- `skill-eval-harness` — Make a skill's value measurable before writing any skills  _(track=tooling)_

@@ -80,6 +80,11 @@ bevy-check *args:
 bevy-renames *args:
     scripts/bevy/facts.py renames {{args}}
 
+# Measure whether a skill earns its tokens: each case runs with and without it.
+# Spends money on model calls; --dry-run prints the plan and spends nothing.
+evals *args:
+    scripts/evals/run.py {{args}}
+
 # Mechanical validation of docs/ and work/: schema, ownership, lifecycle, shape.
 docs-check *args:
     scripts/docs/docs_check.py {{args}}
@@ -93,6 +98,7 @@ docs-test:
     cd mcp/markdown-outline && python3 -m unittest discover -s tests -q
     python3 tests/test_docs_check.py -q
     python3 tests/test_bevy_facts.py -q
+    python3 tests/test_evals.py -q
 
 # Prove the MCP server answers over stdio the way a client will call it.
 mcp-check:

@@ -46,9 +46,14 @@ It cannot answer the other three, and the difference is not a matter of preferen
 
 There is also a cost difference that decides the common case. `facts.py` answers in well under a
 second against files already on disk, with no server, no build and no index. A language server
-facing a Bevy workspace must index the engine and its dependency tree first, which is minutes and
-gigabytes on a cold checkout, and until it finishes its answers are empty rather than wrong — the
-worst possible failure for a question about whether something exists.
+facing a Bevy workspace must index the engine and its dependency tree first.
+
+That was measured here rather than assumed. On a warm checkout, `lsp hover` on a Bevy type
+returned **"No hover information"** for the first minute while rust-analyzer ran `cargo check`
+across the dependency tree, then answered in 0.19 s with the full doc comment. The failure during
+that minute is the one that matters: an empty result is what a missing symbol also looks like, so
+the question "does this exist" cannot be asked of a server until it is ready, and nothing in the
+answer says which case you are in.
 
 ## The three sources, in order of cost
 

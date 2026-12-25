@@ -27,6 +27,8 @@ scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container har
 scripts/docs/                docs_check.py, work_status.py, mcp_check.py
 scripts/art/                 blender.sh, greybox.py
 scripts/bevy/                facts.py and the rename map it enforces
+scripts/evals/               run.py, the with/without skill measurement
+evals/                       cases, shared graders, and the padded control
 scripts/install.py           wire the toolkit into a game repo; --check verifies
 scripts/new_game.py          scaffold a game repo from templates/game
 container/Containerfile      the dev image
@@ -150,6 +152,23 @@ that wants the skills without adopting the harness:
 
 The **dev image** is published to `ghcr.io/gtosh4/bevy-dev`; `scripts/env/dev.sh` pulls it and
 falls back to a local build when the registry is unreachable.
+
+## Measuring whether a skill is worth its tokens
+
+A skill is re-read every session, so padding is a recurring tax rather than a one-off mistake.
+`scripts/evals/run.py` runs each case twice from a fresh headless session — with the skill, and
+without — and reports the delta in pass rate and tokens.
+
+```bash
+just evals --dry-run            # validate the cases, spend nothing
+just evals --repeat 3           # the real measurement; costs model calls
+just evals --prune              # retire assertions that passed in both arms
+```
+
+Graders are code, never a model judging a model, and they read what the session left on disk
+rather than its own account of what it did. `evals/cases/padded-control` is a deliberately
+worthless skill graded by the same grader as the real case: without it, a delta of zero cannot
+be told from a harness that measures nothing.
 
 ## Keeping Bevy facts current
 

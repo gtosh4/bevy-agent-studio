@@ -45,6 +45,11 @@ jobs:
           (cd mcp/markdown-outline && python3 -m unittest discover -s tests -q)
           python3 tests/test_docs_check.py -q
           python3 tests/test_bevy_facts.py -q
+          python3 tests/test_evals.py -q
+
+      # Validates the cases without starting a session: CI never spends on models.
+      - name: eval cases load
+        run: scripts/evals/run.py --dry-run
 
       - name: MCP server answers over stdio
         run: scripts/docs/mcp_check.py

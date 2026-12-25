@@ -1,0 +1,20 @@
+{
+	"servers": {
+		"rust-analyzer": {
+			"settings": {
+				"rust-analyzer": {
+					"linkedProjects": [
+						"fixtures/smoke/Cargo.toml",
+						"templates/game/Cargo.toml"
+					],
+					"cargo": {
+						"features": []
+					},
+					"check": {
+						"command": "check"
+					}
+				}
+			}
+		}
+	}
+}

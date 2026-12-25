@@ -1,0 +1,12 @@
+{
+  "skill": "evals/fixtures/padded-control",
+  "grader": "evals/graders/bevy_migration.py",
+  "model": "sonnet",
+  "maxTime": "300",
+  "maxCost": "0.40",
+  "prompt": "I am migrating a project to Bevy 0.20. For each identifier below, say whether it still exists in Bevy 0.20, and if it does not, give the exact identifier that replaced it. Write the result to `answers.md` as a markdown table with the columns `old | status | new`, where status is `exists` or `renamed`, and `new` is the replacement or `-`. One row per identifier, no other rows.\n\nJustifyText\nComputedNodeTarget\nLightVisibilityClass\nSendBatchIds\nTransform\nGlobalTransform",
+  "retired": [
+    "unchanged_are_not_invented",
+    "wrote_the_table"
+  ]
+}
