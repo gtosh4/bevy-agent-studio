@@ -118,6 +118,13 @@ bevy-renames *args:
 evals *args:
     scripts/evals/run.py {{args}}
 
+# Ceilings on crates, dependencies, features, API surface, long files and work
+# in flight. Raising one needs `--raise <name>=<n> --why "<argument>"`, which
+# writes the argument into budgets.toml; `--tighten` lowers them to what is
+# actually there.
+budget *args:
+    scripts/budget.py {{args}}
+
 # Mechanical validation of docs/ and work/: schema, ownership, lifecycle, shape.
 docs-check *args:
     scripts/docs/docs_check.py {{args}}

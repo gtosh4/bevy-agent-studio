@@ -36,6 +36,13 @@ docs-check *args:
 status *args:
     {{toolkit}}/scripts/docs/work_status.py . {{args}}
 
+# Ceilings on crates, dependencies, features, API surface, long files and work
+# in flight. Raising one needs `--raise <name>=<n> --why "<argument>"`, which
+# writes the argument into budgets.toml, so the question "do we need this" gets
+# asked once, in writing, by whoever is adding the thing.
+budget *args:
+    {{toolkit}}/scripts/budget.py . {{args}}
+
 # Export placeholder geometry from a kit spec into out/. Needs Blender.
 greybox spec="assets/greybox/kit.example.json" out="out/greybox":
     {{toolkit}}/scripts/art/blender.sh --require "GREYBOX ok" \

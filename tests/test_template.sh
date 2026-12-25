@@ -43,6 +43,9 @@ after="$(cd "$GAME" && git status --porcelain; find .omp -type l | sort)"
 step "skills resolve through the links"
 test -r "$GAME/.omp/skills/project-docs/SKILL.md"
 
+step "the scaffold is inside its own budgets"
+"$TOOLKIT/scripts/budget.py" "$GAME" >/dev/null
+
 step "the MCP server starts from the game repo's own config"
 python3 - "$GAME" <<'PY'
 import json, pathlib, subprocess, sys

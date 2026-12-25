@@ -30,6 +30,7 @@ thread writes, because `docs/` is outside your boundary.
 | `scripts/docs/work_status.py` | regenerate `work/STATUS.md` |
 | `scripts/docs/work_status.py --check` | fail if it is stale, without rewriting it |
 | `scripts/docs/docs_check.py` | schema, ownership and cross-reference errors |
+| `scripts/budget.py` | ceilings on crates, dependencies, features, surface and work in flight |
 | `mcp__markdown_outline_md_outline` | a file's headings with line ranges, before reading it |
 | `mcp__markdown_outline_md_grep` | find a claim and get the section that holds it |
 | `mcp__markdown_outline_md_backlinks` | what refers to a document before you change it |

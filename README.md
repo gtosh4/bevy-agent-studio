@@ -67,6 +67,7 @@ mcp/markdown-outline/        first-party MCP server; the docs corpus is built on
                              (its tools are documented by skills/project-docs/)
 scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container harness
 scripts/docs/                docs_check.py, work_status.py, mcp_check.py
+scripts/budget.py            ceilings on what gets bigger; CI fails over budgets.toml
 scripts/art/                 blender.sh, greybox.py
 scripts/bevy/                facts.py and the rename map it enforces
 scripts/evals/               run.py, the with/without skill measurement
@@ -316,6 +317,49 @@ times under a differing pin, and compares byte for byte.
 Measured: five identical frames under the pin; a differing pin changes **7640 of 230400 pixels,
 every differing channel by exactly 1/255**. The pin is load-bearing, and a one-value frame is a
 failure rather than a very stable result.
+
+## Backpressure, so "do we need this" gets asked once
+
+Software does not become complicated in a decision somebody would have argued about. It becomes
+complicated one reasonable addition at a time, each smaller than the cost of objecting to it. An
+agent makes this worse in a specific way: it is tireless, it never finds a fourth abstraction
+tedious, and asked to make something work it will add rather than reconsider.
+
+So the backpressure here is not a rule in a document. It is a number that is in the way.
+
+```bash
+just budget                                      # seven ceilings, measured; CI fails over them
+just budget --raise crates=9 --why "the audio fixture needs its own workspace"
+just budget --tighten                            # lower every ceiling to what is actually there
+```
+
+| Measure | Why this one |
+|---|---|
+| `crates` | a crate is a boundary, and a boundary nobody needed is indirection |
+| `dependencies` | the only number here that someone else gets to change under you |
+| `features` | every flag doubles the configurations that are supposed to work |
+| `public_items` | API surface is the part you cannot take back |
+| `long_files` | a file past the limit is a split somebody decided not to do |
+| `open_items` | a backlog nobody can read is a backlog nobody prioritises |
+| `active_items` | work in flight is work not finished; the limit is the point |
+
+Nothing is forbidden. A rise needs `--why`, the reason is written into `budgets.toml`, and every
+ceiling therefore carries the argument for its current value. A ceiling more than twice its
+measurement is reported as **slack**, because a budget nothing can reach constrains nothing. The
+template ships budgets set to exactly what a fresh scaffold is, so the first addition of each
+kind fails the gate and the reasons accumulate into an account of how that game got its shape.
+
+**The file is the mechanism, and that was measured rather than assumed.** Given a work item whose
+plan was in scope and oversized — a trait with two implementors to express one condition, plus a
+feature flag — a model reviewing it with no `budgets.toml` present wrote a careful correctness
+review, found a real bug in the plan, and then blessed the overcomplication: *"the trait split
+and per-policy unit testing approach is sound and fine to build on"*. With the file in the
+repository it found it unprompted, quoted the ceiling the flag crossed, and ruled on size.
+
+Prose aimed at the same problem was written, measured and deleted. A *Ruling on size* section in
+the project-manager definition moved no assertion with the file present, and an earlier, longer
+version of it scored **−20%**: it buried the instrument under advice, and the arm that read it
+missed `budgets.toml` entirely.
 
 ## Measuring whether a skill is worth its tokens
 

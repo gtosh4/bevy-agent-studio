@@ -1,0 +1,43 @@
+# Ceilings on the things that get bigger. `just budget` measures them; raising
+# one needs `--raise <name>=<n> --why "<argument>"` and lands the argument here.
+#
+# These start at what a fresh scaffold is, which means **the first addition of
+# each kind fails the gate**. That is intended and it is the whole mechanism: a
+# crate, a dependency or a feature flag is cheap to add and expensive to have,
+# and the only moment anyone asks whether it is needed is the moment something
+# is in the way. Raise them deliberately, with the reason, and the reasons
+# accumulate into an account of how this game got its shape.
+#
+# `--tighten` pulls every budget down to what is actually there. Run it after
+# deleting something, so the ceiling follows the floor down.
+
+[settings]
+long_file_lines = 400
+
+[budgets.crates]
+limit = 2
+why = "the workspace root and crates/game; a third is a boundary worth an argument"
+
+[budgets.dependencies]
+limit = 2
+why = "bevy and serde_json. Every dependency is somebody else's release schedule"
+
+[budgets.features]
+limit = 3
+why = "dev, agent, scenario. Each flag is a build that is supposed to compile and is never built"
+
+[budgets.public_items]
+limit = 12
+why = "the game's own surface; what is pub is what the tests and the agent view depend on"
+
+[budgets.long_files]
+limit = 0
+why = "nothing here is over the limit yet, and the first file that is wants splitting instead"
+
+[budgets.open_items]
+limit = 4
+why = "a backlog nobody reads is a backlog nobody prioritises"
+
+[budgets.active_items]
+limit = 1
+why = "one thing at a time; work in flight is work not finished"

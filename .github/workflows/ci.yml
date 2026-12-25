@@ -49,6 +49,14 @@ jobs:
           python3 tests/test_scenarios.py -q
           python3 tests/test_art_audit.py -q
           python3 tests/test_determinism.py -q
+          python3 tests/test_budget.py -q
+
+      # Ceilings on crates, dependencies, features, API surface, long files and
+      # work in flight. Raising one is a line in a diff carrying its argument,
+      # which is the only moment anybody is made to ask whether the addition is
+      # needed.
+      - name: budgets
+        run: scripts/budget.py
 
       # Validates the cases without starting a session: CI never spends on models.
       - name: eval cases load

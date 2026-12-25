@@ -1,0 +1,38 @@
+# Ceilings on the things that get bigger. `just budget` measures them; a rise
+# needs `--raise <name>=<n> --why "<argument>"` and lands the argument here, so
+# every number below carries the reason it is what it is.
+#
+# These are not aspirations and they are not warnings. The gate fails over them,
+# which is the only reason anyone asks "do we need this" before adding the ninth
+# crate rather than after.
+
+[settings]
+long_file_lines = 400
+
+[budgets.crates]
+limit = 8
+why = "two shipped crates, four fixtures and the template; a ninth is a boundary somebody has to justify"
+
+[budgets.dependencies]
+limit = 5
+why = "bevy, serde, serde_json, toml, ureq. Every one of these is somebody else's release schedule"
+
+[budgets.features]
+limit = 4
+why = "agent and scenario on the template, remote on agent_view, debug on scenario. Each is a build nobody runs"
+
+[budgets.public_items]
+limit = 60
+why = "the two shipped crates are the toolkit's API and a game depends on it; surface added is surface kept"
+
+[budgets.long_files]
+limit = 7
+why = "the instruments that carry their argument in a module docstring; no eighth without a split first"
+
+[budgets.open_items]
+limit = 4
+why = "a backlog nobody reads is a backlog nobody prioritises, and this one is read every session"
+
+[budgets.active_items]
+limit = 1
+why = "one thing at a time. Work in flight is work not finished, and the second one is always nearly free"
