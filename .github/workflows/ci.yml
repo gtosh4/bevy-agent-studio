@@ -24,8 +24,8 @@ jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
 
@@ -54,10 +54,10 @@ jobs:
       # --userns=keep-id keeps the cached ~/.cargo owned by the runner user.
       BEVY_DEV_ENGINE: podman
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache cargo registry
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -66,7 +66,7 @@ jobs:
           restore-keys: cargo-${{ runner.os }}-
 
       - name: Cache target dir
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: target
           key: target-${{ runner.os }}-${{ hashFiles('fixtures/smoke/Cargo.lock', 'container/Containerfile') }}
