@@ -1,8 +1,9 @@
 //! A deliberately tiny predicate language over the game's published snapshot.
 //!
-//! `player.health < 50`, `phase == "Playing"`, `boss exists`. That is the whole
-//! grammar, and the smallness is the design: a scenario file is written and
-//! read by agents, so every construct that could be misread is one that will
+//! `output.count < 50`, `phase == "Running"`, `boss exists`. The paths belong to
+//! whatever the game chose to publish; this module knows only how to walk them.
+//! That is the whole grammar, and the smallness is the design: a scenario file
+//! is written and read by agents, so every construct that could be misread will
 //! be. There are no boolean operators — a step that needs two conditions is two
 //! steps, which also reports *which* one timed out.
 //!

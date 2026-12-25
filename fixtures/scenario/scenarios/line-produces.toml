@@ -1,0 +1,30 @@
+# The shape every scenario has, whatever the game is: wait for it to be ready,
+# tell it to do something, assert what it did. The nouns below belong to this
+# fixture and to nothing else — a scenario for your game names your sections
+# and your actions, which your game declares.
+#
+# No step waits for a number of frames, because the runner refuses to load one
+# that does.
+name = "line-produces"
+seed = 7
+expected_hash = "a147d7d0bd82d5f4"
+
+[[step]]
+until = "phase == \"Running\""
+
+[[step]]
+do = "craft_one"
+
+[[step]]
+# Exact, on purpose: this is the assertion `--fault duplicate_input` breaks,
+# which is how a doubled input stops being a bug nobody can reproduce.
+assert = "output.count == 1"
+
+[[step]]
+do = "start"
+
+[[step]]
+until = "output.count > 1"
+
+[[step]]
+assert = "line.running == true"

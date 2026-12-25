@@ -1,0 +1,16 @@
+# The case the state hash exists for. Nothing here asserts what the batch
+# contains — the scenario could not know — but the hash pins it, so a change
+# that makes generation depend on anything other than the seed fails this
+# scenario without anyone having predicted the failure.
+name = "batch-is-seeded"
+seed = 99
+expected_hash = "453200fed2394359"
+
+[[step]]
+until = "phase == \"Running\""
+
+[[step]]
+do = "queue_batch"
+
+[[step]]
+assert = "batch.2 exists"

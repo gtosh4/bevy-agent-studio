@@ -224,22 +224,32 @@ unauthenticated and carries spawn, despawn and mutate.
 ## Checking that the game still works
 
 A scenario is a short scripted play session, run deterministically, judged by a hash of the state
-the game published:
+the game published. **The runner supplies no vocabulary of its own** — it knows steps, frames,
+seeds and a hash, and nothing about health, score, levels or players. A condition names a section
+the game published; an action names a system the game registered:
+
+```rust
+snapshot.set("output", json!({"count": line.produced}));   // what can be asked about
+app.add_scenario_action("start_line", start_line);          // what it can be told to do
+```
 
 ```toml
-name = "takes-damage"
+name = "line-produces"
 seed = 7
-expected_hash = "9ff6b30f790c60f0"
+expected_hash = "a147d7d0bd82d5f4"
 
 [[step]]
-until = "phase == \"Playing\""
+until = "phase == \"Running\""
 
 [[step]]
-do = "hit"
+do = "start_line"
 
 [[step]]
-assert = "score.value == 1"
+until = "output.count > 1"
 ```
+
+A puzzle game writes `board.solved == true`, a narrative game `scene.id == "ch2-arrival"`. Same
+three verbs, the game's own nouns.
 
 ```bash
 just scenarios                # run them all, with the flake policy applied

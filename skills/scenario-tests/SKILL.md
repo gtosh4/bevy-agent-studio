@@ -32,21 +32,54 @@ runs about twelve cheap tests per integration test, at 0.1 s against 20 s each.
 **A scenario covers the success path only.** Every failure case, edge case and error path belongs
 one tier down, where it costs a hundredth as much and cannot flake.
 
+## Your game supplies the vocabulary; the runner supplies none
+
+**There are no built-in nouns.** The runner knows about steps, frames, seeds and a hash. It knows
+nothing about health, score, inventories, levels or players, and it never will — a condition
+names a section *this game* published, and an action names a system *this game* registered.
+Before writing a scenario, write those two things:
+
+```rust
+// 1. Publish what is worth asking about. Nothing is published automatically:
+//    the engine cannot know which of ten thousand components matter.
+fn publish(line: Res<Line>, mut snapshot: ResMut<AgentSnapshot>) {
+    snapshot.set("output", json!({"count": line.produced}));
+    snapshot.set("phase", json!(line.phase));
+}
+
+// 2. Name what the game can be told to do.
+app.add_scenario_action("start_line", start_line);
+```
+
+A scenario then reads in the game's own terms, whatever those are:
+
+| A game about | A condition | An action |
+|---|---|---|
+| production and logistics | `output.count > 0`, `power.satisfied == true` | `start_line`, `queue_batch` |
+| exploration | `region.discovered == 3` | `travel_to_beacon` |
+| a puzzle | `board.solved == true` | `apply_move` |
+| narrative | `scene.id == "ch2-arrival"` | `advance_dialogue` |
+| a simulation of anything | `economy.inflation < 0.1` | `advance_quarter` |
+
+The examples in this repository use a production line because the fixture needed *some* domain.
+Nothing in the runner is specialised to it, and a scenario written for a different kind of game
+is a different vocabulary in the same three verbs.
+
 ## The file
 
 ```toml
-name = "takes-damage"        # must equal the file name
+name = "line-produces"       # must equal the file name
 seed = 7                     # reproduces the run; a failure reports it
-expected_hash = "9ff6b30f790c60f0"
+expected_hash = "a147d7d0bd82d5f4"
 
 [[step]]
-until = "phase == \"Playing\""
+until = "phase == \"Running\""
 
 [[step]]
-do = "hit"
+do = "craft_one"
 
 [[step]]
-assert = "score.value == 1"
+assert = "output.count == 1"
 ```
 
 Three verbs, one per step. `until` polls every frame until the condition holds; `do` runs a named
@@ -54,13 +87,13 @@ action the game registered; `assert` requires the condition now and fails otherw
 
 Conditions read the published snapshot — the same view an agent reads over the remote protocol.
 The grammar is `<path> <op> <value>` or `<path> exists`, with `== != < <= > >=`; a path indexes
-objects and arrays alike (`wave.2`, `player.health`). There are no boolean operators: two
+objects and arrays alike (`batch.2`, `output.count`). There are no boolean operators: two
 conditions are two steps, which also reports *which one* timed out.
 
 A path that does not resolve is **false, not an error** — waiting for a section the game has not
 published yet is the normal state of an `until`. A path that resolves to the wrong *kind* of
-value is an error: `player.name < 50` is a mistake in the scenario, and answering "false" would
-hide it until the step timed out blaming the game.
+value is an error: `phase < 50` is a mistake in the scenario, and answering "false" would hide it
+until the step timed out blaming the game.
 
 ### There is no way to wait a fixed number of frames
 
@@ -73,20 +106,17 @@ Frames, not seconds, because a frame count is the same on a loaded build machine
 workstation. The runner pins `TimeUpdateStrategy::FixedTimesteps(1)`, so one frame is exactly one
 fixed update and a timeout means a fixed quantity of simulation.
 
-## The game must declare two things
+## Two failure modes that come from the declarations
 
-Conditions read what the game publishes into `AgentSnapshot`; nothing is published automatically.
-A scenario that waits forever on a section nobody writes is almost always this.
+A scenario that waits forever on a section nobody publishes is the first one, and it looks like a
+game that hung. Publish every frame rather than on change: a condition polling a section written
+only sometimes waits on a value that may never arrive.
 
-Actions are registered systems:
+The second is an action named but not registered. That one fails **before the first frame**, not
+minutes into the run, and the message names the action.
 
-```rust
-app.add_scenario_action("hit", hit);   // fn hit(mut game: ResMut<Game>)
-```
-
-A scenario says `do = "hit"`, not a key binding, so it keeps working when the binding changes and
-reads as what it means. An unknown action name fails **before the first frame**, not when the
-step is reached.
+A scenario says `do = "start_line"`, not a key binding, so it keeps working when the binding
+changes and reads as what it means.
 
 Use `ResMut<scenario::Rng>` wherever the game needs randomness. A game that reaches for an
 ambient generator still runs, but then its failure report carries a seed that reproduces nothing.
@@ -106,7 +136,7 @@ non-deterministic shows up as a hash difference in some unrelated scenario.
 ## Faults find what the happy path cannot
 
 ```bash
-just scenarios --only takes-damage -- --fault duplicate_input
+just scenarios --only line-produces -- --fault duplicate_input
 ```
 
 | Fault | What it simulates |
@@ -128,8 +158,8 @@ A scenario that only passes unshuffled has ordering constraints that are correct
 The failure line carries everything needed to reproduce it:
 
 ```
-SCENARIO fail name=takes-damage seed=7 step=2 reason=assert faults=duplicate_input
-  `score.value == 1` is false
+SCENARIO fail name=line-produces seed=7 step=2 reason=assert faults=duplicate_input
+  `output.count == 1` is false
 ```
 
 Re-run that one scenario with that seed and those faults. `reason` is one of `timeout`, `assert`,

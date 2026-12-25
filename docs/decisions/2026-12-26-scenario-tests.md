@@ -64,15 +64,16 @@ warning only — an improvement over expectations must never break a build. A sc
 
 `just scenarios` runs two scenarios against `fixtures/scenario`, a fixed-timestep
 game small enough to read. The same hash came back on three consecutive runs
-(`9ff6b30f790c60f0`), and each fault changes exactly what it should:
+(`a147d7d0bd82d5f4`), and each fault changes exactly what it should:
 
 | Run | Result |
 |---|---|
-| no faults, ×3 | `ok … frames=7 hash=9ff6b30f790c60f0` |
-| `--fault duplicate_input` | `fail step=2 reason=assert` — the score went up twice |
-| `--fault late_action` | `ok … frames=8` — same hash, one frame later |
-| `--fault double_fixed_update` | `ok … hash=7a765730d9916151` — the hash moved, which is the tripwire firing |
-| `--fault slow_reegn` | `fail reason=unknown-action` — an unregistered fault is a typo, not a no-op |
+| no faults, ×3 | `ok … frames=11 hash=a147d7d0bd82d5f4` |
+| `--fault duplicate_input` | `fail step=2 reason=assert` — one crafted unit became two |
+| `--fault late_action` | `ok … frames=11` — unchanged, as a correct game should be |
+| `--fault double_fixed_update` | `fail reason=hash-mismatch hash=8f25189e22a7bd57` — the tripwire firing |
+| `--fault brownout` | `ok … frames=15` — the game's own fault, slower but not wrong |
+| `--fault brownuot` | `fail reason=unknown-action` — an unregistered fault is a typo, not a no-op |
 
 38 unit tests cover the parts a fixture run cannot force: 17 in the crate (predicate kinds,
 every refused key, hash canonicalisation) and 21 in the driver (marker beats exit status, no
@@ -94,3 +95,10 @@ Known-latent: the runner judges only what the game publishes, so an unobserved s
 invisible to it. That is a property of any semantic snapshot and the alternative — hashing the
 world — is worse. The honest mitigation is to publish a section whenever state becomes worth
 asking about, which the template's `observed.rs` says in the one place an author will read it.
+
+The runner supplies no vocabulary of its own: it knows steps, frames, seeds and a hash, and
+nothing about health, score, inventories or players. The fixture happens to be a production line
+because a fixture needs some domain; a condition names a section the game published and an action
+names a system the game registered, so a scenario for any other kind of game is a different
+vocabulary in the same three verbs. The skill says this before it shows the file format, because
+an example is the thing that gets copied.

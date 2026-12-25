@@ -7,21 +7,23 @@
 //! difference in some unrelated scenario, instead of as a bug report nobody can
 //! reproduce.
 //!
-//! A scenario is a data file:
+//! A scenario is a data file. The nouns in it are the game's own: a condition
+//! names a section the game published, and an action names a system the game
+//! registered. This crate contributes none of them.
 //!
 //! ```toml
-//! name = "takes-damage"
+//! name = "line-produces"
 //! seed = 7
 //! expected_hash = "6f1b2c…"
 //!
 //! [[step]]
-//! until = "phase == \"Playing\""
+//! until = "phase == \"Running\""
 //!
 //! [[step]]
-//! do = "hit"
+//! do = "start_line"
 //!
 //! [[step]]
-//! assert = "player.health == 90"
+//! assert = "output.count == 1"
 //! ```
 //!
 //! Three rules shape everything here:
