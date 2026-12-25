@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Drive the vendored markdown-outline server over stdio exactly as a client does.
+"""Drive the bundled markdown-outline server over stdio exactly as a client does.
 
 The unit tests exercise the parser; this proves the wire contract that
-`.mcp.json` promises — initialize, tools/list, and one real call against this
+the MCP config promises — initialize, tools/list, and one real call against this
 repo's own docs — so a broken server is caught here rather than by an agent
 mid-task.
 """

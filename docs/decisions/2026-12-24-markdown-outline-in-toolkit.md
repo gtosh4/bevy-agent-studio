@@ -9,7 +9,7 @@ tags: [docs, project-management, mcp, tooling]
 # markdown-outline lives in this toolkit and is the corpus's parser
 
 **Decision:** `mcp/markdown-outline/` is the home of the `markdown-outline` MCP server, not a
-vendored copy of one. It is wired through `.mcp.json` here and in `templates/game/`, documented
+vendored copy of one. It is wired through `.omp/mcp.json` for development here, documented
 for agents in `skills/markdown-outline/SKILL.md`, and `scripts/docs/docs_check.py` imports its
 `parse_document` to enforce the corpus schema. Other projects consume it from here.
 

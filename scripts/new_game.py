@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Create a new game repository from the toolkit's template.
+
+    scripts/new_game.py DIR [--link] [--url URL] [--ref REF] [--no-install]
+
+Copies `templates/game/` into DIR, starts a git history, and wires the toolkit
+into it with `scripts/install.py`. The result is a repo that builds and whose
+docs gate passes on the first run — which is the only way a scaffold stays
+correct, since anything unexercised rots.
+
+The crate stays named `game`: it is internal, `use game::world::WorldPlugin`
+reads correctly in any project, and a rename codemod across the manifests, the
+lib/bin targets and the test imports is a fragile thing to run at scaffold time.
+Rename it later with cargo if it ever matters.
+"""
+
+from __future__ import annotations
+
+import argparse
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+TOOLKIT = Path(__file__).resolve().parent.parent
+TEMPLATE = TOOLKIT / "templates" / "game"
+
+
+class Problem(Exception):
+    """A condition the user has to resolve; reported without a traceback."""
+
+
+def run(args: list[str], cwd: Path) -> None:
+    if subprocess.run(args, cwd=cwd).returncode != 0:
+        raise Problem(f"`{' '.join(args)}` failed in {cwd}")
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("dir", type=Path, help="directory to create")
+    ap.add_argument("--link", action="store_true",
+                    help="symlink this toolkit checkout instead of adding a submodule "
+                         "(for developing the toolkit and a game together)")
+    ap.add_argument("--url", help="toolkit repository URL for the submodule")
+    ap.add_argument("--ref", help="branch or tag to pin the toolkit to")
+    ap.add_argument("--no-install", action="store_true",
+                    help="scaffold only; do not add the toolkit or write wiring")
+    args = ap.parse_args(argv)
+
+    if not TEMPLATE.is_dir():
+        raise Problem(f"template missing at {TEMPLATE}")
+
+    dest = args.dir.resolve()
+    if dest.exists() and any(dest.iterdir()):
+        raise Problem(f"{dest} exists and is not empty")
+
+    shutil.copytree(TEMPLATE, dest, dirs_exist_ok=True)
+    # Flushed because install.py writes to the same terminal from a subprocess,
+    # and unflushed parent output would arrive after the child's.
+    print(f"new-game: scaffolded {dest}", flush=True)
+
+    if not (dest / ".git").exists():
+        run(["git", "init", "-q"], dest)
+        # The submodule add below needs an index to write into, and a repo with
+        # no commit has no HEAD for later tooling to resolve.
+        run(["git", "add", "-A"], dest)
+        run(["git", "commit", "-q", "-m", "Scaffold from bevy_game_dev template"], dest)
+
+    if args.no_install:
+        print("new-game: skipped toolkit wiring (--no-install)")
+        return 0
+
+    install = [sys.executable, str(TOOLKIT / "scripts" / "install.py"), str(dest)]
+    if args.link:
+        install += ["--link", str(TOOLKIT)]
+    if args.url:
+        install += ["--url", args.url]
+    if args.ref:
+        install += ["--ref", args.ref]
+    run(install, dest)
+
+    print(
+        f"\nnew-game: next steps\n"
+        f"  cd {dest}\n"
+        f"  just test            # headless plugin tests\n"
+        f"  just run-headless    # software-Vulkan run, judged by its GAME ready marker\n"
+        f"  just docs-check      # the gate on docs/ and work/"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except Problem as exc:
+        print(f"new-game: {exc}", file=sys.stderr)
+        sys.exit(2)

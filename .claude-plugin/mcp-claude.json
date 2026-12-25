@@ -3,7 +3,7 @@
     "markdown-outline": {
       "type": "stdio",
       "command": "python3",
-      "args": ["mcp/markdown-outline/server.py"]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/markdown-outline/server.py"]
     }
   }
 }

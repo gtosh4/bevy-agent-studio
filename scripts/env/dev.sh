@@ -12,11 +12,16 @@
 #               Fast, real driver; screenshots are NOT byte-stable across hosts.
 #   --windowed  --gpu plus the host display, for an actually visible window.
 #
-# Engine: podman if present, else docker. Image is built on demand.
+# Engine: podman if present, else docker.
+#
+# Image: $BEVY_DEV_IMAGE wins and is used verbatim. Otherwise the published
+# image is used and pulled on first use; BEVY_DEV_NO_PULL=1 (or a failed pull)
+# falls back to building container/Containerfile locally under the same tag.
 set -euo pipefail
 
-IMAGE="${BEVY_DEV_IMAGE:-bevy-dev:latest}"
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DEFAULT_IMAGE=ghcr.io/gtosh4/bevy-dev:0.20
+IMAGE="${BEVY_DEV_IMAGE:-$DEFAULT_IMAGE}"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 WORKDIR="${BEVY_DEV_WORKDIR:-$PWD}"
 
 ENGINE="${BEVY_DEV_ENGINE:-}"
@@ -34,9 +39,29 @@ case "${1:-}" in
     --windowed) MODE=windowed; shift ;;
 esac
 
-if ! "$ENGINE" image exists "$IMAGE" 2>/dev/null && ! "$ENGINE" image inspect "$IMAGE" >/dev/null 2>&1; then
-    echo "dev.sh: building $IMAGE ..." >&2
-    "$ENGINE" build -t "$IMAGE" -f "$REPO_ROOT/container/Containerfile" "$REPO_ROOT/container"
+have_image() {
+    "$ENGINE" image exists "$IMAGE" 2>/dev/null || "$ENGINE" image inspect "$IMAGE" >/dev/null 2>&1
+}
+build_image() {
+    "$ENGINE" build -t "$IMAGE" -f "$REPO_ROOT/container/Containerfile" "$REPO_ROOT/container" >&2
+}
+
+# Every branch says out loud what it is about to do: a local build is minutes
+# of dnf and rustup, and the user deserves to know why they are waiting.
+if ! have_image; then
+    if [[ -n ${BEVY_DEV_IMAGE:-} ]]; then
+        echo "dev.sh: BEVY_DEV_IMAGE=$IMAGE is not present locally; refusing to build or pull a pinned image" >&2
+        echo "dev.sh: pull it, or unset BEVY_DEV_IMAGE to use $DEFAULT_IMAGE" >&2
+        exit 1
+    elif [[ -n ${BEVY_DEV_NO_PULL:-} ]]; then
+        echo "dev.sh: $IMAGE not present locally and BEVY_DEV_NO_PULL is set; building it from container/Containerfile (several minutes)" >&2
+        build_image
+    elif echo "dev.sh: $IMAGE not present locally; pulling the published image ..." >&2 && "$ENGINE" pull "$IMAGE" >&2; then
+        :
+    else
+        echo "dev.sh: pull of $IMAGE failed (offline, no access, or not published yet); building it from container/Containerfile instead (several minutes)" >&2
+        build_image
+    fi
 fi
 
 # One build cache for every execution path: the host's registry and the repo's

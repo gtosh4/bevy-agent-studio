@@ -53,9 +53,33 @@ else
 fi
 
 echo "container"
+ENGINE=""
 for e in podman docker; do
-    command -v "$e" >/dev/null 2>&1 && ok "$e" "$("$e" --version 2>&1 | head -1)"
+    if command -v "$e" >/dev/null 2>&1; then
+        ok "$e" "$("$e" --version 2>&1 | head -1)"
+        [[ -z $ENGINE ]] && ENGINE=$e
+    fi
 done
+
+# Which image a build will actually use, and where it came from. Pulled: it
+# carries a repo digest and has no parent in the local store. Built here: it
+# has a local parent image (podman/docker classic) or no repo digest at all
+# (docker buildkit) — podman gives even a locally built image a repo digest,
+# so the digest on its own does not prove provenance.
+image="${BEVY_DEV_IMAGE:-ghcr.io/gtosh4/bevy-dev:0.20}"
+if [[ -z $ENGINE ]]; then
+    printf '  opt   %-16s %s\n' image "$image (no container engine to inspect it)"
+elif info=$("$ENGINE" image inspect "$image" --format '{{.Id}}|{{.Parent}}|{{.RepoDigests}}' 2>/dev/null); then
+    IFS='|' read -r id parent digests <<<"$info"
+    id=${id#sha256:}
+    if [[ -z $parent && -n $digests && $digests != "[]" ]]; then
+        ok image "$image from registry, id ${id:0:12}"
+    else
+        ok image "$image local build, id ${id:0:12}"
+    fi
+else
+    printf '  opt   %-16s %s\n' image "$image absent; dev.sh will pull or build it on first use"
+fi
 if [[ -f /etc/cdi/nvidia.yaml || -f /var/run/cdi/nvidia.yaml ]]; then
     ok cdi "nvidia CDI spec present (GPU passthrough available)"
 elif command -v nvidia-smi >/dev/null 2>&1; then

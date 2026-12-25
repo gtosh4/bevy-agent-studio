@@ -17,7 +17,8 @@ a doc may never cite a work item. `scripts/docs/docs_check.py` enforces this.
 
 ## Navigate with the MCP tools, not grep
 
-The `markdown-outline` server is vendored at `mcp/markdown-outline/` and wired in `.mcp.json`.
+The `markdown-outline` server lives at `mcp/markdown-outline/`; a game repo gets it wired into
+its own `.mcp.json` by the toolkit installer.
 Its four tools return `path:start-end` ranges that feed straight into a ranged read or a section
 edit, which plain grep cannot do.
 

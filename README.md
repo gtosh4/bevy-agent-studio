@@ -26,6 +26,8 @@ mcp/markdown-outline/        first-party MCP server; the docs corpus is built on
 scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container harness
 scripts/docs/                docs_check.py, work_status.py, mcp_check.py
 scripts/art/                 blender.sh, greybox.py
+scripts/install.py           wire the toolkit into a game repo; --check verifies
+scripts/new_game.py          scaffold a game repo from templates/game
 container/Containerfile      the dev image
 templates/game/              scaffold a new game repo starts from
 fixtures/smoke/              Bevy fixture the smoke recipes drive
@@ -88,8 +90,8 @@ mislint 0.20. The CLI itself is installed; the linter is a deliberate omission u
 
 ## Documentation and project management
 
-The corpus is built on the vendored `markdown-outline` MCP server (`mcp/markdown-outline/`,
-wired in `.mcp.json`): agents navigate with `md_outline` / `md_locate` / `md_grep` /
+The corpus is built on the first-party `markdown-outline` MCP server (`mcp/markdown-outline/`,
+wired in `.omp/mcp.json`): agents navigate with `md_outline` / `md_locate` / `md_grep` /
 `md_backlinks` instead of grep, because those return `path:start-end` ranges that feed a ranged
 read or a section edit. Front matter is the only routing table — `owns` is searchable by
 `md_locate` with no index to maintain.
@@ -108,13 +110,45 @@ files and approximate tokens — it is re-read constantly, so growth is a decisi
 
 ```bash
 just docs-check    # mechanical gate
-just docs-test     # 76 vendored server tests + 15 gate tests
-just mcp-check     # the server answers over stdio as .mcp.json promises
+just docs-test     # 76 server tests + 22 gate tests
+just mcp-check     # the server answers over stdio as the config promises
 just status        # regenerate work/STATUS.md (--check fails when stale)
 ```
 
 `skills/project-docs/SKILL.md` is the schema and the lifecycle; read it before touching either
 tree.
+
+## Using it in a game repo
+
+Three channels, because they carry different things and are good at different jobs.
+
+```bash
+# New repo: scaffold from the template and wire the toolkit into it.
+just new-game ../mygame
+
+# Existing repo: add the submodule and write the wiring. Idempotent.
+scripts/install.py ../mygame
+
+# Developing the toolkit and a game together: link instead of pinning.
+just new-game ../mygame --link
+```
+
+The **build harness** arrives as a git submodule at `.toolkit/`, so the game's own history
+records the toolkit SHA it builds against and CI reproduces it with
+`git clone --recurse-submodules`. The installer writes the game's `.mcp.json` and symlinks each
+skill and agent into its `.omp/`, so bumping the submodule updates them. `scripts/install.py
+--check` verifies the wiring and is what a game repo's CI runs.
+
+**Agent content** is also published as a marketplace plugin from this repository, for a machine
+that wants the skills without adopting the harness:
+
+```
+/marketplace add gtosh4/bevy_game_dev
+/marketplace install bevy-gamedev@gtosh4-bevy
+```
+
+The **dev image** is published to `ghcr.io/gtosh4/bevy-dev`; `scripts/env/dev.sh` pulls it and
+falls back to a local build when the registry is unreachable.
 
 ## Placeholder assets
 

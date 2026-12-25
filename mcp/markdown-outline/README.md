@@ -5,7 +5,8 @@ ranges, section locate over headings and front matter, section-aware grep, and b
 party — this repo is its home. It was written for exactly this job and is shared with other
 projects from here.
 
-`server.py` is stdlib-only Python, wired in `.mcp.json` and documented for agents in
+`server.py` is stdlib-only Python, wired for development in `.omp/mcp.json` and for installs in
+the root `mcp.json` the plugin manifest ships; it is documented for agents in
 `skills/markdown-outline/SKILL.md`. It previously lived in `gtosh4/claude-skills` as a Claude
 plugin; that copy is upstream history, not the source of truth.
 

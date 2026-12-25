@@ -3,11 +3,22 @@
 # them. Rust work stays plain cargo.
 set positional-arguments
 
-image := env_var_or_default("BEVY_DEV_IMAGE", "bevy-dev:latest")
+# Matches scripts/env/dev.sh's default, so `just build-image` produces the tag
+# dev.sh looks for locally before it tries the registry.
+image := env_var_or_default("BEVY_DEV_IMAGE", "ghcr.io/gtosh4/bevy-dev:0.20")
 kit := "templates/game/assets/greybox/kit.example.json"
 
 default:
     @just --list
+
+# Scaffold a new game repo from templates/game and wire this toolkit into it.
+# Add --link to point at this checkout instead of adding a submodule.
+new-game dir *args:
+    scripts/new_game.py {{dir}} {{args}}
+
+# Wire this toolkit into an existing game repo (idempotent; --check verifies).
+install target="." *args:
+    scripts/install.py {{target}} {{args}}
 
 # Report what a build will use, on the host.
 doctor:
@@ -69,6 +80,10 @@ docs-test:
 # Prove the MCP server answers over stdio the way a client will call it.
 mcp-check:
     scripts/docs/mcp_check.py
+
+# Prove the scaffold still produces a repo that builds, tests and passes its gate.
+template-test:
+    tests/test_template.sh
 
 # Interactive shell in the container. Add --gpu for the real GPU.
 shell *args:

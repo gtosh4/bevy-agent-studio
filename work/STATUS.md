@@ -6,9 +6,4 @@ status: generated
 
 # Work status
 
-2 open item(s)  —  proposed: 2
-
-## proposed
-
-- `install-model` — How a game repo consumes the toolkit  _(decision; track=tooling)_
-- `template-instantiation-test` — Prove the game template by instantiating it  _(track=tooling; needs=install-model)_
+0 open item(s)
