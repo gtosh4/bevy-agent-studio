@@ -6,16 +6,11 @@ status: generated
 
 # Work status
 
-8 open item(s)  —  planned: 1  ·  proposed: 7
-
-## planned
-
-- `generated-asset-policy` — Are diffusion-generated assets committed, and under which model licences  _(decision; track=art)_
+6 open item(s)  —  proposed: 6
 
 ## proposed
 
 - `agent-roster` — Write the three agents and the skills that document their instruments  _(track=tooling; needs=skill-eval-harness,scenario-runner,gltf-audit-profile)_
-- `bevy-ground-truth` — Turn stale Bevy recall into an instant, self-explaining rejection  _(track=tooling)_
 - `brp-feedback-plane` — Give the agent a semantic view of the running game, not an ECS dump  _(track=tooling)_
 - `gltf-audit-profile` — Make agent-produced art objectively rejectable  _(track=art)_
 - `pin-lavapipe-determinism` — Prove the software-render path is byte-stable instead of assuming it  _(track=testing)_

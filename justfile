@@ -64,6 +64,22 @@ smoke-assets: (greybox)
         scripts/env/dev.sh --cpu cargo run --release --manifest-path fixtures/smoke/Cargo.toml \
         -- --gltf out/greybox/turret_base.glb
 
+# Where a symbol is defined in the pinned Bevy, from the vendored sources.
+bevy-find symbol *args:
+    scripts/bevy/facts.py find {{symbol}} {{args}}
+
+# Which shipped Bevy example demonstrates something.
+bevy-examples query *args:
+    scripts/bevy/facts.py examples {{query}} {{args}}
+
+# Reject identifiers Bevy renamed away. `--staged` is what the git hook runs.
+bevy-check *args:
+    scripts/bevy/facts.py check {{args}}
+
+# Show the rename map, or rebuild it from Bevy's migration guides with --refresh.
+bevy-renames *args:
+    scripts/bevy/facts.py renames {{args}}
+
 # Mechanical validation of docs/ and work/: schema, ownership, lifecycle, shape.
 docs-check *args:
     scripts/docs/docs_check.py {{args}}
@@ -76,6 +92,7 @@ status *args:
 docs-test:
     cd mcp/markdown-outline && python3 -m unittest discover -s tests -q
     python3 tests/test_docs_check.py -q
+    python3 tests/test_bevy_facts.py -q
 
 # Prove the MCP server answers over stdio the way a client will call it.
 mcp-check:

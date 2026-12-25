@@ -26,6 +26,7 @@ mcp/markdown-outline/        first-party MCP server; the docs corpus is built on
 scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container harness
 scripts/docs/                docs_check.py, work_status.py, mcp_check.py
 scripts/art/                 blender.sh, greybox.py
+scripts/bevy/                facts.py and the rename map it enforces
 scripts/install.py           wire the toolkit into a game repo; --check verifies
 scripts/new_game.py          scaffold a game repo from templates/game
 container/Containerfile      the dev image
@@ -149,6 +150,28 @@ that wants the skills without adopting the harness:
 
 The **dev image** is published to `ghcr.io/gtosh4/bevy-dev`; `scripts/env/dev.sh` pulls it and
 falls back to a local build when the registry is unreachable.
+
+## Keeping Bevy facts current
+
+Bevy breaks APIs roughly every three months, and the resource that dominated its training data is
+frozen around 0.14 and marked unmaintained upstream, so a model recalls Bevy confidently and
+wrongly. `scripts/bevy/facts.py` answers from the pinned version's own sources instead.
+
+```bash
+just bevy-find MessageWriter     # where it is defined, in the vendored 0.20.1 sources
+just bevy-examples animation     # which shipped example demonstrates it
+just bevy-check src              # reject identifiers Bevy renamed away
+just bevy-renames --refresh      # rebuild the map from Bevy's migration guides
+```
+
+`check` is wired into `.git/hooks/pre-commit` by the installer and run again in CI, since hooks
+are not cloned. A rejection names the replacement — `EventWriter` was renamed to `MessageWriter`
+in Bevy 0.17 — which is the part a compiler error cannot give you. An existing pre-commit hook is
+chained, not replaced.
+
+The language server remains the right tool for symbols in your own code: references, types at a
+position, cross-file renames. This instrument covers what it structurally cannot — whether a name
+exists at all, what replaced it across releases, and rejecting a stale one at commit time.
 
 ## Placeholder assets
 

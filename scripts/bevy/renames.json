@@ -1,0 +1,1526 @@
+{
+  "source": "bevyengine/bevy-website content/learn/migration-guides",
+  "pairs": [
+    "0.14-to-0.15",
+    "0.15-to-0.16",
+    "0.16-to-0.17",
+    "0.17-to-0.18",
+    "0.18-to-0.19",
+    "0.19-to-0.20"
+  ],
+  "verified_against": "0.20.1",
+  "renames": {
+    "Access::reads_and_writes": {
+      "to": "reads",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "### `Access::reads_and_writes` has been renamed to `reads`",
+      "still_defined": false
+    },
+    "AnimationEventTrigger::animation_player": {
+      "to": "AnimationEventTrigger::target",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "### `AnimationEventTrigger::animation_player` has been renamed to `AnimationEventTrigger::target`",
+      "still_defined": false
+    },
+    "App::observe": {
+      "to": "App::add_observer",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `App::observe` -> `App::add_observer`",
+      "still_defined": true
+    },
+    "Atmosphere::earthlike": {
+      "to": "Atmosphere::earth",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `Atmosphere::earthlike` -> `Atmosphere::earth`",
+      "still_defined": false
+    },
+    "AudioSinkPlayback::toggle": {
+      "to": "toggle_playback",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "`AudioSinkPlayback::toggle()` has been renamed to `toggle_playback()`. This was done to create consistency with the `toggle_mute()` method added in [#16813]. Please update all references to use the ne",
+      "still_defined": true
+    },
+    "BreakLineOn": {
+      "to": "LineBreak",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "`BreakLineOn` was renamed to `LineBreak`, and parameters named `linebreak_behavior` were renamed to `linebreak`.",
+      "still_defined": false
+    },
+    "BundleSpawner::spawn_non_existent": {
+      "to": "BundleSpawner::construct",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "`BundleSpawner::spawn_non_existent` is now `BundleSpawner::construct`.",
+      "still_defined": false
+    },
+    "CASUniform": {
+      "to": "CasNode",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "`CASNode`, `DenoiseCAS` `CASPipeline`, and `CASUniform` have been renamed to `CasNode` (and so on) to follow standard Rust naming conventions.",
+      "still_defined": false
+    },
+    "ChildBuilder::add_command": {
+      "to": "ChildBuilder::queue_command",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `ChildBuilder::add_command` has been renamed to `ChildBuilder::queue_command`.",
+      "still_defined": false
+    },
+    "Color::linear": {
+      "to": "Color::to_linear",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "`Color::linear` has been renamed to `Color::to_linear` for consistency.",
+      "still_defined": true
+    },
+    "Commands::observe": {
+      "to": "Commands::add_observer",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `Commands::observe` -> `Commands::add_observer`",
+      "still_defined": true
+    },
+    "Commands::register_one_shot_system": {
+      "to": "register_system",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "`Commands::register_one_shot_system` has been renamed to `register_system`.",
+      "still_defined": false
+    },
+    "Commands::send_event": {
+      "to": "Commands::write_message",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `Commands::send_event`              | `Commands::write_message`              |",
+      "still_defined": false
+    },
+    "CommandsStatesExt::set_state_if_neq": {
+      "to": "CommandsStatesExt::set_state_if_different",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- `CommandsStatesExt::set_state_if_neq` is now `CommandsStatesExt::set_state_if_different`",
+      "still_defined": false
+    },
+    "ComponentHooks::on_replace": {
+      "to": "ComponentHooks::on_discard",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "`Replace` has been renamed to `Discard` and `ComponentHooks::on_replace` has been renamed to `ComponentHooks::on_discard`.",
+      "still_defined": false
+    },
+    "Components::init_component": {
+      "to": "register_component",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `Components::init_component` has been renamed to `register_component`.",
+      "still_defined": false
+    },
+    "Components::init_component_with_descriptor": {
+      "to": "register_component_with_descriptor",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `Components::init_component_with_descriptor` has been renamed to `register_component_with_descriptor`.",
+      "still_defined": false
+    },
+    "Components::init_resource": {
+      "to": "register_resource",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `Components::init_resource` has been renamed to `register_resource`.",
+      "still_defined": true
+    },
+    "Components::register_resource_unchecked": {
+      "to": "Components::register_non_send_unchecked",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `Components::register_resource_unchecked` is renamed to `Components::register_non_send_unchecked`.",
+      "still_defined": false
+    },
+    "ComponentsRegistrator::register_resource_with": {
+      "to": "ComponentsRegistrator::register_non_send_with",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `ComponentsRegistrator::register_resource_with` is renamed to `ComponentsRegistrator::register_non_send_with`.",
+      "still_defined": false
+    },
+    "ComputedNodeTarget": {
+      "to": "ComputedUiTargetCamera",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "`ComputedNodeTarget` has been renamed to `ComputedUiTargetCamera`. New name chosen because the component's value is derived from `UiTargetCamera`.",
+      "still_defined": false
+    },
+    "ComputedTextureSlices::extract_sprites": {
+      "to": "extract_slices",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "- `ComputedTextureSlices::extract_sprites` has been renamed to `extract_slices`. Its `transform` and `original_entity` parameters have been removed.",
+      "still_defined": false
+    },
+    "CoreScrollbarDragState": {
+      "to": "ScrollbarDragState",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `CoreScrollbarDragState` has been renamed to `ScrollbarDragState`.",
+      "still_defined": false
+    },
+    "CoreScrollbarThumb": {
+      "to": "ScrollbarThumb",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `CoreScrollbarThumb` has been renamed to `ScrollbarThumb`.",
+      "still_defined": false
+    },
+    "CoreSliderDragState": {
+      "to": "SliderDragState",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `CoreSliderDragState` has been renamed to `SliderDragState`.",
+      "still_defined": false
+    },
+    "Cursor": {
+      "to": "CursorOptions",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `Cursor` is renamed to `CursorOptions` and `cursor` field of `Window` is renamed to `cursor_options`",
+      "still_defined": true
+    },
+    "CursorIcon": {
+      "to": "SystemCursorIcon",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `CursorIcon` is renamed to `SystemCursorIcon`",
+      "still_defined": true
+    },
+    "DefaultCameraView": {
+      "to": "UiCameraView",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "`DefaultCameraView` has been renamed to `UiCameraView`",
+      "still_defined": false
+    },
+    "DefaultErrorHandler": {
+      "to": "FallbackErrorHandler",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "### `DefaultErrorHandler` renamed to `FallbackErrorHandler`",
+      "still_defined": false
+    },
+    "DeferredWorld::send_event": {
+      "to": "DeferredWorld::write_message",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `DeferredWorld::send_event`         | `DeferredWorld::write_message`         |",
+      "still_defined": false
+    },
+    "DeferredWorld::send_event_batch": {
+      "to": "DeferredWorld::write_message_batch",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `DeferredWorld::send_event_batch`   | `DeferredWorld::write_message_batch`   |",
+      "still_defined": false
+    },
+    "DeferredWorld::send_event_default": {
+      "to": "DeferredWorld::write_message_default",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `DeferredWorld::send_event_default` | `DeferredWorld::write_message_default` |",
+      "still_defined": false
+    },
+    "DepthAttachment": {
+      "to": "DepthStencilViewAttachment",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- The original `DepthAttachment` has been renamed to `DepthStencilViewAttachment`, which holds a new `DepthStencilViews` instead of a `TextureView`. It requires specifying views for the combined depth",
+      "still_defined": false
+    },
+    "DynamicScene": {
+      "to": "DynamicWorld",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `DynamicScene` -> `DynamicWorld`",
+      "still_defined": false
+    },
+    "DynamicScene::from_scene": {
+      "to": "DynamicWorld::from_world_asset",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `DynamicScene::from_scene` -> `DynamicWorld::from_world_asset`",
+      "still_defined": false
+    },
+    "DynamicSceneBuilder": {
+      "to": "DynamicWorldBuilder",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `DynamicSceneBuilder` -> `DynamicWorldBuilder`",
+      "still_defined": false
+    },
+    "DynamicSceneRoot": {
+      "to": "DynamicWorldRoot",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `DynamicSceneRoot` -> `DynamicWorldRoot`",
+      "still_defined": false
+    },
+    "Entity::from_raw": {
+      "to": "Entity::from_row",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "As a result, `Entity::from_raw` was renamed to `Entity::from_row` and now takes `EntityRow` as a parameter instead of `u32`.",
+      "still_defined": false
+    },
+    "Entity::from_row": {
+      "to": "Entity::from_index",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "Ex: `EntityRow` -> `EntityIndex`, `Entity::row` -> `Entity::index`, `Entity::from_row` -> `Entity::from_index`, etc.",
+      "still_defined": false
+    },
+    "Entity::row": {
+      "to": "Entity::index",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "Ex: `EntityRow` -> `EntityIndex`, `Entity::row` -> `Entity::index`, `Entity::from_row` -> `Entity::from_index`, etc.",
+      "still_defined": false
+    },
+    "EntityCommands::clear_children": {
+      "to": "EntityCommands::detach_all_children",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- The method `EntityCommands::clear_children` has been renamed to `EntityCommands::detach_all_children`.",
+      "still_defined": false
+    },
+    "EntityCommands::clear_related": {
+      "to": "EntityCommands::detach_all_related",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- The method `EntityCommands::clear_related` has been renamed to `EntityCommands::detach_all_related`.",
+      "still_defined": false
+    },
+    "EntityCommands::push_children": {
+      "to": "add_children",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "|`EntityCommands::push_children`|`add_children`|",
+      "still_defined": false
+    },
+    "EntityCommands::remove_child": {
+      "to": "EntityCommands::detach_child",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- The method `EntityCommands::remove_child` has been renamed to `EntityCommands::detach_child`.",
+      "still_defined": false
+    },
+    "EntityCommands::remove_children": {
+      "to": "EntityCommands::detach_children",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- The method `EntityCommands::remove_children` has been renamed to `EntityCommands::detach_children`.",
+      "still_defined": false
+    },
+    "EntityRow": {
+      "to": "EntityIndex",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "Ex: `EntityRow` -> `EntityIndex`, `Entity::row` -> `Entity::index`, `Entity::from_row` -> `Entity::from_index`, etc.",
+      "still_defined": false
+    },
+    "EntityWorldMut::clear_children": {
+      "to": "EntityWorldMut::detach_all_children",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- The method `EntityWorldMut::clear_children` has been renamed to `EntityWorldMut::detach_all_children`.",
+      "still_defined": false
+    },
+    "EntityWorldMut::clear_related": {
+      "to": "EntityWorldMut::detach_all_related",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- The method `EntityWorldMut::clear_related` has been renamed to `EntityWorldMut::detach_all_related`.",
+      "still_defined": false
+    },
+    "EntityWorldMut::observe_entity": {
+      "to": "EntityWorldMut::observe",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `EntityWorldMut::observe_entity` -> `EntityWorldMut::observe`",
+      "still_defined": false
+    },
+    "EntityWorldMut::remove_child": {
+      "to": "EntityWorldMut::detach_child",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- The method `EntityWorldMut::remove_child` has been renamed to `EntityWorldMut::detach_child`.",
+      "still_defined": false
+    },
+    "EntityWorldMut::remove_children": {
+      "to": "EntityWorldMut::detach_children",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- The method `EntityWorldMut::remove_children` has been renamed to `EntityWorldMut::detach_children`.",
+      "still_defined": false
+    },
+    "EventLoopProxy": {
+      "to": "EventLoopProxyWrapper",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "`EventLoopProxy` has been renamed to `EventLoopProxyWrapper` and is now `Send`, making it an ordinary resource.",
+      "still_defined": false
+    },
+    "EventReader": {
+      "to": "MessageReader",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "\"Buffered events\" (things sent/read using `EventWriter` / `EventReader`) are now no longer referred to as \"events\", in the interest of conceptual clarity and learn-ability (see the release notes for r",
+      "still_defined": false
+    },
+    "EventWriter": {
+      "to": "MessageWriter",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "\"Buffered events\" (things sent/read using `EventWriter` / `EventReader`) are now no longer referred to as \"events\", in the interest of conceptual clarity and learn-ability (see the release notes for r",
+      "still_defined": false
+    },
+    "EventWriter::send": {
+      "to": "EventWriter::write",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "|`EventWriter::send()`|`EventWriter::write()`|",
+      "still_defined": true
+    },
+    "EventWriter::send_batch": {
+      "to": "EventWriter::write_batch",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "|`EventWriter::send_batch()`|`EventWriter::write_batch()`|",
+      "still_defined": false
+    },
+    "EventWriter::send_default": {
+      "to": "EventWriter::write_default",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "|`EventWriter::send_default()`|`EventWriter::write_default()`|",
+      "still_defined": false
+    },
+    "Events": {
+      "to": "Messages",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "\"Buffered events\" (things sent/read using `EventWriter` / `EventReader`) are now no longer referred to as \"events\", in the interest of conceptual clarity and learn-ability (see the release notes for r",
+      "still_defined": false
+    },
+    "Events::send": {
+      "to": "Messages::write",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `Events::send`                      | `Messages::write`                      |",
+      "still_defined": true
+    },
+    "Events::send_batch": {
+      "to": "Messages::write_batch",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `Events::send_batch`                | `Messages::write_batch`                |",
+      "still_defined": false
+    },
+    "Events::send_default": {
+      "to": "Messages::write_default",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `Events::send_default`              | `Messages::write_default`              |",
+      "still_defined": false
+    },
+    "ExtractedUiNode::clip": {
+      "to": "Option",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- `ExtractedUiNode::clip` is now `Option<CalculatedClip>` instead of `Option<Rect>`.",
+      "still_defined": false
+    },
+    "FeathersPlugin": {
+      "to": "FeathersCorePlugin",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "`FeathersPlugin` has been renamed to `FeathersCorePlugin` to reduce confusion with `FeathersPlugins`, the `PluginGroup`.",
+      "still_defined": false
+    },
+    "Font::try_from_bytes": {
+      "to": "Font::from_bytes",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "`Font::try_from_bytes` has been renamed to `Font::from_bytes` to reflect that it no longer returns `Result`.",
+      "still_defined": false
+    },
+    "FontSizeKey": {
+      "to": "FontAtlasKey",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `FontSizeKey` has been renamed to `FontAtlasKey`, and now also contains the `FontSmoothing` setting;",
+      "still_defined": false
+    },
+    "Gizmos::cuboid": {
+      "to": "Gizmos::cube",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "### `Gizmos::cuboid` has been renamed to `Gizmos::cube`",
+      "still_defined": true
+    },
+    "GlobalTransform::compute_matrix": {
+      "to": "GlobalTransform::to_matrix",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "`GlobalTransform::compute_matrix` has been renamed to `GlobalTransform::to_matrix` because it does not compute anything, it simply moves data into a different type.",
+      "still_defined": false
+    },
+    "GpuMesh": {
+      "to": "RenderMesh",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `GpuMesh` has been renamed to `RenderMesh`, to reflect the fact that it no longer directly stores handles to GPU objects.",
+      "still_defined": false
+    },
+    "HashMap::default": {
+      "to": "MainEntityHashMap::default",
+      "version": "0.20",
+      "kind": "move",
+      "evidence": "Example: `HashMap::default` -> `MainEntityHashMap::default`",
+      "still_defined": true
+    },
+    "IntoSystemConfigs": {
+      "to": "IntoScheduleConfigs",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "|`IntoSystemConfigs`|`IntoScheduleConfigs<ScheduleSystem, M>`|",
+      "still_defined": false
+    },
+    "IntoSystemSetConfigs": {
+      "to": "IntoScheduleConfigs",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "|`IntoSystemSetConfigs`|`IntoScheduleConfigs<InternedSystemSet, M>`|",
+      "still_defined": false
+    },
+    "JustifyText": {
+      "to": "Justify",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "`JustifyText` has been renamed to `Justify`.",
+      "still_defined": false
+    },
+    "LightVisibilityClass": {
+      "to": "ClusterVisibilityClass",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "### `LightVisibilityClass` renamed to `ClusterVisibilityClass`",
+      "still_defined": false
+    },
+    "MeshAabb::compute_aabb": {
+      "to": "get_aabb",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "### `MeshAabb::compute_aabb` renamed to `get_aabb`",
+      "still_defined": true
+    },
+    "MeshPickingBackend": {
+      "to": "MeshPickingPlugin",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "- `MeshPickingBackend` is now named `MeshPickingPlugin`.",
+      "still_defined": false
+    },
+    "MeshPickingBackendSettings": {
+      "to": "MeshPickingSettings",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "- `MeshPickingBackendSettings` is now named `MeshPickingSettings`.",
+      "still_defined": false
+    },
+    "MeshPipelineKey::DEPTH_CLAMP_ORTHO": {
+      "to": "MeshPipelineKey::UNCLIPPED_DEPTH_ORTHO",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "- `MeshPipelineKey::DEPTH_CLAMP_ORTHO` is now `MeshPipelineKey::UNCLIPPED_DEPTH_ORTHO`",
+      "still_defined": false
+    },
+    "NODE": {
+      "to": "BACKGROUND_COLOR",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "- `NODE` is renamed to `BACKGROUND_COLOR`",
+      "still_defined": false
+    },
+    "NextState::PendingIfNeq": {
+      "to": "NextState::PendingIfDifferent",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- `NextState::PendingIfNeq` is now `NextState::PendingIfDifferent`",
+      "still_defined": false
+    },
+    "NextState::set_if_neq": {
+      "to": "set_if_different",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "### `NextState::set_if_neq` renamed to `set_if_different`",
+      "still_defined": true
+    },
+    "Node": {
+      "to": "ComputedNode",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "#### `Node` -> `ComputedNode`",
+      "still_defined": true
+    },
+    "NodeBundle": {
+      "to": "Node",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "#### `NodeBundle` -> `Node`",
+      "still_defined": false
+    },
+    "OverflowClipBox": {
+      "to": "PaddingBox",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "The default variant for `OverflowClipBox` is now `PaddingBox`.",
+      "still_defined": false
+    },
+    "OverflowClipMargin::visual_box": {
+      "to": "OverflowClipBox::PaddingBox",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "The default value for `OverflowClipMargin::visual_box` is now `OverflowClipBox::PaddingBox`.",
+      "still_defined": false
+    },
+    "PipelineCacheError": {
+      "to": "ShaderCacheError",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "### `PipelineCacheError` renamed to `ShaderCacheError`",
+      "still_defined": false
+    },
+    "Pointer": {
+      "to": "PointerPress",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "Pointer events are now \"flattened\". For example `Pointer<Press>` is now `PointerPress`. These events no longer use (or implement) `Deref` to access the inner `Press` fields. Instead they are stored di",
+      "still_defined": true
+    },
+    "PointerAction::Canceled": {
+      "to": "PointerAction::Cancel",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "- `PointerAction::Canceled` has been renamed to `PointerAction::Cancel`.",
+      "still_defined": false
+    },
+    "PointerAction::Moved": {
+      "to": "PointerAction::Move",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "- `PointerAction::Moved` has been renamed to `PointerAction::Move`.",
+      "still_defined": false
+    },
+    "PositionedGlyph::span_index": {
+      "to": "section_index",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "### `PositionedGlyph::span_index` is now `section_index`",
+      "still_defined": false
+    },
+    "PostFocus": {
+      "to": "Hover",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "- `PickSet::Focus` and `PostFocus` have been renamed to `Hover` and `PostHover`",
+      "still_defined": false
+    },
+    "PushChild": {
+      "to": "AddChild",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "|`PushChild`|`AddChild`|",
+      "still_defined": false
+    },
+    "PushChildren": {
+      "to": "AddChildren",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "|`PushChildren`|`AddChildren`|",
+      "still_defined": false
+    },
+    "Query::to_readonly": {
+      "to": "Query::as_readonly",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "`Query::to_readonly()` has been renamed to `Query::as_readonly()` to reflect that it is cheap to call.",
+      "still_defined": false
+    },
+    "QueryEntityError::EntityDoesNotExist": {
+      "to": "QueryEntityError::NotSpawned",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "`QueryEntityError::EntityDoesNotExist` is now `QueryEntityError::NotSpawned`.",
+      "still_defined": false
+    },
+    "RayCastSettings": {
+      "to": "MeshRayCastSettings",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "`RayCastSettings` has been renamed to `MeshRayCastSettings` to avoid naming conflicts with other ray casting backends and types.",
+      "still_defined": false
+    },
+    "ReflectFreelyMutableState::set_next_state_if_neq": {
+      "to": "ReflectFreelyMutableState::set_next_state_if_different",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- `ReflectFreelyMutableState::set_next_state_if_neq` is now `ReflectFreelyMutableState::set_next_state_if_different`",
+      "still_defined": false
+    },
+    "ReflectFreelyMutableStateFns::set_next_state_if_neq": {
+      "to": "ReflectFreelyMutableStateFns::set_next_state_if_different",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- `ReflectFreelyMutableStateFns::set_next_state_if_neq` is now `ReflectFreelyMutableStateFns::set_next_state_if_different`",
+      "still_defined": false
+    },
+    "ReflectFromPtr::as_reflect": {
+      "to": "ptr_as_reflect",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "### `ReflectFromPtr::as_reflect` is renamed to `ptr_as_reflect`",
+      "still_defined": true
+    },
+    "RemovedComponentEvents": {
+      "to": "RemovedComponentMessages",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `RemovedComponentEvents`                    | `RemovedComponentMessages`                    |",
+      "still_defined": false
+    },
+    "RemovedComponentEvents::send": {
+      "to": "RemovedComponentEvents::write",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `RemovedComponentEvents::send`      | `RemovedComponentEvents::write`        |",
+      "still_defined": true
+    },
+    "RemovedComponents::events": {
+      "to": "RemovedComponents::messages",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `RemovedComponents::events`                 | `RemovedComponents::messages`                 |",
+      "still_defined": true
+    },
+    "RemovedComponents::reader_mut_with_events": {
+      "to": "RemovedComponents::reader_mut_with_messages",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `RemovedComponents::reader_mut_with_events` | `RemovedComponents::reader_mut_with_messages` |",
+      "still_defined": false
+    },
+    "RenderGraphApp": {
+      "to": "RenderGraphExt",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "### `RenderGraphApp` renamed to `RenderGraphExt`",
+      "still_defined": false
+    },
+    "Replace": {
+      "to": "Discard",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "`Replace` has been renamed to `Discard` and `ComponentHooks::on_replace` has been renamed to `ComponentHooks::on_discard`.",
+      "still_defined": false
+    },
+    "ResourceData": {
+      "to": "NonSendData",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `ResourceData<SEND: true>` is removed, while `ResourceData<SEND: false>` is renamed to `NonSendData`.",
+      "still_defined": false
+    },
+    "Resources": {
+      "to": "NonSends",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `Resources<SEND: true>` is removed and `Resources<Send: false>` is renamed to `NonSends`.",
+      "still_defined": false
+    },
+    "Scene": {
+      "to": "WorldAsset",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `Scene` -> `WorldAsset` (as this was always just a World wrapper)",
+      "still_defined": true
+    },
+    "SceneFilter": {
+      "to": "WorldFilter",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `SceneFilter` -> `WorldFilter`",
+      "still_defined": false
+    },
+    "SceneInstanceReady": {
+      "to": "WorldInstanceReady",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `SceneInstanceReady` -> `WorldInstanceReady`",
+      "still_defined": false
+    },
+    "SceneLoader": {
+      "to": "WorldAssetLoader",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `SceneLoader` -> `WorldAssetLoader`",
+      "still_defined": false
+    },
+    "SceneLoaderError": {
+      "to": "WorldAssetLoaderError",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `SceneLoaderError` -> `WorldAssetLoaderError`",
+      "still_defined": false
+    },
+    "ScenePlugin": {
+      "to": "WorldSerializationPlugin",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `ScenePlugin` -> `WorldSerializationPlugin`",
+      "still_defined": true
+    },
+    "SceneRoot": {
+      "to": "WorldAssetRoot",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `SceneRoot` -> `WorldAssetRoot`",
+      "still_defined": false
+    },
+    "SceneRootTemplate": {
+      "to": "WorldAssetRootTemplate",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `SceneRootTemplate` -> `WorldAssetRootTemplate`",
+      "still_defined": false
+    },
+    "SceneSpawnError": {
+      "to": "WorldInstanceSpawnError",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `SceneSpawnError` -> `WorldInstanceSpawnError`",
+      "still_defined": false
+    },
+    "SceneSpawner": {
+      "to": "WorldInstanceSpawner",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `SceneSpawner` -> `WorldInstanceSpawner`",
+      "still_defined": false
+    },
+    "SendBatchIds": {
+      "to": "WriteBatchIds",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `SendBatchIds`                      | `WriteBatchIds`                        |",
+      "still_defined": false
+    },
+    "ShaderStorageBuffer": {
+      "to": "ShaderBuffer",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "### `ShaderStorageBuffer` renamed to `ShaderBuffer`",
+      "still_defined": false
+    },
+    "SpritePickingBackend": {
+      "to": "SpritePickingPlugin",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "- `SpritePickingBackend` is now named `SpritePickingPlugin`.",
+      "still_defined": false
+    },
+    "StateScoped": {
+      "to": "DespawnOnExit",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `StateScoped`                 | `DespawnOnExit`                      |",
+      "still_defined": false
+    },
+    "Stowatch::paused": {
+      "to": "Stopwatch::is_paused",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `Stowatch::paused` -> `Stopwatch::is_paused`",
+      "still_defined": true
+    },
+    "Style": {
+      "to": "Node",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "#### `Style` -> `Node`",
+      "still_defined": false
+    },
+    "System::type_id": {
+      "to": "System::system_type",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "`System::type_id` has been renamed to `System::system_type` to avoid shadowing `Any::type_id`.",
+      "still_defined": true
+    },
+    "SystemConfigs": {
+      "to": "ScheduleConfigs",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "|`SystemConfigs`|`ScheduleConfigs<ScheduleSystem>`|",
+      "still_defined": false
+    },
+    "SystemSchedule::systems": {
+      "to": "pub",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `SystemSchedule::systems` is now `pub`.",
+      "still_defined": true
+    },
+    "SystemSetConfigs": {
+      "to": "ScheduleConfigs",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "|`SystemSetConfigs`|`ScheduleConfigs<InternedSystemSet>`|",
+      "still_defined": false
+    },
+    "TargetCamera": {
+      "to": "UiTargetCamera",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "`TargetCamera` has been renamed to `UiTargetCamera`.",
+      "still_defined": false
+    },
+    "TextLayout::new_with_justify": {
+      "to": "TextLayout::justify",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `TextLayout::new_with_justify` -> `TextLayout::justify`",
+      "still_defined": false
+    },
+    "TextLayout::new_with_linebreak": {
+      "to": "TextLayout::linebreak",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `TextLayout::new_with_linebreak` -> `TextLayout::linebreak`",
+      "still_defined": false
+    },
+    "TextLayout::new_with_no_wrap": {
+      "to": "TextLayout::no_wrap",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `TextLayout::new_with_no_wrap` -> `TextLayout::no_wrap`",
+      "still_defined": false
+    },
+    "TextStyle": {
+      "to": "TextFont",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "`TextStyle` has been renamed to `TextFont` and its `color` field has been moved to a separate component named `TextColor` which newtypes `Color`.",
+      "still_defined": false
+    },
+    "TickCells": {
+      "to": "ComponentTickCells",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "`TickCells` is now `ComponentTickCells`.",
+      "still_defined": false
+    },
+    "Time::elapsed_seconds": {
+      "to": "Time::elapsed_secs",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `Time::elapsed_seconds` -> `Time::elapsed_secs` (including `_f64` and `_wrapped` variants)",
+      "still_defined": false
+    },
+    "Timer::finished": {
+      "to": "Timer::is_finished",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "- `Timer::finished` is now `Timer::is_finished`",
+      "still_defined": false
+    },
+    "Timer::paused": {
+      "to": "Timer::is_paused",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "- `Timer::paused` is now `Timer::is_paused`",
+      "still_defined": true
+    },
+    "Transform::compute_matrix": {
+      "to": "Transform::to_matrix",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "`Transform::compute_matrix` has been renamed to `Transform::to_matrix` for consistency with `GlobalTransform`.",
+      "still_defined": false
+    },
+    "UiBoxShadowSamples": {
+      "to": "BoxShadowSamples",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "`UiBoxShadowSamples` has been renamed to `BoxShadowSamples`",
+      "still_defined": false
+    },
+    "UiPickingBackendPlugin": {
+      "to": "UiPickingPlugin",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "- `UiPickingBackendPlugin` is now named `UiPickingPlugin`.",
+      "still_defined": false
+    },
+    "UnGraph::try_into": {
+      "to": "DiGraph::try_convert",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- `DiGraph::try_into`/`UnGraph::try_into` was renamed to `DiGraph::try_convert`/`UnGraph::try_convert` to prevent overlap with the `TryInto` trait, and now makes use of `TryInto` instead of `TryFrom` ",
+      "still_defined": true
+    },
+    "UnboundedAccessError::read_and_writes_inverted": {
+      "to": "UnboundedAccessError::reads_inverted",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- `UnboundedAccessError::read_and_writes_inverted` -> `UnboundedAccessError::reads_inverted`",
+      "still_defined": false
+    },
+    "UnpreparedBindGroup": {
+      "to": "BindGroupBuilder",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "### `UnpreparedBindGroup` is now `BindGroupBuilder`",
+      "still_defined": false
+    },
+    "ValArithmeticError::NonEvaluateable": {
+      "to": "NonEvaluateable::NonEvaluable",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "- `ValArithmeticError::NonEvaluateable` has been renamed to `NonEvaluateable::NonEvaluable`",
+      "still_defined": false
+    },
+    "ViewDepthTexture": {
+      "to": "ViewDepthStencilTexture",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- `ViewDepthTexture` has been renamed to `ViewDepthStencilTexture` which holds a `DepthStencilAttachment` instead of a `Texture`.",
+      "still_defined": false
+    },
+    "ViewPrepassTextures::depth": {
+      "to": "Option",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- `ViewPrepassTextures::depth` is now `Option<DepthStencilAttachment>` instead of `Option<ColorAttachment>`.",
+      "still_defined": true
+    },
+    "WgpuSettingsPriority::Compatibility": {
+      "to": "WgpuSettingsPriority::WebGPU",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "### `WgpuSettingsPriority::Compatibility` renamed to `WgpuSettingsPriority::WebGPU`",
+      "still_defined": false
+    },
+    "World::entities_allocator": {
+      "to": "World::entity_allocator",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "### `World::entities_allocator` is now `World::entity_allocator`",
+      "still_defined": false
+    },
+    "World::entities_allocator_mut": {
+      "to": "World::entity_allocator_mut",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "`World::entities_allocator()` has been renamed to `World::entity_allocator()` to match the type returned (`EntityAllocator`). Likewise, `World::entities_allocator_mut()` has been renamed to `World::en",
+      "still_defined": false
+    },
+    "World::init_bundle": {
+      "to": "register_bundle",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `World::init_bundle` has been renamed to `register_bundle`.",
+      "still_defined": false
+    },
+    "World::init_component": {
+      "to": "register_component",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `World::init_component` has been renamed to `register_component`.",
+      "still_defined": false
+    },
+    "World::init_component_with_descriptor": {
+      "to": "register_component_with_descriptor",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `World::init_component_with_descriptor` has been renamed to `register_component_with_descriptor`.",
+      "still_defined": false
+    },
+    "World::observe": {
+      "to": "World::add_observer",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `World::observe` -> `World::add_observer`",
+      "still_defined": true
+    },
+    "World::register_resource_with_descriptor": {
+      "to": "World::register_non_send_with_descriptor",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "- `World::register_resource_with_descriptor` was renamed to `World::register_non_send_with_descriptor`.",
+      "still_defined": false
+    },
+    "World::send_event": {
+      "to": "World::write_message",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `World::send_event`                 | `World::write_message`                 |",
+      "still_defined": false
+    },
+    "World::send_event_batch": {
+      "to": "World::write_message_batch",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `World::send_event_batch`           | `World::write_message_batch`           |",
+      "still_defined": false
+    },
+    "World::send_event_default": {
+      "to": "World::write_message_default",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `World::send_event_default`         | `World::write_message_default`         |",
+      "still_defined": false
+    },
+    "all_tuples": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `all_tuples`           | `bevy_utils` | `variadics_please` |",
+      "still_defined": false
+    },
+    "all_tuples_with_size": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `all_tuples_with_size` | `bevy_utils` | `variadics_please` |",
+      "still_defined": false
+    },
+    "allow": {
+      "to": "allow_component",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `allow` -> `allow_component`",
+      "still_defined": true
+    },
+    "animation": {
+      "to": "gltf_animation",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "`animation` has been renamed to `gltf_animation`.",
+      "still_defined": true
+    },
+    "assert_object_safe": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `assert_object_safe`   | `bevy_utils` | _Removed_          |",
+      "still_defined": false
+    },
+    "bevy::ecs::world": {
+      "to": "ComponentEntry",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "The `Entry` enum in `bevy::ecs::world` has been renamed to `ComponentEntry`, to avoid name clashes with `hash_map`, `hash_table` and `hash_set` `Entry` types.",
+      "still_defined": true
+    },
+    "bevy::pbr::Atmosphere": {
+      "to": "bevy::light::Atmosphere",
+      "version": "0.19",
+      "kind": "move",
+      "evidence": "- `bevy::pbr::Atmosphere` -> `bevy::light::Atmosphere`",
+      "still_defined": true
+    },
+    "bevy::pbr::ScatteringMedium": {
+      "to": "bevy::light::atmosphere::ScatteringMedium",
+      "version": "0.19",
+      "kind": "move",
+      "evidence": "- `bevy::pbr::ScatteringMedium` -> `bevy::light::atmosphere::ScatteringMedium`",
+      "still_defined": true
+    },
+    "bevy::picking::events::Drop": {
+      "to": "bevy::picking::events::DragDrop",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `bevy::picking::events::Drop`  is now `bevy::picking::events::DragDrop`",
+      "still_defined": false
+    },
+    "bevy_core_pipeline::tonemapping::DebandDither": {
+      "to": "bevy_render::view::DebandDither",
+      "version": "0.20",
+      "kind": "move",
+      "evidence": "- `bevy_core_pipeline::tonemapping::DebandDither` is now `bevy_render::view::DebandDither`",
+      "still_defined": true
+    },
+    "bevy_core_pipeline::tonemapping::Tonemapping": {
+      "to": "bevy_render::view::Tonemapping",
+      "version": "0.20",
+      "kind": "move",
+      "evidence": "- `bevy_core_pipeline::tonemapping::Tonemapping` is now `bevy_render::view::Tonemapping`",
+      "still_defined": true
+    },
+    "bevy_image::DataFormat": {
+      "to": "bevy_image::TextureChannelLayout",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "`bevy_image::DataFormat` is renamed to `bevy_image::TextureChannelLayout`. Replace all references and imports.",
+      "still_defined": false
+    },
+    "bevy_input_focus": {
+      "to": "ui_api",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "| `bevy_input_focus` | `ui_api`           |",
+      "still_defined": false
+    },
+    "bevy_mesh_picking_backend": {
+      "to": "mesh_picking",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "`bevy_mesh_picking_backend` has been renamed to `mesh_picking`.",
+      "still_defined": false
+    },
+    "bevy_reflect": {
+      "to": "reflect_documentation",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "The `documentation` feature in `bevy_reflect` has been renamed to `reflect_documentation` to clarify that it allows reflecting documentation of rust code at runtime.",
+      "still_defined": false
+    },
+    "bevy_scene": {
+      "to": "bevy_world_serialization",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "5. [`bevy_scene` has been renamed to `bevy_world_serialization`]: making space for `BSN`",
+      "still_defined": false
+    },
+    "bevy_sprite_picking_backend": {
+      "to": "sprite_picking",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "`bevy_sprite_picking_backend` has been renamed to `sprite_picking`.",
+      "still_defined": false
+    },
+    "bevy_sprite_render::SpriteMaterial": {
+      "to": "SpriteMeshMaterial",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- `bevy_sprite_render::SpriteMaterial` has been renamed to `SpriteMeshMaterial`. Note that this type is rarely used outside of the sprite's implementation.",
+      "still_defined": true
+    },
+    "bevy_sprite_render::SpriteMaterialPlugin": {
+      "to": "SpriteMeshMaterialPlugin",
+      "version": "0.20",
+      "kind": "rename",
+      "evidence": "- `bevy_sprite_render::SpriteMaterialPlugin` has been renamed to `SpriteMeshMaterialPlugin`. Note that this plugin is usually added by the `SpriteMeshPlugin` or `SpriteRenderPlugin` instead.",
+      "still_defined": true
+    },
+    "bevy_ui_picking_backend": {
+      "to": "ui_picking",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "`bevy_ui_picking_backend` has been renamed to `ui_picking`.",
+      "still_defined": false
+    },
+    "bevy_utils::synccell::SyncCell": {
+      "to": "bevy_platform::cell::SyncCell",
+      "version": "0.17",
+      "kind": "move",
+      "evidence": "`bevy_utils::synccell::SyncCell` is now `bevy_platform::cell::SyncCell`",
+      "still_defined": true
+    },
+    "bevy_utils::syncunsafecell::SyncUnsafeCell": {
+      "to": "bevy_platform::cell::SyncUnsafeCell",
+      "version": "0.17",
+      "kind": "move",
+      "evidence": "`bevy_utils::syncunsafecell::SyncUnsafeCell` is now `bevy_platform::cell::SyncUnsafeCell`",
+      "still_defined": true
+    },
+    "bevy_window": {
+      "to": "common_api",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "|   `bevy_window`    | `common_api`       |",
+      "still_defined": false
+    },
+    "button": {
+      "to": "button_bundle",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "functions have been renamed (`button` is now `button_bundle`), and will be removed in a future",
+      "still_defined": true
+    },
+    "check_ready": {
+      "to": "bevy_utils::futures",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `check_ready`  | `bevy_utils::futures` | `bevy_tasks::futures` |",
+      "still_defined": true
+    },
+    "clear_state_scoped_entities": {
+      "to": "despawn_entities_on_exit_state",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `clear_state_scoped_entities` | `despawn_entities_on_exit_state`     |",
+      "still_defined": false
+    },
+    "command::send_event": {
+      "to": "command::write_message",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "| `command::send_event`               | `command::write_message`               |",
+      "still_defined": false
+    },
+    "custom_cursor": {
+      "to": "default_platform",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "|  `custom_cursor`   | `default_platform` |",
+      "still_defined": true
+    },
+    "debug": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `debug`                | `bevy_utils` | `bevy_log`         |",
+      "still_defined": true
+    },
+    "debug_once": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `debug_once`           | `bevy_utils` | `bevy_log`         |",
+      "still_defined": false
+    },
+    "deny": {
+      "to": "deny_component",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `deny` -> `deny_component`",
+      "still_defined": true
+    },
+    "despawn": {
+      "to": "despawn_dynamic",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "- `despawn` -> `despawn_dynamic`",
+      "still_defined": true
+    },
+    "despawn_sync": {
+      "to": "despawn_dynamic_sync",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "- `despawn_sync` -> `despawn_dynamic_sync`",
+      "still_defined": true
+    },
+    "detailed_trace": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `detailed_trace`       | `bevy_utils` | _Removed_          |",
+      "still_defined": false
+    },
+    "error": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `error`                | `bevy_utils` | `bevy_log`         |",
+      "still_defined": true
+    },
+    "error_once": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `error_once`           | `bevy_utils` | `bevy_log`         |",
+      "still_defined": false
+    },
+    "experimental_bevy_feathers": {
+      "to": "bevy_feathers",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "The feature flag `experimental_bevy_feathers` is now `bevy_feathers`.",
+      "still_defined": false
+    },
+    "from_entropy": {
+      "to": "from_os_rng",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "`rand` changes are more extensive, with changes such as `thread_rng()` -> `rng()`, `from_entropy()` -> `from_os_rng()`, and so forth. `RngCore` is now split into infallible `RngCore` and fallible `Try",
+      "still_defined": false
+    },
+    "get_many_key_value_mut": {
+      "to": "get_disjoint_key_value_mut",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- `get_many_key_value_mut` -> `get_disjoint_key_value_mut`",
+      "still_defined": false
+    },
+    "get_many_key_value_unchecked_mut": {
+      "to": "get_disjoint_key_value_unchecked_mut",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- `get_many_key_value_unchecked_mut` -> `get_disjoint_key_value_unchecked_mut`",
+      "still_defined": false
+    },
+    "get_many_mut": {
+      "to": "get_disjoint_mut",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- `get_many_mut` -> `get_disjoint_mut`",
+      "still_defined": true
+    },
+    "get_many_unchecked_mut": {
+      "to": "get_disjoint_unchecked_mut",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- `get_many_unchecked_mut` -> `get_disjoint_unchecked_mut`",
+      "still_defined": false
+    },
+    "hashbrown": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `hashbrown` | `bevy_utils` | _Removed_  |",
+      "still_defined": true
+    },
+    "info": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `info`                 | `bevy_utils` | `bevy_log`         |",
+      "still_defined": true
+    },
+    "info_once": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `info_once`            | `bevy_utils` | `bevy_log`         |",
+      "still_defined": false
+    },
+    "linebreak_behavior": {
+      "to": "linebreak",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "`BreakLineOn` was renamed to `LineBreak`, and parameters named `linebreak_behavior` were renamed to `linebreak`.",
+      "still_defined": false
+    },
+    "now_or_never": {
+      "to": "bevy_utils::futures",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `now_or_never` | `bevy_utils::futures` | `bevy_tasks::futures` |",
+      "still_defined": true
+    },
+    "parent": {
+      "to": "related",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "While these have mostly been migrated unchanged, `parent` is now `related` and `children` now `relationship_sources`,",
+      "still_defined": true
+    },
+    "parent_entity": {
+      "to": "target_entity",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "// `parent_entity()` is now `target_entity()`.",
+      "still_defined": false
+    },
+    "remove_dropped_font_atlas_sets": {
+      "to": "free_unused_font_atlases_system",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "- `remove_dropped_font_atlas_sets` has been renamed to `free_unused_font_atlases_system`.",
+      "still_defined": false
+    },
+    "stack_index": {
+      "to": "z_order",
+      "version": "0.18",
+      "kind": "rename",
+      "evidence": "### `ExtractedUiNode`'s `stack_index` has been renamed to `z_order` and is now an `f32`.",
+      "still_defined": false
+    },
+    "thread_rng": {
+      "to": "rng",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "`rand` changes are more extensive, with changes such as `thread_rng()` -> `rng()`, `from_entropy()` -> `from_os_rng()`, and so forth. `RngCore` is now split into infallible `RngCore` and fallible `Try",
+      "still_defined": false
+    },
+    "trace_once": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `trace_once`           | `bevy_utils` | `bevy_log`         |",
+      "still_defined": false
+    },
+    "tracing": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `tracing`   | `bevy_utils` | `bevy_log` |",
+      "still_defined": false
+    },
+    "update_frame_count": {
+      "to": "bevy_core",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `update_frame_count`             | `bevy_core` | `bevy_diagnostic` |",
+      "still_defined": true
+    },
+    "update_spawned_scenes": {
+      "to": "update_spawned_dynamic_scenes",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "- `update_spawned_scenes` -> `update_spawned_dynamic_scenes`",
+      "still_defined": false
+    },
+    "update_ui_context_system": {
+      "to": "propagate_ui_target_cameras",
+      "version": "0.17",
+      "kind": "rename",
+      "evidence": "`update_ui_context_system` has been renamed to `propagate_ui_target_cameras`.",
+      "still_defined": false
+    },
+    "warn": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `warn`                 | `bevy_utils` | `bevy_log`         |",
+      "still_defined": true
+    },
+    "warn_once": {
+      "to": "bevy_utils",
+      "version": "0.16",
+      "kind": "rename",
+      "evidence": "| `warn_once`            | `bevy_utils` | `bevy_log`         |",
+      "still_defined": false
+    },
+    "with_filter": {
+      "to": "with_component_filter",
+      "version": "0.15",
+      "kind": "rename",
+      "evidence": "- `with_filter` -> `with_component_filter`",
+      "still_defined": true
+    },
+    "write_span": {
+      "to": "get_text",
+      "version": "0.19",
+      "kind": "rename",
+      "evidence": "The methods `read_span` and `write_span` have been renamed to `get_text` and `get_text_mut`, respectively.",
+      "still_defined": false
+    }
+  }
+}

@@ -20,6 +20,7 @@ runs to catch a half-finished install.
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import subprocess
@@ -185,6 +186,31 @@ def link_agent_content(repo: Path, report: list[str]) -> None:
             report.append(f"  + .omp/{kind}/{src.name}")
 
 
+def install_bevy_hook(repo: Path, report: list[str]) -> None:
+    """Reject Bevy identifiers that the engine has renamed away, at commit time.
+
+    A rename is what a compiler handles worst: it reports an unknown name and
+    says nothing about the replacement. The hook names it, which is the whole
+    value, so it is wired up as part of installing rather than left as a step
+    someone has to find.
+    """
+    facts_py = repo / TOOLKIT_DIR / "scripts" / "bevy" / "facts.py"
+    if not facts_py.is_file():
+        return
+    # The instrument installs its own hook, so the chaining rules live in one
+    # place: `git init` copies the user's hook template, so finding an
+    # unrelated pre-commit hook here is normal rather than exceptional.
+    spec = importlib.util.spec_from_file_location("bevy_facts", facts_py)
+    facts = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(facts)
+    try:
+        _, how = facts.install_hook(repo, f"{TOOLKIT_DIR}/scripts/bevy/facts.py")
+    except facts.Problem as exc:
+        report.append(f"  ! pre-commit hook not installed: {exc}")
+        return
+    report.append(f"  + .git/hooks/pre-commit {how} (bevy rename check)")
+
+
 def check(repo: Path) -> list[str]:
     """Report every way the wiring is incomplete. Empty list means healthy."""
     bad: list[str] = []
@@ -258,6 +284,7 @@ def main(argv: list[str]) -> int:
     ensure_toolkit(repo, args.url, args.ref, args.link, report)
     write_mcp_json(repo, report)
     link_agent_content(repo, report)
+    install_bevy_hook(repo, report)
 
     print(f"install: wired {repo}")
     for line in report:
