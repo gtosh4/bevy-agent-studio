@@ -7,22 +7,30 @@ publish = false
 license = "MIT OR Apache-2.0"
 description = "A semantic view of a running Bevy game, served over the Bevy Remote Protocol."
 
+[features]
+default = ["remote"]
+# The protocol half. Off, a dependant gets `AgentSnapshot` and nothing that
+# needs a renderer — which is the difference between this crate being usable in
+# a headless simulation crate and not being usable there at all. A real
+# workspace forbids `bevy_render` below its client line and rejected the
+# undivided crate at the dependency graph, before a line of it was compiled.
+remote = ["bevy/bevy_remote", "bevy/bevy_ui", "bevy/bevy_render"]
+
 [dependencies]
 # `bevy_remote` is an optional Bevy feature and is off in a normal build. It
 # force-enables `serialize` and pulls in bevy_dev_tools, hyper and smol, so it
 # belongs behind a feature in the game that depends on this crate — never in a
 # shipped binary. The crate opens an unauthenticated port with spawn, despawn
 # and mutate on it, and documents nothing about security.
-bevy = { version = "0.20.1", default-features = false, features = [
-    "bevy_remote",
-    "bevy_ui",
-    "bevy_render",
-] }
+bevy = { version = "0.20.1", default-features = false }
 serde_json = "1"
 
-[dev-dependencies]
-bevy = { version = "0.20.1" }
-
+# No `[dev-dependencies]` on a fuller `bevy`, deliberately. A path dependency is
+# a member of the dependant's workspace, so `cargo check --workspace
+# --all-targets` over there builds the dev-dependencies here — and a `bevy` with
+# its defaults on brings `bevy_audio`, which collides with any game that chose a
+# different audio backend. The tests use what the `remote` feature already
+# enables.
 [lints.clippy]
 unwrap_used = "warn"
 expect_used = "warn"

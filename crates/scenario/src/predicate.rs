@@ -244,7 +244,9 @@ mod tests {
         let predicate = Predicate::parse("boss.health < 10").expect("parses");
         assert_eq!(predicate.eval(&snapshot()), Ok(false));
         assert_eq!(
-            Predicate::parse("boss exists").expect("parses").eval(&snapshot()),
+            Predicate::parse("boss exists")
+                .expect("parses")
+                .eval(&snapshot()),
             Ok(false)
         );
     }
@@ -290,7 +292,12 @@ mod tests {
 
     #[test]
     fn a_misspelled_condition_explains_itself() {
-        for src in ["player.health = 5", "player.health", "player..health < 1", "player.health ~ 5"] {
+        for src in [
+            "player.health = 5",
+            "player.health",
+            "player..health < 1",
+            "player.health ~ 5",
+        ] {
             let error = Predicate::parse(src).expect_err(src);
             assert!(!error.is_empty(), "{src}");
         }

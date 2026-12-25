@@ -25,13 +25,34 @@ pub const DEFAULT_TIMEOUT_FRAMES: u32 = 600;
 /// industry failure is a test that broke twice — once for a deferred apply,
 /// once for an animation of unknown length — before the delay was removed.
 const BANNED_KEYS: &[(&str, &str)] = &[
-    ("wait_frames", "wait for a condition with `until`, not for a number of frames"),
-    ("wait_secs", "wait for a condition with `until`, not for a duration"),
-    ("wait", "wait for a condition with `until`, not for a number of frames"),
-    ("delay", "wait for a condition with `until`; a delay encodes an implementation detail"),
-    ("delay_frames", "wait for a condition with `until`; a delay encodes an implementation detail"),
-    ("sleep", "wait for a condition with `until`; a scenario never sleeps"),
-    ("frames", "`timeout_frames` bounds a step; it does not advance one"),
+    (
+        "wait_frames",
+        "wait for a condition with `until`, not for a number of frames",
+    ),
+    (
+        "wait_secs",
+        "wait for a condition with `until`, not for a duration",
+    ),
+    (
+        "wait",
+        "wait for a condition with `until`, not for a number of frames",
+    ),
+    (
+        "delay",
+        "wait for a condition with `until`; a delay encodes an implementation detail",
+    ),
+    (
+        "delay_frames",
+        "wait for a condition with `until`; a delay encodes an implementation detail",
+    ),
+    (
+        "sleep",
+        "wait for a condition with `until`; a scenario never sleeps",
+    ),
+    (
+        "frames",
+        "`timeout_frames` bounds a step; it does not advance one",
+    ),
 ];
 
 /// A validated scenario, ready to run.
@@ -266,8 +287,8 @@ mod tests {
 
     #[test]
     fn the_name_must_match_the_file() {
-        let error = parse("name = \"other\"\n[[step]]\nuntil = \"a exists\"\n")
-            .expect_err("name mismatch");
+        let error =
+            parse("name = \"other\"\n[[step]]\nuntil = \"a exists\"\n").expect_err("name mismatch");
         assert!(error.contains("sample.toml"), "{error}");
     }
 

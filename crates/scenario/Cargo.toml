@@ -15,14 +15,20 @@ description = "Scripted, deterministically judged gameplay scenarios for a Bevy 
 bevy = { version = "0.20.1", default-features = false, features = ["debug"] }
 # The scenario judges the same view an agent reads. One description of game
 # state, not two that drift apart.
-agent_view = { path = "../agent_view" }
+#
+# Without `remote`: a scenario reads the snapshot and never serves it, so
+# linking `bevy_render` here would put a renderer in every headless simulation
+# that wants to be scenario-judged. A game that wants both features turns
+# `agent_view/remote` on itself, and cargo unifies them.
+agent_view = { path = "../agent_view", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 toml = "0.9"
 
-[dev-dependencies]
-bevy = { version = "0.20.1" }
-
+# No `[dev-dependencies]` on a fuller `bevy`: see the note in
+# `crates/agent_view/Cargo.toml`. A dependant's `--all-targets` build compiles
+# these, and `bevy`'s defaults carry an audio backend that collides with a
+# game's own.
 [lints.clippy]
 unwrap_used = "warn"
 expect_used = "warn"

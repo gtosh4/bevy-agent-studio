@@ -122,6 +122,16 @@ impl ScenarioPlugin {
             faults: faults.into_iter().collect(),
         }
     }
+
+    /// The scenario's seed, for a game that seeds its own simulation.
+    ///
+    /// [`Rng`] is the generator this crate hands out, and a game with a
+    /// generator of its own has to seed it from the same number or the seed in
+    /// the verdict reproduces half the run. Needed before the plugin is added,
+    /// because a simulation plugin takes its seed at construction.
+    pub fn seed(&self) -> u64 {
+        self.scenario.seed
+    }
 }
 
 impl Plugin for ScenarioPlugin {
@@ -205,7 +215,6 @@ impl Plugin for ScenarioPlugin {
             }
             std::process::exit(1);
         }
-
     }
 }
 
@@ -392,10 +401,7 @@ fn step_once(world: &mut World, scenario: &Scenario, frame: u32, state: &Value) 
         },
         StepKind::Assert(predicate) => match predicate.eval(state) {
             Ok(true) => Advance::Next,
-            Ok(false) => Advance::Fail(
-                "assert",
-                format!("`{}` is false", predicate.source()),
-            ),
+            Ok(false) => Advance::Fail("assert", format!("`{}` is false", predicate.source())),
             Err(error) => Advance::Fail("assert", error),
         },
         StepKind::Do(name) => {
@@ -443,11 +449,28 @@ fn step_once(world: &mut World, scenario: &Scenario, frame: u32, state: &Value) 
     }
 }
 
-/// Runs `FixedUpdate` a second time, which is what a frame-rate spike does on a
-/// player's machine. Simulation code that is not idempotent across a doubled
+/// Runs the fixed loop a second time, which is what a frame-rate spike does on
+/// a player's machine. Simulation code that is not idempotent across a doubled
 /// fixed step fails here instead of in a bug report.
+///
+/// **`FixedMain`, not `FixedUpdate`.** Bevy's own fixed loop runs `FixedMain`
+/// (`run_fixed_main_schedule` in bevy_time), which is `FixedFirst` through
+/// `FixedLast`; running the middle schedule alone is a half step that skips
+/// exactly the places a game puts its tick counter and its per-tick buffer
+/// swaps. A real game found this the expensive way: its tick advances in
+/// `FixedFirst`, so the injected fault re-ran an already-drained command queue,
+/// changed nothing, and the scenario reported that the game survived a doubled
+/// step it had never been given.
+///
+/// `Time` is pointed at the fixed clock for the duration, as the real loop
+/// does, so a system reading `Time::delta` during the extra step sees the
+/// timestep rather than the frame's wall clock.
 fn double_fixed_update(world: &mut World) {
-    world.run_schedule(FixedUpdate);
+    use bevy::app::FixedMain;
+    let fixed = world.resource::<Time<Fixed>>().as_generic();
+    let outer = std::mem::replace(&mut *world.resource_mut::<Time>(), fixed);
+    world.run_schedule(FixedMain);
+    *world.resource_mut::<Time>() = outer;
 }
 
 /// Takes the hash at the end of the frame the last step passed on, so the
@@ -476,7 +499,14 @@ fn finish(world: &mut World) {
                 ),
                 Err(error) => format!("state hash is {hash}, expected {expected}; {error}"),
             };
-            report(world, &scenario, None, "hash-mismatch", &detail, Some(&hash));
+            report(
+                world,
+                &scenario,
+                None,
+                "hash-mismatch",
+                &detail,
+                Some(&hash),
+            );
         }
         _ => {
             let frame = world.resource::<FrameCount>().0;
@@ -525,7 +555,9 @@ fn report(
     detail: &str,
     hash: Option<&str>,
 ) {
-    let step = step.map(|index| format!(" step={index}")).unwrap_or_default();
+    let step = step
+        .map(|index| format!(" step={index}"))
+        .unwrap_or_default();
     let hash = hash.map(|hash| format!(" hash={hash}")).unwrap_or_default();
     println!(
         "SCENARIO fail name={} seed={}{step} reason={reason} faults={}{hash}",
@@ -545,13 +577,53 @@ fn fault_list(faults: &BTreeSet<String>) -> String {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Resource, Default)]
+    struct Ticks(u32);
+
+    /// The fault has to re-run what Bevy's fixed loop re-runs.
+    ///
+    /// Pinned on `FixedFirst` specifically, because that is where a hand-
+    /// stepped simulation puts its tick counter and its per-tick buffer swaps,
+    /// and running `FixedUpdate` alone skips it — which made the fault a no-op
+    /// against a real game while still reporting that the game had passed
+    /// under it.
+    #[test]
+    fn the_doubled_step_runs_the_whole_fixed_loop() {
+        let mut app = App::new();
+        app.add_plugins(bevy::time::TimePlugin)
+            .init_resource::<Ticks>()
+            .add_systems(FixedFirst, |mut ticks: ResMut<Ticks>| ticks.0 += 1);
+
+        double_fixed_update(app.world_mut());
+
+        assert_eq!(app.world().resource::<Ticks>().0, 1);
+    }
+
+    /// And it leaves the clock as it found it: the extra step borrows the
+    /// fixed clock, as the real loop does, and a system running afterwards in
+    /// `Last` must still see the frame's.
+    #[test]
+    fn the_doubled_step_restores_the_outer_clock() {
+        let mut app = App::new();
+        app.add_plugins(bevy::time::TimePlugin);
+        let before = app.world().resource::<Time>().elapsed();
+
+        double_fixed_update(app.world_mut());
+
+        assert_eq!(app.world().resource::<Time>().elapsed(), before);
+    }
+}
+
 fn flag(args: &[String], name: &str) -> Option<String> {
     flags(args, name).next()
 }
 
 fn flags<'a>(args: &'a [String], name: &'a str) -> impl Iterator<Item = String> + 'a {
-    args.windows(2).filter_map(move |pair| {
-        (pair[0] == name).then(|| pair[1].clone())
-    })
+    args.windows(2)
+        .filter(move |pair| pair[0] == name)
+        .map(|pair| pair[1].clone())
 }
-

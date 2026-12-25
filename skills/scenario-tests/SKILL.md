@@ -51,6 +51,19 @@ fn publish(line: Res<Line>, mut snapshot: ResMut<AgentSnapshot>) {
 app.add_scenario_action("start_line", start_line);
 ```
 
+Taking the dependency costs no renderer:
+
+```toml
+scenario = { path = ".toolkit/crates/scenario" }
+# Only if the game also serves the snapshot to an agent over the protocol.
+agent_view = { path = ".toolkit/crates/agent_view" }
+```
+
+`scenario` pulls `agent_view` with its `remote` feature **off**, so a headless simulation crate
+links no `bevy_render`, `bevy_ui` or `bevy_remote`. A project whose dependency rules forbid the
+renderer below its client line can therefore be scenario-judged; one that wants the protocol too
+turns the feature on where it belongs, and cargo unifies them.
+
 A scenario then reads in the game's own terms, whatever those are:
 
 | A game about | A condition | An action |
@@ -164,11 +177,17 @@ just scenarios --only line-produces -- --fault duplicate_input
 |---|---|
 | `duplicate_input` | every action fires twice — a held key, a doubled network message |
 | `late_action` | each action is deferred one to three frames, seeded |
-| `double_fixed_update` | `FixedUpdate` runs twice in a frame, as a frame-rate spike does |
+| `double_fixed_update` | the fixed loop runs twice in a frame, as a frame-rate spike does |
 
 A game registers its own with `app.register_fault("late_asset_load")` and reads
 `Res<Faults>::enabled`. A fault name nobody registered is rejected as a typo rather than silently
 doing nothing, because a fault that does nothing turns a negative result into a false negative.
+
+`double_fixed_update` runs **`FixedMain`**, which is what Bevy's own fixed loop runs — not the
+`FixedUpdate` schedule alone. That matters if the game keeps its tick counter or its per-tick
+buffer swaps in `FixedFirst` or `FixedLast`, as a hand-stepped simulation often does: a fault that
+ran only the middle schedule would re-run an already-drained queue, change nothing, and report
+that the game survived a doubled step it was never given.
 
 `shuffle = true` in a scenario randomises system order within the declared constraints, and
 switches `Update` and `FixedUpdate` to the single-threaded executor so a failure is reproducible.

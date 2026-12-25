@@ -13,7 +13,11 @@ bevy = { workspace = true }
 # Off by default. The remote protocol opens an unauthenticated port carrying
 # spawn, despawn and mutate, force-enables serialisation and pulls in a web
 # stack, so it belongs in a development build and nowhere else.
-agent_view = { path = "../../.toolkit/crates/agent_view", optional = true }
+# `default-features = false` drops the protocol half; the `agent` feature below
+# turns it back on. A scenario needs only the snapshot, which is a plain
+# resource, so a scenario-only build links no web stack and no renderer it does
+# not already have.
+agent_view = { path = "../../.toolkit/crates/agent_view", optional = true, default-features = false }
 # Scripted gameplay scenarios, judged by a state hash. Development-only for the
 # same reason, and it pulls `agent_view` in with it: a scenario's conditions
 # read the same published snapshot an agent reads.
@@ -31,7 +35,7 @@ dev = ["bevy/dynamic_linking"]
 # The agent-facing view: a semantic snapshot, the interface as labelled rects,
 # and frame capture with a blank-frame verdict. Enable it to let an agent watch
 # the game run: `cargo run --features agent`.
-agent = ["dep:agent_view", "dep:serde_json", "bevy/bevy_remote"]
+agent = ["dep:agent_view", "agent_view/remote", "dep:serde_json", "bevy/bevy_remote"]
 
 # Run one scenario and print a verdict: `cargo run --features scenario -- \
 # --scenario scenarios/<name>.toml`. `$TOOLKIT/scripts/test/scenarios.py` runs

@@ -36,7 +36,11 @@ use serde_json::{Map, Value};
 /// than unlikely.
 pub fn dump_state(sections: &Map<String, Value>) -> String {
     let mut out = String::new();
-    write_leaves(&Value::Object(sections.clone()), &mut String::new(), &mut out);
+    write_leaves(
+        &Value::Object(sections.clone()),
+        &mut String::new(),
+        &mut out,
+    );
     out
 }
 
@@ -116,8 +120,12 @@ mod tests {
     fn a_dump_names_the_field_that_changed() {
         // The whole reason the hash is taken over a dump: `expected 9ff6, got
         // 7a76` is not a diagnosis, and two of these diffed are.
-        let before = dump_state(&sections(json!({"line": {"running": true}, "output": {"count": 3}})));
-        let after = dump_state(&sections(json!({"line": {"running": true}, "output": {"count": 4}})));
+        let before = dump_state(&sections(
+            json!({"line": {"running": true}, "output": {"count": 3}}),
+        ));
+        let after = dump_state(&sections(
+            json!({"line": {"running": true}, "output": {"count": 4}}),
+        ));
         assert_eq!(before, "line.running = true\noutput.count = 3\n");
         assert_eq!(after, "line.running = true\noutput.count = 4\n");
     }
@@ -162,7 +170,10 @@ mod tests {
         // run where the section never existed.
         let emptied = dump_state(&sections(json!({"queue": []})));
         assert_eq!(emptied, "queue = []\n");
-        assert_ne!(hash_state(&sections(json!({"queue": []}))), hash_state(&Map::new()));
+        assert_ne!(
+            hash_state(&sections(json!({"queue": []}))),
+            hash_state(&Map::new())
+        );
     }
 
     #[test]
