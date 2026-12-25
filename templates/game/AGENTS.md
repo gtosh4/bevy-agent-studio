@@ -5,7 +5,7 @@ only member: `src/lib.rs` holds the states and the per-schedule `SystemSet` enum
 `src/main.rs` is the only place schedule order is decided, and each domain plugin
 is a module under it.
 
-The **bevy_game_dev toolkit** is checked out at `$TOOLKIT` (default `.toolkit`)
+The **bevy-agent-studio toolkit** is checked out at `$TOOLKIT` (default `.toolkit`)
 and holds the container harness, the docs gate, the art pipeline and the pinned
 Bevy 0.20 knowledge. Nothing in this repo duplicates it.
 

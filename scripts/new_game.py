@@ -65,7 +65,7 @@ def main(argv: list[str]) -> int:
         # The submodule add below needs an index to write into, and a repo with
         # no commit has no HEAD for later tooling to resolve.
         run(["git", "add", "-A"], dest)
-        run(["git", "commit", "-q", "-m", "Scaffold from bevy_game_dev template"], dest)
+        run(["git", "commit", "-q", "-m", "Scaffold from bevy-agent-studio template"], dest)
 
     if args.no_install:
         print("new-game: skipped toolkit wiring (--no-install)")

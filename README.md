@@ -1,8 +1,8 @@
-# bevy_game_dev
+# bevy-agent-studio
 
-A reusable toolkit for running a Bevy game project with agents: code, project management,
-art, writing and testing. It is a **portable plugin package plus a verified build harness**,
-installed into a game repo rather than copied into it.
+An agent studio for Bevy games: one toolkit covering code, project management, art, writing
+and testing. It is a **portable agent plugin plus a verified build harness**, installed into a
+game repo rather than copied into it.
 
 Targets Bevy **0.20**, Rust **1.98**, Linux/x86-64, 3D.
 
@@ -143,8 +143,8 @@ skill and agent into its `.omp/`, so bumping the submodule updates them. `script
 that wants the skills without adopting the harness:
 
 ```
-/marketplace add gtosh4/bevy_game_dev
-/marketplace install bevy-gamedev@gtosh4-bevy
+/marketplace add gtosh4/bevy-agent-studio
+/marketplace install bevy-agent-studio@gtosh4-plugins
 ```
 
 The **dev image** is published to `ghcr.io/gtosh4/bevy-dev`; `scripts/env/dev.sh` pulls it and

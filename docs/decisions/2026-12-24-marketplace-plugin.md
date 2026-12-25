@@ -9,13 +9,13 @@ tags: [tooling, mcp, docs, process, distribution]
 # The toolkit publishes its agent content as a portable Agent Plugins package
 
 **Decision:** This repository is simultaneously a marketplace and the single plugin it lists.
-A root `plugin.json` declares Agent Plugins 1.0.0 (`bevy-gamedev`, version `0.1.0`) and a root
+A root `plugin.json` declares Agent Plugins 1.0.0 (`bevy-agent-studio`, version `0.1.0`) and a root
 `mcp.json` launches `mcp/markdown-outline/server.py` as `${PLUGIN_ROOT}/mcp/markdown-outline/server.py`.
 `.claude-plugin/plugin.json` carries the same metadata for Claude Code and points its
 `mcpServers` at `.claude-plugin/mcp-claude.json`, which spells the same path with
 `${CLAUDE_PLUGIN_ROOT}`. The catalog is published byte-identically at
 `.omp-plugin/marketplace.json` and `.claude-plugin/marketplace.json` under marketplace name
-`gtosh4-bevy`, with the one plugin entry sourced as `"./"`.
+`gtosh4-plugins`, with the one plugin entry sourced as `"./"`.
 
 **Rationale:**
 
@@ -33,7 +33,7 @@ A root `plugin.json` declares Agent Plugins 1.0.0 (`bevy-gamedev`, version `0.1.
   whose paths are required to resolve inside the package root. omp routes such packages through
   its `agent-plugins` provider; the legacy `.claude-plugin` manifest stays as the Claude Code
   compatibility shim rather than the primary definition.
-- Source `"./"` is correct here because the plugin *is* the repository: a `./plugins/bevy-gamedev`
+- Source `"./"` is correct here because the plugin *is* the repository: a `./plugins/bevy-agent-studio`
   subdirectory would mean a second copy of `skills/` and `mcp/`. The documented hazard of `"./"` is
   that a manifest-declared skill path *replaces* the default `skills/` instead of adding to it, so
   neither manifest declares one and the default `skills/` discovery is what runs.
@@ -55,7 +55,7 @@ directory name, `description` present, no extra fields. Both skills passed uncha
 `just docs-check` passes with this note in the corpus.
 
 **Notes:** The install path itself is unverified — there is no git remote and no omp CLI here, so
-`/marketplace add gtosh4/bevy_game_dev` has never been run. Publishing is what tests it. The
+`/marketplace add gtosh4/bevy-agent-studio` has never been run. Publishing is what tests it. The
 interaction that forced the split: omp's root-fallback MCP provider reads root `mcp.json` ahead of
 root `.mcp.json`, so a dev-time config at the latter would be shadowed inside this checkout by a
 portable file whose `${PLUGIN_ROOT}` nothing expands there. Moving dev wiring up to the native

@@ -2,7 +2,7 @@
 # the command to run by hand when a recipe gets in the way.
 set positional-arguments
 
-# Where the toolkit (bevy_game_dev) is checked out, relative to this repo.
+# Where the toolkit (bevy-agent-studio) is checked out, relative to this repo.
 toolkit := env_var_or_default("TOOLKIT", ".toolkit")
 
 default:

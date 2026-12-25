@@ -1,13 +1,13 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "bevy-gamedev",
+  "name": "bevy-agent-studio",
   "version": "0.1.0",
   "description": "Agent content for Bevy 0.20 game development: docs/work conventions, structural markdown navigation, and the bundled markdown-outline MCP server.",
   "author": {
     "name": "gtosh4",
     "url": "https://github.com/gtosh4"
   },
-  "homepage": "https://github.com/gtosh4/bevy_game_dev",
-  "repository": "https://github.com/gtosh4/bevy_game_dev",
+  "homepage": "https://github.com/gtosh4/bevy-agent-studio",
+  "repository": "https://github.com/gtosh4/bevy-agent-studio",
   "keywords": ["bevy", "rust", "gamedev", "docs", "markdown", "mcp"]
 }

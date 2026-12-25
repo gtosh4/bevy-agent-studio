@@ -4,7 +4,7 @@ One sentence: what the player does. Replace this line first — a README nobody
 rewrote is the first sign a repo is generated and unowned.
 
 A 3D Bevy 0.20 game. `crates/game` is the whole thing; the build harness, docs
-gate and art pipeline come from the `bevy_game_dev` toolkit, checked out at
+gate and art pipeline come from the `bevy-agent-studio` toolkit, checked out at
 `$TOOLKIT` (default `.toolkit`).
 
 ```bash

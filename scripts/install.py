@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wire the bevy_game_dev toolkit into a game repository.
+"""Wire the bevy-agent-studio toolkit into a game repository.
 
     scripts/install.py [TARGET] [--url URL] [--ref REF] [--link PATH] [--check]
 
@@ -26,13 +26,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-DEFAULT_URL = "https://github.com/gtosh4/bevy_game_dev.git"
+DEFAULT_URL = "https://github.com/gtosh4/bevy-agent-studio.git"
 TOOLKIT_DIR = ".toolkit"
 MCP_SERVER = "markdown-outline"
 # Marks files this script generated, so a later run may rewrite them while a
 # file the user took ownership of is left untouched.
 GENERATED_KEY = "x-generated-by"
-GENERATED_VAL = "bevy_game_dev scripts/install.py"
+GENERATED_VAL = "bevy-agent-studio scripts/install.py"
 
 
 class Problem(Exception):
