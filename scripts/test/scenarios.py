@@ -62,6 +62,11 @@ def parse_marker(stdout: str) -> tuple[dict | None, list[str]]:
     return None, [l.rstrip() for l in lines if l.strip()]
 
 
+# The flake policy's conventional filename, skipped during discovery and used
+# as the default when `--flakes` is not given.
+FLAKES = "flakes.toml"
+
+
 def load_scenarios(directory: Path, only: str | None) -> list[tuple[Path, str, str | None]]:
     """Each scenario file with the name it declares and the hash it pins.
 
@@ -78,6 +83,12 @@ def load_scenarios(directory: Path, only: str | None) -> list[tuple[Path, str, s
         raise Problem(f"scenario directory {directory} does not exist")
     out: list[tuple[Path, str, str | None]] = []
     for path in sorted(directory.glob("*.toml")):
+        # The flake policy is the one other TOML file that belongs in here, and
+        # putting it beside the scenarios it quarantines is the obvious place
+        # to put it. Reading it as a scenario fails on its missing `name`,
+        # which reads as a broken scenario rather than as a misplaced file.
+        if path.name == FLAKES:
+            continue
         try:
             data = tomllib.loads(path.read_text())
         except (OSError, tomllib.TOMLDecodeError) as exc:
@@ -252,7 +263,13 @@ def main(argv: list[str]) -> int:
     if args.retries < 0:
         raise Problem("--retries cannot be negative")
 
-    flakes = load_flakes(args.flakes)
+    # Beside the scenarios unless told otherwise: a policy file nobody passes
+    # is a policy file nobody applies, and the quarantine silently stops
+    # holding.
+    flakes_path = args.flakes
+    if flakes_path is None and (args.dir / FLAKES).is_file():
+        flakes_path = args.dir / FLAKES
+    flakes = load_flakes(flakes_path)
     scenarios = load_scenarios(args.dir, args.only)
 
     passed = flaky = quarantined = blessed = 0

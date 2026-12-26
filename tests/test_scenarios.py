@@ -211,6 +211,54 @@ reason = "physics step is nondeterministic under load"
         self.assertFalse(list((Path(self.tmp.name) / "state").iterdir()))
 
 
+class FlakesBesideTheScenarios(DriverCase):
+    """`scenarios/flakes.toml` is the obvious place to put the policy.
+
+    The scaffolded game put it there and the driver read it as a scenario,
+    failing on its missing `name` — which reads as a broken scenario rather
+    than as a misplaced file, and was found by running a fresh scaffold rather
+    than by any test here.
+    """
+
+    def policy(self, **over) -> Path:
+        entry = {
+            "scenario": "alpha", "owner": "someone", "opened": "2020-01-01",
+            "expires": "2999-01-01", "reason": "flaky on the shared runner",
+        }
+        entry.update(over)
+        body = "[[flake]]\n" + "".join(f'{k} = "{v}"\n' for k, v in entry.items())
+        path = self.h.dir / "flakes.toml"
+        path.write_text(body)
+        return path
+
+    def test_it_is_not_read_as_a_scenario(self):
+        self.h.scenario("alpha")
+        self.policy(scenario="something-else", expires="2999-01-01")
+        r = self.h.run()
+        # The stale-entry error proves the file was parsed as a policy; what
+        # matters here is that it was not parsed as a scenario.
+        self.assertNotIn("missing top-level string key", r.stdout + r.stderr)
+
+    def test_it_is_applied_without_being_named(self):
+        """A policy file nobody passes is a quarantine that silently stopped."""
+        self.h.scenario("alpha")
+        self.policy()
+        self.h.plan["alpha"] = [{"status": "fail", "reason": "assert"}]
+        r = self.h.run()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("quarantined", r.stdout)
+
+    def test_an_explicit_flakes_argument_still_wins(self):
+        self.h.scenario("alpha")
+        elsewhere = self.h.flakes(
+            '[[flake]]\nscenario = "alpha"\nowner = "someone"\n'
+            'opened = "2020-01-01"\nexpires = "2999-01-01"\nreason = "elsewhere"\n'
+        )
+        self.h.plan["alpha"] = [{"status": "fail", "reason": "assert"}]
+        r = self.h.run("--flakes", str(elsewhere))
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+
 class NameMismatch(DriverCase):
     def test_a_file_whose_name_key_disagrees_is_keyed_by_the_declared_name(self):
         self.h.scenario("alpha", 'name = "renamed"\nseed = 7\n'

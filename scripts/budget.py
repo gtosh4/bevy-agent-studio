@@ -169,10 +169,25 @@ def count_public_items(root: Path, settings: dict) -> int:
 
 
 def count_long_files(root: Path, settings: dict) -> int:
+    """Source files over the limit. **Test files are excluded.**
+
+    They were counted at first and the ceiling then moved three times in two
+    commits, every time because a test file had grown — which is the growth
+    this project wants. A ceiling that is raised whenever it fires is tracking
+    rather than constraining, and the fix is the measure rather than the
+    number: what a long-file limit is for is a *module* that should have been
+    split, and a test file is a list.
+
+    A file is a test when it is under a `tests/` directory or its name starts
+    with `test_`, which is both languages' convention here.
+    """
     limit = settings["long_file_lines"]
     total = 0
     for suffix in (".rs", ".py", ".sh"):
         for path in sources(root, settings, suffix):
+            rel = path.relative_to(root)
+            if "tests" in rel.parts or path.name.startswith("test_"):
+                continue
             if read(path).count("\n") + 1 > limit:
                 total += 1
     return total
@@ -192,6 +207,15 @@ def work_items(root: Path) -> list[dict]:
         status = re.search(r"^status:\s*(\S+)\s*$", front, re.M)
         items.append({"path": path, "status": status.group(1) if status else ""})
     return items
+
+
+# Budgets that are a policy rather than a description. The other five measure
+# what the repository *is*, so pulling the ceiling down to the measurement is
+# always right. These two say what is *allowed to be in flight*, and tightening
+# them to today's count sets the limit to however much happens to be open — one
+# run of `--tighten` on a quiet day makes the next item fail for no reason, and
+# the limit stops being a decision anybody took.
+POLICY = {"open_items", "active_items"}
 
 
 MEASURES = {
@@ -243,7 +267,11 @@ def rewrite(root: Path, name: str, limit: int, why: str) -> None:
         text = text.rstrip("\n") + "\n\n" + block
     else:
         end = re.compile(r"^\[", re.M).search(text, header.end())
-        text = text[: header.start()] + block + (text[end.start():] if end else "")
+        # The blank line goes back: this file is read by people, and a rewrite
+        # that silently welds the blocks together makes every later diff noisy
+        # for a reason nobody can see.
+        tail = "\n" + text[end.start():] if end else ""
+        text = text[: header.start()] + block + tail
     path.write_text(text, encoding="utf-8")
 
 
@@ -340,6 +368,8 @@ def main() -> int:
 
         if args.tighten:
             for name, budget in budgets.items():
+                if name in POLICY:
+                    continue
                 if actual[name] < budget["limit"]:
                     rewrite(root, name, actual[name], budget["why"])
                     print(f"tightened {name} to {actual[name]}")

@@ -4,6 +4,10 @@
 # version of the exit code.
 #
 # Delete it once this game has scenarios about its own mechanics.
+# No `expected_hash` yet: run `just scenarios --bless` once and this line gains
+# one. A hash is a property of the build that produced it, so a template cannot
+# ship one — and an unpinned scenario fails the run rather than passing with a
+# hash nobody compares.
 name = "boots-and-orbits"
 seed = 1
 

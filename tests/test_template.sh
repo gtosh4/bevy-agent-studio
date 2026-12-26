@@ -46,6 +46,22 @@ test -r "$GAME/.omp/skills/project-docs/SKILL.md"
 step "the scaffold is inside its own budgets"
 "$TOOLKIT/scripts/budget.py" "$GAME" >/dev/null
 
+# The one check that runs the scaffolded game rather than typechecking it. Every
+# other step here proves the files are in the right places; this proves the
+# wiring works — the game publishes a snapshot, the runner drives it, the
+# conditions resolve against sections the game actually writes, and the hash is
+# the same twice. It is also the step that found that the template shipped no
+# `scenarios` recipe at all.
+step "the scaffold's own scenario runs, blesses and then passes"
+(
+    cd "$GAME"
+    cargo build --features scenario --quiet
+    "$TOOLKIT/scripts/test/scenarios.py" --dir scenarios --bless -- \
+        "$CARGO_TARGET_DIR/debug/game" >/dev/null
+    "$TOOLKIT/scripts/test/scenarios.py" --dir scenarios -- \
+        "$CARGO_TARGET_DIR/debug/game" | tail -2
+)
+
 step "the MCP server starts from the game repo's own config"
 python3 - "$GAME" <<'PY'
 import json, pathlib, subprocess, sys

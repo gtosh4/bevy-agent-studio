@@ -33,6 +33,22 @@ impl Plugin for ObservedPlugin {
     }
 }
 
+/// Rounded to two decimals before publishing.
+///
+/// **A raw `f32` in the snapshot is a raw `f32` in the state hash**, and a
+/// float that differs in its last bit on another machine fails a scenario for a
+/// reason that has nothing to do with the game. The scenario hash is a check on
+/// *game state*, not on floating-point reproducibility — the determinism of the
+/// render path is what `just determinism` measures, and it measures it on
+/// pixels rather than on a hash.
+///
+/// Two decimals because that is enough to see the camera move and far more than
+/// enough to see it stop. Publish derived integers and booleans where you can;
+/// round where you cannot.
+fn rounded(value: f32) -> f32 {
+    (value * 100.0).round() / 100.0
+}
+
 fn publish(
     state: Res<State<GameState>>,
     cameras: Query<&Transform, With<MainCamera>>,
@@ -41,6 +57,9 @@ fn publish(
     snapshot.set("state", json!(format!("{:?}", state.get())));
     for transform in &cameras {
         let eye = transform.translation;
-        snapshot.set("camera", json!({"x": eye.x, "y": eye.y, "z": eye.z}));
+        snapshot.set(
+            "camera",
+            json!({"x": rounded(eye.x), "y": rounded(eye.y), "z": rounded(eye.z)}),
+        );
     }
 }

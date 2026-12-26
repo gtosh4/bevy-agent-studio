@@ -105,6 +105,20 @@ class Measuring(unittest.TestCase):
         self.assertEqual(measured["crates"], 0)
         self.assertEqual(measured["dependencies"], 0)
 
+    def test_a_test_file_is_not_a_long_file(self):
+        """Counting them moved this ceiling three times in two commits.
+
+        Tests grow with coverage and that growth is wanted; a long-file limit
+        is about a module that should have been split. A ceiling raised every
+        time it fires is tracking rather than constraining.
+        """
+        repo = Repo(self.stack, budgets="[settings]\nlong_file_lines = 5\n\n[budgets]\n")
+        long = "x = 1\n" * 20
+        repo.write("src/big.rs", long)
+        repo.write("tests/test_big.py", long)
+        repo.write("crates/a/tests/integration.rs", long)
+        self.assertEqual(self.measured(repo)["long_files"], 1)
+
     def test_a_parked_item_is_not_open_work(self):
         """Parking is the move that reduces what anyone has to read.
 
@@ -183,6 +197,40 @@ class Gating(unittest.TestCase):
         text = (repo.root / "budgets.toml").read_text()
         self.assertIn("limit = 1", text)
         self.assertIn("the original argument", text)
+
+    def test_tighten_leaves_the_work_in_flight_limits_alone(self):
+        """Those two are a policy, not a description of what is there.
+
+        Tightening them to today's count sets the limit to whatever happens to
+        be open; one run on a quiet day makes the next item fail for no reason.
+        """
+        repo = Repo(
+            self.stack,
+            budgets=(
+                '[budgets.open_items]\nlimit = 4\nwhy = "a backlog nobody reads"\n\n'
+                '[budgets.active_items]\nlimit = 1\nwhy = "one thing at a time"\n'
+            ),
+        )
+        repo.write("work/a.md", "---\nkind: task\nstatus: proposed\n---\n\n# A\n")
+        done = run(repo.root, "--tighten")
+        self.assertEqual(done.returncode, 0, done.stdout)
+        text = (repo.root / "budgets.toml").read_text()
+        self.assertIn("limit = 4", text)
+        self.assertIn("limit = 1", text)
+
+    def test_a_rewrite_keeps_the_file_readable(self):
+        """Welding the blocks together makes every later diff noisy."""
+        repo = Repo(
+            self.stack,
+            budgets=(
+                '[budgets.crates]\nlimit = 5\nwhy = "five"\n\n'
+                '[budgets.features]\nlimit = 2\nwhy = "two"\n'
+            ),
+        )
+        repo.write("a/Cargo.toml", "[package]\n")
+        run(repo.root, "--tighten")
+        self.assertIn('why = "five"\n\n[budgets.features]',
+                      (repo.root / "budgets.toml").read_text())
 
     def test_tighten_never_raises(self):
         """Otherwise a run of it after an addition blesses the addition."""

@@ -36,6 +36,18 @@ docs-check *args:
 status *args:
     {{toolkit}}/scripts/docs/work_status.py . {{args}}
 
+# Run every scenario against this game, with the flake policy applied. The
+# binary is built once and named directly rather than run through `cargo run`,
+# because the driver spawns it once per scenario.
+#
+# A scenario with no `expected_hash` fails until it is pinned, which is why the
+# scaffold's one needs `just scenarios --bless` on its first run: the hash is a
+# property of this machine's build and cannot be shipped in a template.
+scenarios *args:
+    cargo build --features scenario
+    {{toolkit}}/scripts/test/scenarios.py --dir scenarios {{args}} -- \
+        "${CARGO_TARGET_DIR:-target}/debug/game"
+
 # Ceilings on crates, dependencies, features, API surface, long files and work
 # in flight. Raising one needs `--raise <name>=<n> --why "<argument>"`, which
 # writes the argument into budgets.toml, so the question "do we need this" gets
