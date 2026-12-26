@@ -34,6 +34,12 @@ const PORT: u16 = 15799;
 #[derive(Resource, Default)]
 struct Clicks(u32);
 
+/// Buttons actually pressed, by label. Not a count: a click method that can
+/// press *a* button proves nothing a menu game needs, which is that the button
+/// you named is the one that went down.
+#[derive(Resource, Default)]
+struct Pressed(Vec<String>);
+
 fn main() {
     let (done_tx, done_rx) = mpsc::channel::<String>();
 
@@ -66,6 +72,7 @@ fn main() {
     )))
     .add_plugins((AgentViewPlugin, RemoteHttpPlugin::default().with_port(PORT)))
     .init_resource::<Clicks>()
+    .init_resource::<Pressed>()
     .insert_resource(Finish(Mutex::new(done_rx)))
     .add_systems(Startup, setup)
     .add_systems(Update, (count_clicks, publish_snapshot, finish));
@@ -114,6 +121,39 @@ fn setup(
         BackgroundColor(Color::srgb(0.2, 0.5, 0.9)),
         children![(Name::new("hud-label"), Text::new("SCORE 0"))],
     ));
+
+    // Two buttons, because one proves only that something was pressed. The
+    // label lives on a child node, which is the ordinary shape of a Bevy button
+    // and the case that matters: a press addressed by text lands on the text
+    // node, and only reaches the button because the event propagates.
+    //
+    // No `Button` marker: in 0.20 it is a deprecated alias for a private type
+    // and `ui_widgets::Button` is behind another feature. Picking hits any node
+    // with a rect, so the marker buys this fixture nothing it needs.
+    for (name, label, top) in [
+        ("start-button", "Start", 80.0),
+        ("quit-button", "Quit", 128.0),
+    ] {
+        commands
+            .spawn((
+                Name::new(name),
+                UiTargetCamera(camera),
+                Node {
+                    position_type: PositionType::Absolute,
+                    top: Val::Px(top),
+                    width: Val::Px(120.0),
+                    height: Val::Px(40.0),
+                    ..default()
+                },
+                BackgroundColor(Color::srgb(0.3, 0.3, 0.35)),
+                children![Text::new(label)],
+            ))
+            .observe(
+                move |_: On<PointerClick>, mut pressed: ResMut<Pressed>| {
+                    pressed.0.push(label.to_string());
+                },
+            );
+    }
 }
 
 /// Read injected input the way game code does: as messages.
@@ -130,8 +170,13 @@ fn count_clicks(mut events: MessageReader<WindowEvent>, mut clicks: ResMut<Click
     }
 }
 
-fn publish_snapshot(mut snapshot: ResMut<AgentSnapshot>, clicks: Res<Clicks>) {
+fn publish_snapshot(
+    mut snapshot: ResMut<AgentSnapshot>,
+    clicks: Res<Clicks>,
+    pressed: Res<Pressed>,
+) {
     snapshot.set("input", json!({ "clicks": clicks.0 }));
+    snapshot.set("buttons", json!({ "pressed": pressed.0 }));
 }
 
 fn finish(finish: Res<Finish>, mut exit: MessageWriter<AppExit>) {
@@ -244,7 +289,39 @@ fn probe() -> Result<String, String> {
         }
     })?;
 
-    // 3. A frame, and the verdict on whether it is worth looking at.
+    // 3. A button, pressed by the name the game gave it. This is the whole
+    // interaction surface of a menu-driven game, so "the agent can read the UI"
+    // is only half an answer.
+    rpc("studio.click", json!({ "name": "start-button" }))?;
+    until("the named button to report a press", || {
+        let value = rpc("studio.snapshot", json!({}))?;
+        match value["sections"]["buttons"]["pressed"].as_array() {
+            Some(pressed) if pressed.iter().any(|p| p == "Start") => Ok(()),
+            other => Err(format!("pressed was {other:?}")),
+        }
+    })?;
+
+    // 4. The same by label, which lands on the text node and reaches the button
+    // only because the event propagates. A click method that worked on bare
+    // nodes and not on labelled buttons would pass step 3 and be useless.
+    rpc("studio.click", json!({ "text": "Quit" }))?;
+    let pressed = until("the labelled button to report a press", || {
+        let value = rpc("studio.snapshot", json!({}))?;
+        match value["sections"]["buttons"]["pressed"].as_array() {
+            Some(pressed) if pressed.iter().any(|p| p == "Quit") => Ok(pressed.len()),
+            other => Err(format!("pressed was {other:?}")),
+        }
+    })?;
+
+    // 5. A name nobody spawned is an error, not a silent no-op. A click method
+    // that returns success for a button that is not there reports a passing
+    // scenario for a menu that never opened.
+    let missing = rpc("studio.click", json!({ "name": "no-such-button" }));
+    if missing.is_ok() {
+        return Err("clicking a node that does not exist succeeded".to_string());
+    }
+
+    // 6. A frame, and the verdict on whether it is worth looking at.
     rpc("studio.capture", json!({ "path": "tmp/agent-frame.png" }))?;
     let frame = until("a captured frame", || rpc("studio.frame", json!({})))?;
     if frame["blank"].as_bool().unwrap_or(true) {
@@ -255,7 +332,7 @@ fn probe() -> Result<String, String> {
     }
 
     Ok(format!(
-        "ui_nodes={ui} clicks={clicks} frame={}x{} distinct={}",
+        "ui_nodes={ui} clicks={clicks} pressed={pressed} frame={}x{} distinct={}",
         frame["width"], frame["height"], frame["distinct"]
     ))
 }

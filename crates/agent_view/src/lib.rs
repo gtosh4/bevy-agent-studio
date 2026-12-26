@@ -7,21 +7,28 @@
 //! plus the interface as labelled rectangles in the same pixel space as a
 //! screenshot — rows to read instead of an image to interpret.
 //!
-//! This crate adds three methods on top of the built-in ones:
+//! This crate adds four methods on top of the built-in ones:
 //!
 //! | Method | Answers |
 //! |---|---|
 //! | `studio.snapshot` | what is the game's own state right now |
 //! | `studio.ui` | what is on screen, as labelled rects in physical pixels |
+//! | `studio.click` | press the node called this, and say which one that was |
 //! | `studio.capture` / `studio.frame` | take a frame, and is it degenerate |
 //!
 //! Raw ECS access stays reachable through the built-in `world.*` methods; it is
 //! the debug tier, not the thing an agent reads first.
 //!
-//! Input is **not** part of this crate. The protocol ships `world.write_message`,
-//! which deserialises a reflected message and writes it, and that is the correct
-//! way in: Bevy clears input resources every frame, so writing one as a resource
-//! is silently dropped a frame later.
+//! General input is **not** part of this crate. The protocol ships
+//! `world.write_message`, which deserialises a reflected message and writes it,
+//! and that is the correct way in: Bevy clears input resources every frame, so
+//! writing one as a resource is silently dropped a frame later.
+//!
+//! `studio.click` is the exception, and it earns it. A press is two messages a
+//! frame apart aimed at a position that only the layout knows, so sending it as
+//! raw input means reading `studio.ui`, picking a rect, computing its centre in
+//! the right coordinate space, and knowing the frame rule — four chances to be
+//! wrong about a thing every menu-driven game does constantly.
 
 mod snapshot;
 pub use snapshot::AgentSnapshot;
@@ -31,6 +38,8 @@ pub use snapshot::AgentSnapshot;
 // features is what lets a headless simulation publish state and be scenario-
 // judged without linking a renderer it forbids — the split exists because a
 // real workspace rejected the undivided crate.
+#[cfg(feature = "remote")]
+mod click;
 #[cfg(feature = "remote")]
 mod remote;
 #[cfg(feature = "remote")]

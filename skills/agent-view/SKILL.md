@@ -1,6 +1,6 @@
 ---
 name: agent-view
-description: Observe and drive a running Bevy game over the remote protocol. Use when a change needs checking against the running game rather than a test, when asked what the game is doing right now, when the interface needs inspecting or clicking, when a screenshot is wanted, and before concluding from a clean exit that a run succeeded. Covers studio.snapshot, studio.ui, studio.capture/frame, input as messages, and the built-in world.* debug tier.
+description: Observe and drive a running Bevy game over the remote protocol. Use when a change needs checking against the running game rather than a test, when asked what the game is doing right now, when the interface needs inspecting or clicking, when a screenshot is wanted, and before concluding from a clean exit that a run succeeded. Covers studio.snapshot, studio.ui, studio.click, studio.capture/frame, input as messages, and the built-in world.* debug tier.
 ---
 
 # Watching a running Bevy game
@@ -42,6 +42,37 @@ Read this instead of inferring text from an image. Two traps are worth knowing:
   headless app, a node needs `UiTargetCamera` pointing at the camera that renders it; without a
   window there is no default UI camera to inherit.
 
+## studio.click — press a button by its name
+
+```json
+{"method": "studio.click", "params": {"name": "start-button"}}
+{"method": "studio.click", "params": {"text": "Start"}}
+```
+
+Exactly one of `name` (the node's `Name`) or `text` (its exact `Text`), plus an optional `button`
+of `primary`, `secondary` or `middle`. Returns the `entity` pressed and the `x`, `y` it was
+pressed at, so a report can say which node was hit rather than that a click was sent.
+
+**Never click by coordinates.** `studio.ui` gives rects, and it is tempting to feed one back as a
+position; a pixel stops meaning anything the moment the layout changes, and the run then fails
+somewhere unrelated to what changed. Address the node by the game's own word for it.
+
+A label matching no node, or **two** nodes, is an error rather than a guess. Two buttons reading
+"Start" is ordinary in a menu game — the same word on two screens — and pressing whichever sorted
+first silently verifies the wrong screen. Give the node a `Name` when its label is ambiguous.
+
+Hidden and zero-sized nodes are not candidates, so clicking a menu that has not opened yet reports
+that nothing matched. That is the honest answer: poll `studio.ui` until the node is there.
+
+**The press lands over two frames**, and the method returns after the first one. Bevy matches a
+press against the current frame's hover map and a release against the *previous* frame's, so a
+press and release in one frame produce no click at all. Nothing is required of the caller except
+the usual rule: poll `studio.snapshot` for the state the press was supposed to change, rather than
+assuming it has happened when the method returns.
+
+This needs the game's `agent` feature, which turns on `bevy/ui_picking`. `bevy_ui` on its own
+lays out the interface and serves `studio.ui` perfectly well while every press lands on nothing.
+
 ## studio.capture and studio.frame — a real frame
 
 `studio.capture` takes an optional `path` and requests a frame. Capture is asynchronous, so it
@@ -57,9 +88,10 @@ an empty answer reads as "the frame is fine".
 A headless game renders into an image rather than a window, and the game points `CaptureTarget`
 at that image. Asking a headless app for a window screenshot yields nothing.
 
-## Input goes in as messages, never as resources
+## Other input goes in as messages, never as resources
 
-Use the built-in `world.write_message`. Bevy clears input **resources** every frame, so a
+For anything that is not a UI press — a key, a gamepad button, a custom message the game reads —
+use the built-in `world.write_message`. Bevy clears input **resources** every frame, so a
 resource written from outside is gone before any system reads it — silently, with no error.
 
 ```json

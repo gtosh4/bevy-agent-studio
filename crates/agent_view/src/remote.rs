@@ -5,6 +5,7 @@
 //! does not.
 
 use crate::AgentSnapshot;
+use crate::click::{PendingRelease, click_handler, release_pending};
 use bevy::ecs::hierarchy::ChildOf;
 use bevy::ecs::system::In;
 use bevy::prelude::*;
@@ -26,6 +27,7 @@ impl Plugin for AgentViewPlugin {
         app.init_resource::<AgentSnapshot>()
             .init_resource::<LastCapture>()
             .init_resource::<CaptureTarget>()
+            .init_resource::<PendingRelease>()
             // Handlers are systems, so they see the world the same way game code
             // does. `with_method_main` is the public entry point; the crate's own
             // doc example shows a `with_method` that is private and, because the
@@ -34,9 +36,14 @@ impl Plugin for AgentViewPlugin {
                 RemotePlugin::default()
                     .with_method_main("studio.snapshot", snapshot_handler)
                     .with_method_main("studio.ui", ui_handler)
+                    .with_method_main("studio.click", click_handler)
                     .with_method_main("studio.capture", capture_handler)
                     .with_method_main("studio.frame", frame_handler),
-            );
+            )
+            // `First`, so the release is already queued when picking reads its
+            // input in `PreUpdate`. See `click::PendingRelease` for why it
+            // cannot go in the same frame as the press.
+            .add_systems(First, release_pending);
     }
 }
 

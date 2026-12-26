@@ -14,7 +14,10 @@ default = ["remote"]
 # a headless simulation crate and not being usable there at all. A real
 # workspace forbids `bevy_render` below its client line and rejected the
 # undivided crate at the dependency graph, before a line of it was compiled.
-remote = ["bevy/bevy_remote", "bevy/bevy_ui", "bevy/bevy_render"]
+# `ui_picking` is what makes `studio.click` do anything: `bevy_ui` alone ships
+# the layout and not the picking backend, so without it the UI tree is readable
+# and every press lands on nothing.
+remote = ["bevy/bevy_remote", "bevy/bevy_ui", "bevy/bevy_render", "bevy/ui_picking"]
 
 [dependencies]
 # `bevy_remote` is an optional Bevy feature and is off in a normal build. It

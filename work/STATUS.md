@@ -6,10 +6,14 @@ status: generated
 
 # Work status
 
-1 open item(s)  —  review: 1
+2 open item(s)  —  review: 1  ·  proposed: 1
 
 Stage: **prototype**. Items for another stage are parked.
 
 ## review
 
 - `agent-roster` — Write the three agents and the skills that document their instruments  _(track=tooling)_
+
+## proposed
+
+- `ui-scenarios-without-a-renderer` — Decide whether a scenario can press a button without linking a renderer  _(stage=prototype; track=tooling)_
