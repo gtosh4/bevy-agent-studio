@@ -51,6 +51,10 @@ use bevy::ecs::system::SystemId;
 use bevy::prelude::*;
 use serde_json::Value;
 
+// Not `pub`: a game reads the count off the verdict line, and nothing outside
+// this crate has a reason to walk schedules itself. Exporting the type would
+// add six public items for no caller.
+mod ambiguity;
 pub mod hash;
 pub mod predicate;
 pub mod script;
@@ -151,7 +155,20 @@ impl Plugin for ScenarioPlugin {
             .insert_resource(Faults(self.faults.clone()))
             .insert_resource(Progress::default())
             .insert_resource(Script(self.scenario.clone()))
-            .add_systems(First, drive)
+            // Explicitly last in `First`. `drive` is exclusive, so it conflicts
+            // with everything in the schedule, and the order was previously
+            // whatever the executor chose — which this crate's own ambiguity
+            // report is what surfaced. It is a real ordering question and not a
+            // formality: a step's action runs inside `drive`, so running before
+            // `time_system` would hand every action the previous frame's
+            // `Time`, and running before the message buffers swap would let an
+            // action read a message that is about to be dropped.
+            .add_systems(
+                First,
+                drive
+                    .after(bevy::time::TimeSystems)
+                    .after(bevy::ecs::message::MessageUpdateSystems),
+            )
             .add_systems(Last, finish);
 
         if self.faults.contains("double_fixed_update") {
@@ -486,6 +503,11 @@ fn finish(world: &mut World) {
     };
     let dump = hash::dump_state(world.resource::<AgentSnapshot>().sections());
     let hash = hash::hash_dump(&dump);
+    // Collected before the verdict is printed, on both paths: a failing run is
+    // exactly when "two of your systems have no order between them" is the most
+    // useful sentence available, and a hash mismatch nobody can reproduce is
+    // the shape an ambiguity usually arrives in.
+    let races = ambiguity::report(world);
 
     match &scenario.expected_hash {
         Some(expected) if *expected != hash => {
@@ -507,16 +529,29 @@ fn finish(world: &mut World) {
                 &detail,
                 Some(&hash),
             );
+            for race in &races {
+                println!("{}", race.line());
+            }
         }
         _ => {
             let frame = world.resource::<FrameCount>().0;
             println!(
-                "SCENARIO ok name={} seed={} steps={} frames={frame} faults={} hash={hash}",
+                "SCENARIO ok name={} seed={} steps={} frames={frame} faults={} ambiguities={} hash={hash}",
                 scenario.name,
                 scenario.seed,
                 scenario.steps.len(),
                 fault_list(&world.resource::<Faults>().0),
+                races.len(),
             );
+            // Printed, not failed. An ambiguity is a real defect, but a game
+            // that adopts this crate mid-project will have a handful on day
+            // one, and a check that turns every existing scenario red is a
+            // check that gets switched off in the same hour. The number is in
+            // the line every run is read for; `scenarios.py --max-ambiguities`
+            // is where it becomes a gate, once a project has earned the zero.
+            for race in &races {
+                println!("{}", race.line());
+            }
             if scenario.expected_hash.is_none() {
                 // Not a failure: a scenario being written for the first time has
                 // nothing to compare against, and refusing to run it would mean

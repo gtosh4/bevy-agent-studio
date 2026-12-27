@@ -1,6 +1,6 @@
 ---
 name: scenario-tests
-description: Write and run scripted gameplay scenarios judged by a state hash. Use when a gameplay change needs proving, when asked whether the game still works, when a scenario fails or is flaky, when a state hash needs re-blessing, and before adding a test at the expensive tier. Covers the step grammar, why fixed delays are refused, the three tiers and their ratio, fault injection, seeds, and the flake policy.
+description: Write and run scripted gameplay scenarios judged by a state hash. Use when a gameplay change needs proving, when asked whether the game still works, when a scenario fails or is flaky, when a state hash needs re-blessing, when two systems have no order between them, and before adding a test at the expensive tier. Covers the step grammar, why fixed delays are refused, the three tiers and their ratio, fault injection, seeds, schedule ambiguities, and the flake policy.
 ---
 
 # Scenario tests
@@ -192,6 +192,37 @@ that the game survived a doubled step it was never given.
 `shuffle = true` in a scenario randomises system order within the declared constraints, and
 switches `Update` and `FixedUpdate` to the single-threaded executor so a failure is reproducible.
 A scenario that only passes unshuffled has ordering constraints that are correct by accident.
+
+## `ambiguities=N` is the schedule telling you it is under-specified
+
+Every verdict carries it:
+
+```
+ok name=line-produces seed=7 frames=11 faults=none ambiguities=2 hash=46eae3c0026385c4
+  ambiguity First :: game::combat::apply_damage and game::ui::show_hp both touch game::Hp
+```
+
+A pair of systems with conflicting access and no ordering between them runs in whatever order the
+executor picks. The game is then **correct by luck**, and the luck changes when an unrelated
+system is added, when a machine has a different core count, or when CI runs it instead of a
+workstation. It is the documented reason a state hash might not be reproducible, which is why it
+is printed next to the hash rather than left in the startup log where Bevy puts it.
+
+Fix it by saying what you meant — `.chain()`, `.before()`, `.after()`, or an `in_set` that the
+composition root already orders. Reach for `.ambiguous_with()` only when the order genuinely does
+not matter, and say why in a comment; it is a claim, not a silencer.
+
+A pair where both systems belong to the engine is not reported: it cannot be fixed from the game
+and is the same on every Bevy project. One engine system and one of yours **is** reported, and is
+real — a system racing the UI's or the time system's is a bug the game owns.
+
+```bash
+just scenarios -- --max-ambiguities 0    # a gate, once the count is zero
+```
+
+Nothing fails on the count by default. A project adopting this mid-flight has a handful on day
+one, and a check that turns the whole suite red is a check that gets switched off in the same
+hour. Pin today's number with `--max-ambiguities`, then walk it down.
 
 ## When a scenario fails
 

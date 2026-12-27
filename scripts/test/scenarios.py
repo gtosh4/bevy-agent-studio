@@ -216,7 +216,7 @@ def describe(verdict: dict | None) -> str:
     if verdict is None:
         return "reason=no-marker"
     parts = []
-    for key in ("seed", "step", "frames", "reason", "faults", "hash"):
+    for key in ("seed", "step", "frames", "reason", "faults", "ambiguities", "hash"):
         if verdict.get(key):
             parts.append(f"{key}={verdict[key]}")
     return " ".join(parts)
@@ -253,6 +253,9 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--bless", action="store_true",
                     help="rewrite expected_hash from the reported hash, and pin an "
                          "unpinned scenario")
+    ap.add_argument("--max-ambiguities", type=int, default=None, metavar="N",
+                    help="fail a run that reports more than N pairs of unordered "
+                         "systems (default: report the count, fail on nothing)")
     ap.add_argument("cmd", nargs=argparse.REMAINDER,
                     help="-- followed by the command that runs the game")
     args = ap.parse_args(argv)
@@ -316,6 +319,18 @@ def main(argv: list[str]) -> int:
                     failures.append(name)
                     print(f"UNPINNED name={name} {facts} — no expected_hash in {path}; "
                           f"re-run with --bless to pin this hash")
+                continue
+            # A ceiling rather than a zero, and off unless asked for: a project
+            # adopting this mid-flight has a handful on day one, and a check
+            # that turns the whole suite red is a check that gets deleted. Set
+            # it to the count you have, then walk it down.
+            races = int(verdict.get("ambiguities") or 0)
+            if args.max_ambiguities is not None and races > args.max_ambiguities:
+                failures.append(name)
+                print(f"FAIL name={name} {facts} — {races} unordered system pair(s), "
+                      f"over the --max-ambiguities={args.max_ambiguities} ceiling")
+                for line in detail:
+                    print(f"  {line}")
                 continue
             if tries > 1:
                 flaky += 1

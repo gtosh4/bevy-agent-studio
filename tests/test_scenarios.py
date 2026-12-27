@@ -211,6 +211,60 @@ reason = "physics step is nondeterministic under load"
         self.assertFalse(list((Path(self.tmp.name) / "state").iterdir()))
 
 
+
+class AmbiguityCeiling(DriverCase):
+    """`--max-ambiguities` turns a reported count into a gate.
+
+    The count itself is produced by the game binary, so what is tested here is
+    only the driver's half: that the field survives parsing, that the ceiling
+    is off unless asked for, and that it is a ceiling rather than a zero.
+    """
+
+    @staticmethod
+    def verdict(name, races):
+        return (f"SCENARIO ok name={name} seed=7 steps=3 frames=120 faults=none "
+                f"ambiguities={races} hash=0123456789abcdef")
+
+    def test_the_count_is_reported_without_failing_anything(self):
+        """Default is a number in the output, not a gate. A project adopting
+        this mid-flight has a handful on day one, and a check that turns the
+        suite red is a check that gets switched off."""
+        self.h.scenario("alpha")
+        self.h.plan["alpha"] = [{"out": self.verdict("alpha", 3)}]
+        r = self.h.run()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("ambiguities=3", r.stdout)
+
+    def test_over_the_ceiling_fails_and_names_the_ceiling(self):
+        self.h.scenario("alpha")
+        self.h.plan["alpha"] = [{"out": self.verdict("alpha", 3),
+                                 "detail": ["  ambiguity Update :: a and b both touch Hp"]}]
+        r = self.h.run("--max-ambiguities", "2")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("3 unordered system pair(s)", r.stdout)
+        self.assertIn("--max-ambiguities=2", r.stdout)
+        # The pairs are the actionable part; a count alone sends the reader
+        # back to run the binary by hand.
+        self.assertIn("a and b both touch Hp", r.stdout)
+
+    def test_exactly_at_the_ceiling_passes(self):
+        self.h.scenario("alpha")
+        self.h.plan["alpha"] = [{"out": self.verdict("alpha", 2)}]
+        r = self.h.run("--max-ambiguities", "2")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("ok name=alpha", r.stdout)
+
+    def test_a_binary_that_reports_no_count_is_not_failed_by_a_zero_ceiling(self):
+        """An older game binary, or one built without the scenario feature's
+        newest field, prints no `ambiguities=`. Reading that as zero is right;
+        reading it as "unknown, therefore fail" would break every game that has
+        not rebuilt."""
+        self.h.scenario("alpha")
+        self.h.plan["alpha"] = [{"out": ok("alpha")}]
+        r = self.h.run("--max-ambiguities", "0")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+
 class FlakesBesideTheScenarios(DriverCase):
     """`scenarios/flakes.toml` is the obvious place to put the policy.
 

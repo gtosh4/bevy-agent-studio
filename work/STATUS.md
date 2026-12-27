@@ -6,7 +6,7 @@ status: generated
 
 # Work status
 
-2 open item(s)  —  review: 1  ·  proposed: 1
+3 open item(s)  —  review: 1  ·  proposed: 2
 
 Stage: **prototype**. Items for another stage are parked.
 
@@ -16,4 +16,5 @@ Stage: **prototype**. Items for another stage are parked.
 
 ## proposed
 
+- `shared-simulation-layout` — Decide what a simulation shared by two apps looks like, before a game needs it  _(stage=prototype; track=tooling)_
 - `ui-scenarios-without-a-renderer` — Decide whether a scenario can press a button without linking a renderer  _(stage=prototype; track=tooling)_

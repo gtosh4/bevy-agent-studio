@@ -285,6 +285,44 @@ over a **dump** — the published state, one line per field — and a mismatch p
 `scenarios/flakes.toml` and it expires: past an entry's date the entry itself fails the run, so
 a quarantined scenario cannot be forgotten.
 
+## Where architecture guidance lives
+
+There is a ladder, and it arrives as code. `templates/game/crates/game/src/lib.rs` declares one
+`SystemSet` enum per schedule — `Input`, `Simulate`, `Resolve`, `Present` for `Update`;
+`Advance`, `Collide` for `FixedUpdate` — and `main.rs` chains them in the only two
+`configure_sets` calls in the game. A plugin says which set its systems belong to and nothing
+else, so the whole frame order is readable in one file and no plugin has to name a sibling to
+position itself. State and set enums live in the crate root for the same reason.
+
+The part a tool can check is ordering, and it is checked. Every scenario verdict carries
+`ambiguities=N` — pairs of systems with conflicting access and no order between them, listed
+underneath:
+
+```
+ok name=line-produces seed=7 frames=11 faults=none ambiguities=2 hash=46eae3c0026385c4
+  ambiguity First :: scenario::drive and bevy_time::time_system both touch World
+```
+
+Such a pair runs in whatever order the executor picks, so the game is correct by luck until an
+unrelated system is added or a machine has a different core count. It is the documented reason a
+state hash might not reproduce, which is why it prints beside the hash instead of in the startup
+log where Bevy puts it. That example is real: the first run of this check against this
+repository's own fixture found two, in the scenario crate itself, and both hashes were unchanged
+after the fix — the behaviour was already the one the ordering now pins.
+
+```bash
+just scenarios -- --max-ambiguities 0    # a gate, once the count is zero
+```
+
+The count is reported and nothing fails on it by default, because a project adopting it
+mid-flight has a handful on day one and a check that turns the suite red gets switched off.
+
+Beyond ordering, the toolkit has **no opinion on multiplayer or any other shared-code split** —
+no shared-simulation crate convention, nothing on replication, rollback or authority. What it
+does hold is the verification half of that problem: a seeded `Rng`, a hash over published state,
+a doubled fixed step, shuffled-but-legal orderings, and this report. The layout question is open
+on the backlog; `just work` lists it.
+
 ## Rejecting art on evidence
 
 Art is otherwise the one track judged only by looking at it. A profile is data in the repo, and
