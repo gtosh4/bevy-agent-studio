@@ -69,7 +69,8 @@ scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container har
 scripts/docs/                docs_check.py, work_status.py, mcp_check.py
 scripts/budget.py            ceilings on what gets bigger; CI fails over budgets.toml
 scripts/art/                 blender.sh, greybox.py
-scripts/bevy/                facts.py and the rename map it enforces
+scripts/bevy/                facts.py and the rename map it enforces, crates.py and the
+                             ecosystem index it refreshes
 scripts/evals/               run.py, the with/without skill measurement
 evals/                       cases, shared graders, and the padded control
 scripts/install.py           wire the toolkit into a game repo; --check verifies
@@ -456,6 +457,32 @@ chained, not replaced.
 The language server remains the right tool for symbols in your own code: references, types at a
 position, cross-file renames. This instrument covers what it structurally cannot — whether a name
 exists at all, what replaced it across releases, and rejecting a stale one at commit time.
+
+### Choosing a crate
+
+The same staleness, one level up. A Bevy crate has to be republished for every engine release, so
+what decides whether a crate is usable is not whether it is good but whether anyone has touched it
+since the engine moved — and a model's training data holds whatever was standard eight releases
+ago, named in the same confident register as something current. `bevy_editor_pls` was the editor
+everyone used and wants Bevy 0.14; `big-brain` was the utility-AI crate and stopped at 0.15.
+
+```bash
+just crates need audio           # the committed index, by need
+just crates search inspector     # ask crates.io now
+just crates show avian2d         # one crate; exit 1 if it cannot resolve
+just crates audit .              # what this tree already depends on, before a Bevy bump
+```
+
+Every verdict comes from the crate's own published dependency on `bevy`, read out of the sparse
+registry index — the one statement about compatibility that cannot be out of date, because it is
+what cargo resolves. The web API is used only for search and download counts, once per query,
+because its edge rate-limits an anonymous caller hard enough to abort a rebuild.
+
+**There is no approved list and there will not be one.** `scripts/bevy/ecosystem.json` records
+what crates.io returned for each need on the day it was refreshed, filtered to crates that resolve
+against the pinned Bevy and ranked by recent downloads. Downloads measure adoption, not fitness,
+and nothing in it has been reviewed. A blessed list is a claim that goes stale silently, which is
+the failure the whole instrument exists to prevent.
 
 ## Placeholder assets
 

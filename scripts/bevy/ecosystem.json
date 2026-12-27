@@ -1,0 +1,609 @@
+{
+  "schema": 1,
+  "fetched": "2026-12-27",
+  "bevy": "0.20",
+  "needs": {
+    "audio": {
+      "query": "audio",
+      "match": [
+        "audio",
+        "sound",
+        "music"
+      ],
+      "crates": [
+        {
+          "name": "bevy_kira_audio",
+          "version": "0.27.1",
+          "bevy": "^0.20",
+          "updated": "2026-10-13",
+          "recent_downloads": 67134,
+          "repository": "https://github.com/NiklasEi/bevy_kira_audio",
+          "engine": false,
+          "description": "Bevy plugin for dynamic audio"
+        },
+        {
+          "name": "bevy_seedling",
+          "version": "0.9.0",
+          "bevy": "^0.20.0",
+          "updated": "2026-11-24",
+          "recent_downloads": 16185,
+          "repository": "https://github.com/corvusprudens/bevy_seedling",
+          "engine": false,
+          "description": "A sprouting integration of the Firewheel audio engine"
+        },
+        {
+          "name": "bevy-opus-audio",
+          "version": "0.2.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-09",
+          "recent_downloads": 3800,
+          "repository": "https://github.com/swordreforge/bevy-opus-audio",
+          "engine": false,
+          "description": "Pure-Rust Ogg-Opus audio decoding for Bevy, via rusty-opus (zero C/FFI)"
+        },
+        {
+          "name": "bevy_audionimbus",
+          "version": "0.2.1",
+          "bevy": "^0.20",
+          "updated": "2026-11-19",
+          "recent_downloads": 1064,
+          "repository": "https://git.connected-rails.org/Connected-Rails/bevy_audionimbus",
+          "engine": false,
+          "description": "Steam Audio for Bevy through audionimbus: occlusion, transmission, air absorption, HRTF and reflections, played through bevy_audio, kira or Firewheel (bevy_seedling)"
+        }
+      ]
+    },
+    "physics": {
+      "query": "physics",
+      "match": [
+        "physic",
+        "collision",
+        "rigid"
+      ],
+      "crates": [
+        {
+          "name": "avian3d",
+          "version": "0.8.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-20",
+          "recent_downloads": 308520,
+          "repository": "https://github.com/avianphysics/avian",
+          "engine": false,
+          "description": "An ECS-driven physics engine for the Bevy game engine"
+        },
+        {
+          "name": "avian2d",
+          "version": "0.8.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-20",
+          "recent_downloads": 148077,
+          "repository": "https://github.com/avianphysics/avian",
+          "engine": false,
+          "description": "An ECS-driven physics engine for the Bevy game engine"
+        },
+        {
+          "name": "bevy-tnua-physics-integration-layer",
+          "version": "0.14.2",
+          "bevy": "^0.20",
+          "updated": "2026-11-06",
+          "recent_downloads": 20918,
+          "repository": "https://github.com/idanarye/bevy-tnua",
+          "engine": false,
+          "description": "Components for integrating physics backends with bevy-tnua"
+        },
+        {
+          "name": "avian_pickup",
+          "version": "0.7.0",
+          "bevy": "^0.20",
+          "updated": "2026-11-13",
+          "recent_downloads": 2328,
+          "repository": "https://github.com/janhohenheim/avian_pickup",
+          "engine": false,
+          "description": "A plugin for implementing picking up dynamic rigid bodies in Avian physics for the Bevy engine. Modeled after Half Life 2's gravity gun."
+        }
+      ]
+    },
+    "input-mapping": {
+      "query": "input",
+      "match": [
+        "input",
+        "action",
+        "bind"
+      ],
+      "crates": [
+        {
+          "name": "leafwing-input-manager",
+          "version": "0.22.0",
+          "bevy": "^0.20.0",
+          "updated": "2026-10-15",
+          "recent_downloads": 207989,
+          "repository": "https://github.com/leafwing-studios/leafwing-input-manager",
+          "engine": false,
+          "description": "A powerful, flexible and ergonomic way to manage action-input keybindings for the Bevy game engine."
+        },
+        {
+          "name": "bevy_enhanced_input",
+          "version": "0.27.2",
+          "bevy": "^0.20",
+          "updated": "2026-10-26",
+          "recent_downloads": 150438,
+          "repository": "https://github.com/simgine/bevy_enhanced_input",
+          "engine": false,
+          "description": "Input manager for Bevy, inspired by Unreal Engine Enhanced Input"
+        },
+        {
+          "name": "bevy_brp_extras",
+          "version": "0.24.1",
+          "bevy": "^0.20.1",
+          "updated": "2026-12-19",
+          "recent_downloads": 18731,
+          "repository": "https://github.com/natepiano/bevy_brp",
+          "engine": false,
+          "description": "Extra BRP methods for Bevy apps including screenshot, shutdown, and keyboard input capabilities"
+        }
+      ]
+    },
+    "tweening": {
+      "query": "tween",
+      "match": [
+        "tween",
+        "easing",
+        "interpolat"
+      ],
+      "crates": [
+        {
+          "name": "bevy_tweening",
+          "version": "0.17.0",
+          "bevy": "^0.20",
+          "updated": "2026-11-01",
+          "recent_downloads": 18266,
+          "repository": "https://github.com/djeedai/bevy_tweening",
+          "engine": false,
+          "description": "Tweening animation plugin for the Bevy game engine"
+        },
+        {
+          "name": "bevy_tween",
+          "version": "0.14.1",
+          "bevy": "^0.20.0",
+          "updated": "2026-10-25",
+          "recent_downloads": 9480,
+          "repository": "https://github.com/Multirious/bevy_tween",
+          "engine": false,
+          "description": "Flexible tweening plugin library for Bevy"
+        }
+      ]
+    },
+    "particles": {
+      "query": "particle",
+      "match": [
+        "particle",
+        "vfx",
+        "effect"
+      ],
+      "crates": [
+        {
+          "name": "bevy_hanabi",
+          "version": "0.20.0",
+          "bevy": "^0.20",
+          "updated": "2026-11-01",
+          "recent_downloads": 109789,
+          "repository": "https://github.com/djeedai/bevy_hanabi",
+          "engine": false,
+          "description": "Hanabi GPU particle system for the Bevy game engine"
+        },
+        {
+          "name": "bevy_enoki",
+          "version": "0.8.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-11",
+          "recent_downloads": 6404,
+          "repository": "https://github.com/Lommix/bevy_enoki",
+          "engine": false,
+          "description": "2D Particle system plugin, that works well on wasm and mobile"
+        },
+        {
+          "name": "bevy_sprinkles",
+          "version": "0.4.0",
+          "bevy": "^0.20",
+          "updated": "2026-12-21",
+          "recent_downloads": 3210,
+          "repository": "https://github.com/doceazedo/sprinkles",
+          "engine": false,
+          "description": "GPU particle system for Bevy"
+        }
+      ]
+    },
+    "save": {
+      "query": "save",
+      "match": [
+        "save",
+        "load",
+        "persist",
+        "serial"
+      ],
+      "crates": [
+        {
+          "name": "moonshine-save",
+          "version": "0.8.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-11",
+          "recent_downloads": 26648,
+          "repository": "https://github.com/Zeenobit/moonshine_save",
+          "engine": false,
+          "description": "Save/Load framework for Bevy"
+        },
+        {
+          "name": "bevy_pkv",
+          "version": "0.17.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-23",
+          "recent_downloads": 16360,
+          "repository": "https://github.com/johanhelsing/bevy_pkv",
+          "engine": false,
+          "description": "Persistent key value store for apps/games"
+        },
+        {
+          "name": "bevy-persistent",
+          "version": "0.12.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-24",
+          "recent_downloads": 8862,
+          "repository": "https://github.com/umut-sahin/bevy-persistent/",
+          "engine": false,
+          "description": "A Bevy helper to easily manage resources that need to persist across game sessions."
+        },
+        {
+          "name": "bevy_ecs_tiled",
+          "version": "0.16.2",
+          "bevy": "^0.20",
+          "updated": "2026-12-13",
+          "recent_downloads": 8107,
+          "repository": "https://github.com/adrien-bon/bevy_ecs_tiled",
+          "engine": false,
+          "description": "A Bevy plugin for loading Tiled maps"
+        }
+      ]
+    },
+    "inspector": {
+      "query": "inspector",
+      "match": [
+        "inspect",
+        "editor",
+        "debug"
+      ],
+      "crates": [
+        {
+          "name": "bevy-inspector-egui",
+          "version": "0.38.0",
+          "bevy": "^0.20.0",
+          "updated": "2026-10-17",
+          "recent_downloads": 231772,
+          "repository": "https://github.com/jakobhellermann/bevy-inspector-egui/",
+          "engine": false,
+          "description": "Inspector plugin for the bevy game engine"
+        }
+      ]
+    },
+    "tilemap": {
+      "query": "tilemap",
+      "match": [
+        "tile",
+        "ldtk",
+        "map"
+      ],
+      "crates": [
+        {
+          "name": "bevy_ecs_ldtk",
+          "version": "0.16.0",
+          "bevy": "^0.20.0",
+          "updated": "2026-10-25",
+          "recent_downloads": 11804,
+          "repository": "https://github.com/Trouv/bevy_ecs_ldtk",
+          "engine": false,
+          "description": "An ECS-friendly ldtk plugin for bevy."
+        },
+        {
+          "name": "bevy_ecs_tiled",
+          "version": "0.16.2",
+          "bevy": "^0.20",
+          "updated": "2026-12-13",
+          "recent_downloads": 8107,
+          "repository": "https://github.com/adrien-bon/bevy_ecs_tiled",
+          "engine": false,
+          "description": "A Bevy plugin for loading Tiled maps"
+        },
+        {
+          "name": "bevy_procedural_tilemaps",
+          "version": "0.5.1",
+          "bevy": "^0.20",
+          "updated": "2026-10-09",
+          "recent_downloads": 1410,
+          "repository": "https://github.com/jamesfebin/bevy_procedural_tilemaps",
+          "engine": false,
+          "description": "Lightweight 2D tilemap generation with Wave Function Collapse / Model Synthesis for Bevy"
+        }
+      ]
+    },
+    "pathfinding": {
+      "query": "pathfinding",
+      "match": [
+        "path",
+        "navmesh",
+        "navigat"
+      ],
+      "crates": [
+        {
+          "name": "bevy_landmass",
+          "version": "0.13.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-27",
+          "recent_downloads": 7792,
+          "repository": "https://github.com/andriyDev/landmass",
+          "engine": false,
+          "description": "A plugin for Bevy to handle navigation of AI characters."
+        },
+        {
+          "name": "vleue_navigator",
+          "version": "0.17.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-27",
+          "recent_downloads": 7149,
+          "repository": "https://github.com/vleue/vleue_navigator",
+          "engine": false,
+          "description": "Navmesh plugin for Bevy"
+        },
+        {
+          "name": "bevy_northstar",
+          "version": "0.8.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-29",
+          "recent_downloads": 5060,
+          "repository": "https://github.com/jtothethree/bevy_northstar",
+          "engine": false,
+          "description": "A Bevy plugin for Hierarchical Pathfinding"
+        }
+      ]
+    },
+    "random": {
+      "query": "random",
+      "match": [
+        "random",
+        "rng",
+        "noise"
+      ],
+      "crates": [
+        {
+          "name": "bevy_rand",
+          "version": "0.16.0",
+          "bevy": "^0.20.0",
+          "updated": "2026-10-09",
+          "recent_downloads": 14628,
+          "repository": "https://github.com/Bluefinger/bevy_rand",
+          "engine": false,
+          "description": "A plugin to integrate rand for ECS optimised RNG for the Bevy game engine."
+        }
+      ]
+    },
+    "dialogue": {
+      "query": "dialogue",
+      "match": [
+        "dialog",
+        "narrative",
+        "yarn"
+      ],
+      "crates": [
+        {
+          "name": "bevy_yarnspinner",
+          "version": "0.10.0",
+          "bevy": "^0.20",
+          "updated": "2026-11-10",
+          "recent_downloads": 5162,
+          "repository": "https://github.com/YarnSpinnerTool/YarnSpinner-Rust",
+          "engine": false,
+          "description": "Bevy plugin for Yarn Spinner for Rust, friendly tool for writing game dialogue"
+        },
+        {
+          "name": "bevy_yarnspinner_example_dialogue_view",
+          "version": "0.10.0",
+          "bevy": "^0.20",
+          "updated": "2026-11-10",
+          "recent_downloads": 1853,
+          "repository": "https://github.com/YarnSpinnerTool/YarnSpinner-Rust",
+          "engine": false,
+          "description": "Example dialog view for Bevy Yarn Spinner for Rust, the friendly tool for writing game dialogue"
+        }
+      ]
+    },
+    "networking": {
+      "query": "replication",
+      "match": [
+        "replicat",
+        "network",
+        "multiplayer",
+        "netcode"
+      ],
+      "crates": [
+        {
+          "name": "bevy_replicon",
+          "version": "0.45.11",
+          "bevy": "^0.20",
+          "updated": "2026-12-06",
+          "recent_downloads": 129410,
+          "repository": "https://github.com/simgine/bevy_replicon",
+          "engine": false,
+          "description": "A server-authoritative replication crate for Bevy"
+        },
+        {
+          "name": "lightyear",
+          "version": "0.31.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-21",
+          "recent_downloads": 108757,
+          "repository": "https://github.com/cBournhonesque/lightyear",
+          "engine": false,
+          "description": "Server-client networking library for the Bevy game engine with modular architecture"
+        },
+        {
+          "name": "aeronet",
+          "version": "0.22.0",
+          "bevy": "^0.20.0",
+          "updated": "2026-10-29",
+          "recent_downloads": 1513,
+          "repository": "https://github.com/aecsocket/aeronet",
+          "engine": false,
+          "description": "Low-level networking for Bevy"
+        },
+        {
+          "name": "bevy_iroh",
+          "version": "0.5.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-29",
+          "recent_downloads": 1006,
+          "repository": "https://github.com/rvdende/bevy_iroh",
+          "engine": false,
+          "description": "Share Bevy entities between peers over iroh: replication, rooms, presence and typed messages, with optional voice and video"
+        }
+      ]
+    },
+    "asset-loading": {
+      "query": "asset",
+      "match": [
+        "asset",
+        "loading",
+        "loader",
+        "progress"
+      ],
+      "crates": [
+        {
+          "name": "bevy_asset_loader",
+          "version": "0.28.1",
+          "bevy": "^0.20.0",
+          "updated": "2026-10-13",
+          "recent_downloads": 70252,
+          "repository": "https://github.com/NiklasEi/bevy_asset_loader",
+          "engine": false,
+          "description": "Bevy plugin for asset loading"
+        },
+        {
+          "name": "bevy_common_assets",
+          "version": "0.18.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-09",
+          "recent_downloads": 52201,
+          "repository": "https://github.com/NiklasEi/bevy_common_assets",
+          "engine": false,
+          "description": "Bevy plugin adding support for loading your own asset types from common file formats such as json and yaml"
+        },
+        {
+          "name": "iyes_progress",
+          "version": "0.18.0",
+          "bevy": "^0.20.0",
+          "updated": "2026-10-09",
+          "recent_downloads": 33395,
+          "repository": "https://github.com/IyesGames/iyes_progress",
+          "engine": false,
+          "description": "Bevy plugin to help implement loading states"
+        },
+        {
+          "name": "bevy_obj",
+          "version": "0.20.0",
+          "bevy": "^0.20.0",
+          "updated": "2026-10-25",
+          "recent_downloads": 14664,
+          "repository": "https://github.com/AmionSky/bevy_obj",
+          "engine": false,
+          "description": "Wavefront OBJ mesh asset loader plugin for the Bevy engine"
+        },
+        {
+          "name": "bevy_embedded_assets",
+          "version": "0.17.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-27",
+          "recent_downloads": 11426,
+          "repository": "https://github.com/vleue/bevy_embedded_assets",
+          "engine": false,
+          "description": "A Bevy plugin to embed assets in your game"
+        }
+      ]
+    },
+    "sprite-animation": {
+      "query": "sprite",
+      "match": [
+        "sprite",
+        "aseprite",
+        "animation"
+      ],
+      "crates": [
+        {
+          "name": "bevy_tweening",
+          "version": "0.17.0",
+          "bevy": "^0.20",
+          "updated": "2026-11-01",
+          "recent_downloads": 18266,
+          "repository": "https://github.com/djeedai/bevy_tweening",
+          "engine": false,
+          "description": "Tweening animation plugin for the Bevy game engine"
+        },
+        {
+          "name": "bevy_sprite3d",
+          "version": "11.1.1",
+          "bevy": "^0.20.0",
+          "updated": "2026-10-25",
+          "recent_downloads": 9563,
+          "repository": "https://github.com/FraserLee/bevy_sprite3d",
+          "engine": false,
+          "description": "Bevy Plugin to allow using 2d sprites in a 3d scene."
+        },
+        {
+          "name": "bevy_aseprite_ultra",
+          "version": "0.10.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-11",
+          "recent_downloads": 6488,
+          "repository": "https://github.com/Lommix/bevy_aseprite_ultra.git",
+          "engine": false,
+          "description": "A Bevy plugin for directly loading spritesheets and animations from aseprite binary files with hot reloading support."
+        },
+        {
+          "name": "bevy_spritesheet_animation",
+          "version": "8.0.1",
+          "bevy": "^0.20",
+          "updated": "2026-10-21",
+          "recent_downloads": 4697,
+          "repository": "https://github.com/merwaaan/bevy_spritesheet_animation",
+          "engine": false,
+          "description": "A Bevy plugin for animating sprites"
+        },
+        {
+          "name": "bevy_libgdx_atlas",
+          "version": "0.9.0",
+          "bevy": "^0.20",
+          "updated": "2026-10-19",
+          "recent_downloads": 1228,
+          "repository": "https://github.com/rustunit/bevy_libgdx_atlas",
+          "engine": false,
+          "description": "Support loading `libgdx.atlas` files (used for sprite sheets and such) as Bevy assets."
+        }
+      ]
+    },
+    "hex-grid": {
+      "query": "hex",
+      "match": [
+        "hex",
+        "grid"
+      ],
+      "crates": [
+        {
+          "name": "hexx",
+          "version": "0.26.0",
+          "bevy": "^0.20",
+          "updated": "2026-11-29",
+          "recent_downloads": 24814,
+          "repository": "https://github.com/ManevilleF/hexx",
+          "engine": false,
+          "description": "Hexagonal utilities"
+        }
+      ]
+    }
+  }
+}

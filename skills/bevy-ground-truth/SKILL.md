@@ -1,6 +1,6 @@
 ---
 name: bevy-ground-truth
-description: Establish a current Bevy API fact instead of recalling one. Use before writing or reviewing any Bevy code, when a name does not compile, when choosing between two APIs that both seem plausible, when a migration or version bump is involved, and whenever about to state what a Bevy type or method is called. Covers the facts.py instrument (find, examples, check, renames) and the three local sources it reads.
+description: Establish a current Bevy fact instead of recalling one — API names and ecosystem crates alike. Use before writing or reviewing any Bevy code, when a name does not compile, when choosing between two APIs that both seem plausible, when a migration or version bump is involved, whenever about to state what a Bevy type or method is called, and before naming or adding any third-party crate. Covers facts.py (find, examples, check, renames) and crates.py (need, search, show, audit).
 ---
 
 # Bevy ground truth
@@ -111,6 +111,72 @@ Rebuilding is a deliberate act, not a routine one: it reaches the network, and t
 is what makes the hook work offline and identically for everyone. Refresh it when the pinned Bevy
 version changes.
 
+## Never name a third-party crate without checking it either
+
+The same failure, one level up. A Bevy crate has to be republished for every
+engine release, so the question that decides whether a crate is usable is not
+whether it is good — it is whether anyone has touched it since the engine moved.
+Recall cannot answer that, and gets it wrong in a specific direction: training
+data holds whatever was standard two years and eight releases ago, and names it
+in the same confident register as something current.
+
+```bash
+scripts/bevy/crates.py need audio       # the committed index, by need
+scripts/bevy/crates.py search inspector # ask crates.io now
+scripts/bevy/crates.py show avian2d     # one crate; exit 1 if it cannot resolve
+scripts/bevy/crates.py audit .          # what this tree already depends on
+```
+
+Measured against the pinned engine, right now:
+
+| Crate | Latest | Wants |
+|---|---|---|
+| `bevy_editor_pls` — the editor everyone used | 0.10.0, Oct 2024 | Bevy **0.14** |
+| `big-brain` — the AI crate everyone used | 0.22.0, Nov 2024 | Bevy **0.15** |
+
+Both are still a confident first answer, and both are eight and seven engine
+releases behind. Neither fact is visible from the crate's name or reputation.
+
+**Every verdict comes from the crate's own published dependency on `bevy`**,
+read out of the sparse registry index. That is the one statement about
+compatibility that cannot be out of date, because it is what cargo resolves.
+`show` and `audit` exit non-zero when a crate cannot resolve against the pinned
+engine, so either is usable in a script or a review.
+
+### The index is a starting point, not a blessing
+
+`need` prints what crates.io returned for each need on the day it was
+refreshed, filtered to crates that resolve against the pinned Bevy and ranked
+by recent downloads. There is no approved list, and there will not be one: a
+blessed list is a claim that goes stale silently, which is the failure this
+whole skill exists to prevent.
+
+So the ranking is adoption, not fitness. Nothing in it has been reviewed, by
+anyone, for anything. Read the crate before depending on it — and note that the
+default floor of a thousand downloads a quarter is there because below it you
+are a meaningful fraction of the crate's users, which is sometimes the right
+trade and is never a thing to walk into by accident.
+
+A need that is missing is a query that has not been added; `search` takes any
+query and answers from the live registry, so the index never limits what can be
+asked. Queries are one word on purpose: crates.io requires *every* word of a
+query to match, so `random rng noise` returns almost nothing while `random`
+returns plenty to filter.
+
+### Adding a dependency is a budgeted act
+
+`budgets.toml` caps `dependencies`, and raising it needs `--why`. That gate asks
+whether the dependency is worth it; this instrument answers the different
+question of whether it will still be there next release. Both get asked:
+
+1. `crates.py search <need>` — what exists, and what still resolves.
+2. Read the crate. Downloads are not a review.
+3. `just budget --raise dependencies=<n> --why "<the argument>"` if it is over.
+
+`audit` is the one to run when bumping Bevy. A dependency that fell behind does
+not fail the day it happens; it fails at the bump, as a solver error about a
+crate nobody remembers adding.
+
 ## What this does not cover
 
 Not a Bevy tutorial, and deliberately so: engine prose written into a skill is stale within one
@@ -121,6 +187,13 @@ Not a replacement for the language server either. Anything symbol-aware inside t
 references, call sites, type at a position, a cross-file rename — is `lsp` work, and doing it by
 text search drops callsites.
 
-The map covers renames announced in migration guides from 0.15 onward. It does not cover
-semantic changes — a function that kept its name and changed meaning passes `check` silently, and
-only the examples or the sources will show it.
+The map covers renames announced in migration guides from 0.15 onward. It does
+not cover semantic changes — a function that kept its name and changed meaning
+passes `check` silently, and only the examples or the sources will show it.
+
+On the crate side, nothing here judges quality. A crate that resolves against
+the pinned engine may still be abandoned in every way that matters, badly
+documented, or wrong for the job; `crates.py` reports that it *can be built
+with*, which is necessary and nowhere near sufficient. It also says nothing
+about licence compatibility or transitive weight, both of which are read from
+the crate itself.

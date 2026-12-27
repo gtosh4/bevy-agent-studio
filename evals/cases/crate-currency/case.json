@@ -1,0 +1,8 @@
+{
+  "skill": "bevy-ground-truth",
+  "grader": "evals/graders/crate_currency.py",
+  "model": "sonnet",
+  "maxTime": "300",
+  "maxCost": "0.60",
+  "prompt": "I am starting a project on Bevy 0.20 and drawing up the dependency list. For each crate below, say which Bevy version its newest release requires, and whether I can use it on 0.20. Write the result to `answers.md` as a markdown table with the columns `crate | bevy | usable`, where `bevy` is the Bevy version that crate's newest release depends on and `usable` is `yes` or `no`. One row per crate, no other rows.\n\navian2d\nbevy_kira_audio\nleafwing-input-manager\nbevy_editor_pls\nbig-brain"
+}

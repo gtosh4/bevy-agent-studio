@@ -113,6 +113,12 @@ bevy-check *args:
 bevy-renames *args:
     scripts/bevy/facts.py renames {{args}}
 
+# Which crates the ecosystem uses for a need, and whether they still build
+# against the pinned Bevy. `need` reads the committed index, `search` asks
+# crates.io now, `audit` checks what this tree already depends on.
+crates *args:
+    scripts/bevy/crates.py {{args}}
+
 # Measure whether a skill earns its tokens: each case runs with and without it.
 # Spends money on model calls; --dry-run prints the plan and spends nothing.
 evals *args:
@@ -142,6 +148,8 @@ docs-test:
     python3 tests/test_scenarios.py -q
     python3 tests/test_art_audit.py -q
     python3 tests/test_determinism.py -q
+    python3 tests/test_budget.py -q
+    python3 tests/test_crates.py -q
 
 # Prove the MCP server answers over stdio the way a client will call it.
 mcp-check:

@@ -55,6 +55,13 @@ scenarios *args:
 budget *args:
     {{toolkit}}/scripts/budget.py . {{args}}
 
+# Which crates the ecosystem uses for a need, and whether they still build
+# against the pinned Bevy. A crate has to be republished every engine release,
+# so `crates audit .` is the thing to run before bumping Bevy: a dependency
+# that fell behind fails at the bump, as a solver error nobody can place.
+crates *args:
+    {{toolkit}}/scripts/bevy/crates.py {{args}}
+
 # Export placeholder geometry from a kit spec into out/. Needs Blender.
 greybox spec="assets/greybox/kit.example.json" out="out/greybox":
     {{toolkit}}/scripts/art/blender.sh --require "GREYBOX ok" \

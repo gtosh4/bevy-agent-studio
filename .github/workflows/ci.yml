@@ -50,6 +50,7 @@ jobs:
           python3 tests/test_art_audit.py -q
           python3 tests/test_determinism.py -q
           python3 tests/test_budget.py -q
+          python3 tests/test_crates.py -q
 
       # Ceilings on crates, dependencies, features, API surface, long files and
       # work in flight. Raising one is a line in a diff carrying its argument,
