@@ -40,6 +40,48 @@ use bevy::prelude::*;
 /// a game system racing `bevy_time`'s or the UI's is a bug the game owns.
 const ENGINE: &[&str] = &["bevy_", "bevy::"];
 
+/// Whether every system in a rendered name belongs to the engine.
+///
+/// The name is not always a path. Two shapes broke a first version that just
+/// tested the prefix, and both appeared on a scaffold that had no systems of
+/// its own yet:
+///
+/// - `Pipe(bevy_state::…::last_transition, bevy_state::…::run_exit)` — a piped
+///   system is named by its parts, so the string starts with `Pipe(`.
+/// - `bevy_state::state_scoped::despawn_entities_on_exit_state<game::GameState>`
+///   — an engine system generic over a *game* type. The game's name is in
+///   there, and means nothing about who owns the system.
+///
+/// So: drop the generic arguments, then take every remaining path and ask
+/// which crate it is rooted in. Nine pairs of engine state-transition systems
+/// were being reported as the game's before this, on a game with one button.
+fn engine(name: &str) -> bool {
+    let bare = without_generics(name);
+    let mut paths = bare
+        .split(|c: char| !(c.is_alphanumeric() || c == '_' || c == ':'))
+        .filter(|part| part.contains("::"))
+        .peekable();
+    // No path at all means an opaque name — a closure, or a system named by
+    // something other than its type. Unattributable, so not the engine's.
+    paths.peek().is_some()
+        && paths.all(|path| ENGINE.iter().any(|prefix| path.starts_with(prefix)))
+}
+
+/// The name with every `<…>` removed, brackets balanced.
+fn without_generics(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    let mut depth = 0usize;
+    for c in name.chars() {
+        match c {
+            '<' => depth += 1,
+            '>' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => out.push(c),
+            _ => {}
+        }
+    }
+    out
+}
+
 /// One pair of systems with conflicting access and no order between them.
 pub(crate) struct Ambiguity {
     /// The schedule the pair was found in, e.g. `Update`.
@@ -124,9 +166,6 @@ pub(crate) fn report(world: &mut World) -> Vec<Ambiguity> {
     found
 }
 
-fn engine(name: &str) -> bool {
-    ENGINE.iter().any(|prefix| name.starts_with(prefix))
-}
 
 #[cfg(test)]
 mod tests {
@@ -185,7 +224,7 @@ mod tests {
     #[test]
     fn a_pair_of_engine_systems_is_not_the_games_problem() {
         // The filter is on the rendered name, so this is the honest test of it:
-        // a name the engine would produce, through the same predicate the
+        // names the engine actually produces, through the same predicate the
         // report uses.
         assert!(engine("bevy_time::fixed::run_fixed_main_schedule"));
         assert!(engine("bevy::prelude::apply_deferred"));
@@ -195,6 +234,39 @@ mod tests {
         // recorded rather than guarded against: the cost is a missed report,
         // not a wrong one.
         assert!(engine("bevy_mygame::systems::tick"));
+    }
+
+    #[test]
+    fn an_engine_system_generic_over_a_game_type_is_still_the_engines() {
+        // Nine of these were reported as the game's on a scaffold with one
+        // button, because the game's name appears in the type argument.
+        assert!(engine(
+            "bevy_state::state_scoped::despawn_entities_on_exit_state<game::GameState>"
+        ));
+        // And the converse must still work: a game system generic over an
+        // engine type is the game's.
+        assert!(!engine("game::ui::sync<bevy_ui::Node>"));
+    }
+
+    #[test]
+    fn a_pipe_of_engine_systems_is_the_engines_and_one_of_mine_is_mine() {
+        assert!(engine(
+            "Pipe(bevy_state::state::transitions::last_transition<game::GameState>, \
+             bevy_state::state::transitions::run_exit<game::GameState>)"
+        ));
+        // One game system anywhere in the pipe makes the pair actionable.
+        assert!(!engine(
+            "Pipe(bevy_ecs::system::noop, game::combat::resolve)"
+        ));
+    }
+
+    #[test]
+    fn a_name_with_no_path_in_it_is_not_attributed_to_the_engine() {
+        // A closure has no type path. Reporting it is noisier than dropping it
+        // is wrong: the pair may well be the game's, and a silent drop would
+        // hide it.
+        assert!(!engine("{{closure}}"));
+        assert!(!engine(""));
     }
 
     #[test]

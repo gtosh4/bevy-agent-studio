@@ -167,12 +167,40 @@ impl Plugin for ScenarioPlugin {
                 First,
                 drive
                     .after(bevy::time::TimeSystems)
-                    .after(bevy::ecs::message::MessageUpdateSystems),
+                    .after(bevy::ecs::message::MessageUpdateSystems)
+                    // Past those two, `drive`'s conflicts are unanalyzable
+                    // rather than merely tolerable. It runs the game's actions
+                    // through `World::run_system`, so what it touches is
+                    // decided at run time and the scheduler cannot see it: the
+                    // pairs Bevy reports are "exclusive system meets every
+                    // other system", which is true of any such system and says
+                    // nothing about this one. A bare scaffold with
+                    // `DefaultPlugins` produced fourteen of them, none
+                    // actionable, which would be the number a new game sees on
+                    // its first run before writing a line of its own.
+                    .ambiguous_with_all(),
             )
-            .add_systems(Last, finish);
+            // The same claim as `drive`'s, for a different reason.
+            //
+            // `finish` is exclusive — it walks the schedules to collect the
+            // ambiguity report — so Bevy pairs it with every other system in
+            // `Last`, which on a bare scaffold is fourteen engine systems and
+            // on a real game is more. Its actual data dependency is
+            // `AgentSnapshot`, published in `Update`, plus resources only this
+            // crate owns, and nothing in `Last` touches any of them. Its order
+            // within the schedule therefore cannot change the hash it takes.
+            //
+            // Without this, the number every game sees on its first run is a
+            // constant floor contributed by the harness, which is the fastest
+            // way to make a count nobody reads.
+            .add_systems(Last, finish.ambiguous_with_all());
 
         if self.faults.contains("double_fixed_update") {
-            app.add_systems(Last, double_fixed_update);
+            // Exclusive for the same reason and reported for the same reason:
+            // it runs a schedule, so it conflicts with everything. Its position
+            // in `Last` is immaterial — what it re-runs is `FixedMain`, whose
+            // own ordering is `FixedMain`'s business.
+            app.add_systems(Last, double_fixed_update.ambiguous_with_all());
         }
     }
 

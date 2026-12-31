@@ -13,6 +13,8 @@ default:
 
 # Scaffold a new game repo from templates/game and wire this toolkit into it.
 # Add --link to point at this checkout instead of adding a submodule.
+
+# Create a new game repository from the template.
 new-game dir *args:
     scripts/new_game.py {{dir}} {{args}}
 
@@ -65,12 +67,16 @@ agent-test:
 # Prove the software-render path is byte-stable instead of assuming it: one
 # scene rendered five times and compared byte for byte, then again under a
 # differing CPU-capability pin. Takes about a minute.
+
+# Prove the software renderer is byte-stable across runs.
 determinism *args:
     scripts/env/determinism.py {{args}}
 
 # Run every scenario against the fixture game, with the flake policy applied.
 # No container: the fixture simulates and never renders, so it runs anywhere.
 # Add --bless to pin the state hash of a scenario whose logic changed on purpose.
+
+# Run every scenario in the fixture, with the flake policy applied.
 scenarios *args:
     scripts/test/run_scenarios.sh {{args}}
 
@@ -116,6 +122,8 @@ bevy-renames *args:
 # Which crates the ecosystem uses for a need, and whether they still build
 # against the pinned Bevy. `need` reads the committed index, `search` asks
 # crates.io now, `audit` checks what this tree already depends on.
+
+# Ecosystem crates for a need, and whether they still build against this Bevy.
 crates *args:
     scripts/bevy/crates.py {{args}}
 
@@ -128,6 +136,8 @@ evals *args:
 # in flight. Raising one needs `--raise <name>=<n> --why "<argument>"`, which
 # writes the argument into budgets.toml; `--tighten` lowers them to what is
 # actually there.
+
+# Ceilings on crates, dependencies, features, API surface, files and work.
 budget *args:
     scripts/budget.py {{args}}
 
