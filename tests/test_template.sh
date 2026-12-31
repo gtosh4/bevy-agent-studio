@@ -15,8 +15,6 @@ TOOLKIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-GAME="$WORK/game"
-
 # Share the toolkit's build cache: this test is about the scaffold's shape, and
 # compiling Bevy from scratch to learn that would make it too slow to run.
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$TOOLKIT/target}"
@@ -28,42 +26,50 @@ export GIT_COMMITTER_NAME=toolkit GIT_COMMITTER_EMAIL=toolkit@invalid
 
 step() { printf '\n== %s\n' "$1" >&2; }
 
-step "scaffold"
-"$TOOLKIT/scripts/new_game.py" "$GAME" --link
+# Every step below runs for each variant. The scaffolds differ in what the game
+# is and agree on everything around it, so a check that only ever instantiated
+# one of them would prove the agreement for one and nothing for the other —
+# which is exactly where an overlay rots.
+check_kind() {
+    local kind="$1"
+    GAME="$WORK/$kind"
 
-step "wiring is complete"
-"$TOOLKIT/scripts/install.py" "$GAME" --check
+    step "$kind: scaffold"
+    "$TOOLKIT/scripts/new_game.py" "$GAME" --kind "$kind" --link
 
-step "installer is idempotent"
-before="$(cd "$GAME" && git status --porcelain; find .omp -type l | sort)"
-"$TOOLKIT/scripts/install.py" "$GAME" >/dev/null
-after="$(cd "$GAME" && git status --porcelain; find .omp -type l | sort)"
-[[ $before == "$after" ]] || { echo "second install changed the repo" >&2; exit 1; }
+    step "$kind: wiring is complete"
+    "$TOOLKIT/scripts/install.py" "$GAME" --check
 
-step "skills resolve through the links"
-test -r "$GAME/.omp/skills/project-docs/SKILL.md"
+    step "$kind: installer is idempotent"
+    before="$(cd "$GAME" && git status --porcelain; find .omp -type l | sort)"
+    "$TOOLKIT/scripts/install.py" "$GAME" >/dev/null
+    after="$(cd "$GAME" && git status --porcelain; find .omp -type l | sort)"
+    [[ $before == "$after" ]] || { echo "second install changed the repo" >&2; exit 1; }
 
-step "the scaffold is inside its own budgets"
-"$TOOLKIT/scripts/budget.py" "$GAME" >/dev/null
+    step "$kind: skills resolve through the links"
+    test -r "$GAME/.omp/skills/project-docs/SKILL.md"
 
-# The one check that runs the scaffolded game rather than typechecking it. Every
-# other step here proves the files are in the right places; this proves the
-# wiring works — the game publishes a snapshot, the runner drives it, the
-# conditions resolve against sections the game actually writes, and the hash is
-# the same twice. It is also the step that found that the template shipped no
-# `scenarios` recipe at all.
-step "the scaffold's own scenario runs, blesses and then passes"
-(
-    cd "$GAME"
-    cargo build --features scenario --quiet
-    "$TOOLKIT/scripts/test/scenarios.py" --dir scenarios --bless -- \
-        "$CARGO_TARGET_DIR/debug/game" >/dev/null
-    "$TOOLKIT/scripts/test/scenarios.py" --dir scenarios -- \
-        "$CARGO_TARGET_DIR/debug/game" | tail -2
-)
+    step "$kind: the scaffold is inside its own budgets"
+    "$TOOLKIT/scripts/budget.py" "$GAME" >/dev/null
 
-step "the MCP server starts from the game repo's own config"
-python3 - "$GAME" <<'PY'
+    # The one check that runs the scaffolded game rather than typechecking it. Every
+    # other step here proves the files are in the right places; this proves the
+    # wiring works — the game publishes a snapshot, the runner drives it, the
+    # conditions resolve against sections the game actually writes, and the hash is
+    # the same twice. It is also the step that found that the template shipped no
+    # `scenarios` recipe at all.
+    step "$kind: the scaffold's own scenario runs, blesses and then passes"
+    (
+        cd "$GAME"
+        cargo build --features scenario --quiet
+        "$TOOLKIT/scripts/test/scenarios.py" --dir scenarios --bless -- \
+            "$CARGO_TARGET_DIR/debug/game" >/dev/null
+        "$TOOLKIT/scripts/test/scenarios.py" --dir scenarios -- \
+            "$CARGO_TARGET_DIR/debug/game" | tail -2
+    )
+
+    step "$kind: the MCP server starts from the game repo's own config"
+    python3 - "$GAME" <<'PY'
 import json, pathlib, subprocess, sys
 repo = pathlib.Path(sys.argv[1])
 cfg = json.loads((repo / ".mcp.json").read_text())["mcpServers"]["markdown-outline"]
@@ -89,25 +95,25 @@ if missing:
 print("  tools:", " ".join(sorted(names)))
 PY
 
-step "docs gate passes on the scaffolded corpus"
-"$TOOLKIT/scripts/docs/docs_check.py" "$GAME"
-"$TOOLKIT/scripts/docs/work_status.py" "$GAME" --check
+    step "$kind: docs gate passes on the scaffolded corpus"
+    "$TOOLKIT/scripts/docs/docs_check.py" "$GAME"
+    "$TOOLKIT/scripts/docs/work_status.py" "$GAME" --check
 
-step "it compiles and its tests pass"
-(cd "$GAME" && cargo test --workspace --quiet)
+    step "$kind: it compiles and its tests pass"
+    (cd "$GAME" && cargo test --workspace --quiet)
 
-step "the development features compile, together and apart"
-# Off by default, so the normal build never touches them. A feature nobody
-# builds is a feature that is already broken, and their path dependencies reach
-# through the toolkit checkout, which is exactly the wiring this test proves.
-# Both at once as well as each alone: they share the snapshot plugin, and adding
-# a Bevy plugin twice panics.
-(cd "$GAME" && cargo check --workspace --features agent --quiet)
-(cd "$GAME" && cargo check --workspace --features scenario --quiet)
-(cd "$GAME" && cargo check --workspace --features "agent scenario" --quiet)
+    step "$kind: the development features compile, together and apart"
+    # Off by default, so the normal build never touches them. A feature nobody
+    # builds is a feature that is already broken, and their path dependencies reach
+    # through the toolkit checkout, which is exactly the wiring this test proves.
+    # Both at once as well as each alone: they share the snapshot plugin, and adding
+    # a Bevy plugin twice panics.
+    (cd "$GAME" && cargo check --workspace --features agent --quiet)
+    (cd "$GAME" && cargo check --workspace --features scenario --quiet)
+    (cd "$GAME" && cargo check --workspace --features "agent scenario" --quiet)
 
-step "every toolkit path the template names exists"
-python3 - "$GAME" <<'PY'
+    step "$kind: every toolkit path the template names exists"
+    python3 - "$GAME" <<'PY'
 import pathlib, re, sys
 repo = pathlib.Path(sys.argv[1])
 bad = []
@@ -123,5 +129,47 @@ if bad:
     sys.exit("template references missing toolkit paths:\n  " + "\n  ".join(bad))
 print("  all toolkit references resolve")
 PY
+}
+
+step "no variant file is a dead override"
+# A file in templates/<kind>/ that is byte-identical to the one it shadows in
+# templates/common/ overrides nothing. It is the shape an overlay rots into:
+# somebody edits common, the copy happens to converge, and from then on the
+# variant silently pins a file nobody meant it to own.
+python3 - "$TOOLKIT" <<'PY'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1]) / "templates"
+common = root / "common"
+dead = []
+for kind in ("2d", "3d"):
+    base = root / kind
+    for path in base.rglob("*"):
+        if not path.is_file():
+            continue
+        twin = common / path.relative_to(base)
+        if twin.is_file() and twin.read_bytes() == path.read_bytes():
+            dead.append(f"{kind}/{path.relative_to(base)}")
+if dead:
+    sys.exit("variant files identical to common; delete them:\n  " + "\n  ".join(dead))
+print("  every override differs from what it shadows")
+PY
+
+step "no build debris is in the templates"
+# A template directory is a working Cargo project, so running cargo in one
+# leaves a target/ behind. It was 711 MB the first time this was noticed, and
+# new_game.py had been copying it into every scaffolded repo.
+python3 - "$TOOLKIT" <<'PY'
+import pathlib, sys
+root = pathlib.Path(sys.argv[1]) / "templates"
+found = [str(p.relative_to(root)) for name in ("target", "Cargo.lock", "out")
+         for p in root.rglob(name)]
+if found:
+    sys.exit("build debris in templates/:\n  " + "\n  ".join(found))
+print("  templates hold source only")
+PY
+
+for kind in 2d 3d; do
+    check_kind "$kind"
+done
 
 printf '\nTEMPLATE ok\n' >&2

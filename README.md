@@ -74,9 +74,11 @@ scripts/bevy/                facts.py and the rename map it enforces, crates.py 
 scripts/evals/               run.py, the with/without skill measurement
 evals/                       cases, shared graders, and the padded control
 scripts/install.py           wire the toolkit into a game repo; --check verifies
-scripts/new_game.py          scaffold a game repo from templates/game
+scripts/new_game.py          scaffold a game repo: --kind 2d (default) or 3d
 container/Containerfile      the dev image
-templates/game/              scaffold a new game repo starts from
+templates/common/            what every scaffold shares, including main.rs
+templates/2d/                menu-driven overlay: screens, a button, its scenario
+templates/3d/                scene overlay: camera, key light, greybox kit
 fixtures/smoke/              Bevy fixture the smoke recipes drive
 fixtures/agent/              end-to-end proof of the agent-facing view
 fixtures/scenario/           a tiny fixed-timestep game the scenarios drive
@@ -287,7 +289,7 @@ a quarantined scenario cannot be forgotten.
 
 ## Where architecture guidance lives
 
-There is a ladder, and it arrives as code. `templates/game/crates/game/src/lib.rs` declares one
+There is a ladder, and it arrives as code. each variant's `crates/game/src/lib.rs` declares one
 `SystemSet` enum per schedule — `Input`, `Simulate`, `Resolve`, `Present` for `Update`;
 `Advance`, `Collide` for `FixedUpdate` — and `main.rs` chains them in the only two
 `configure_sets` calls in the game. A plugin says which set its systems belong to and nothing

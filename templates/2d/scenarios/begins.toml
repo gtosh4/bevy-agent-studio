@@ -1,0 +1,23 @@
+# The scaffold's scenario: the game reaches `Playing` and the Begin control
+# does something. Thin, and deliberately about behaviour rather than startup —
+# a scenario that only proves the process started is a slower version of the
+# exit code.
+#
+# No `expected_hash` yet: run `just scenarios --bless` once and this line gains
+# one. A hash is a property of the build that produced it, so a scenario cannot
+# be written with one, and an unpinned scenario fails the run rather than
+# passing with a hash nobody compares.
+#
+# Replace this with scenarios about the lattice once there is one.
+name = "begins"
+seed = 1
+
+expected_hash = "c6407a6339140afe"
+[[step]]
+until = "state == \"Playing\""
+
+[[step]]
+do = "press_begin"
+
+[[step]]
+assert = "begun == 1"

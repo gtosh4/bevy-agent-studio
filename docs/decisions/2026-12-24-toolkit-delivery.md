@@ -12,7 +12,7 @@ tags: [tooling, distribution, install, container]
 
 The build harness ships as a **git submodule at `.toolkit/`** of `gtosh4/bevy-agent-studio`.
 `scripts/install.py` adds it and
-writes the wiring; `scripts/new_game.py` scaffolds a repo from `templates/game` and calls the
+writes the wiring; `scripts/new_game.py` scaffolds a repo from `templates/` and calls the
 installer. Agent content ships as a **marketplace plugin** published from this same repository.
 The dev container ships as a **GHCR image**, pulled by `scripts/env/dev.sh` instead of built on
 every machine.

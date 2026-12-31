@@ -892,7 +892,7 @@ markdown-outline MCP, greybox, scenario-runner + MCP-over-serializers prior art)
 2. **A semantic snapshot, not an ECS dump.** A host-registered `game/state` hook plus a
    `game/ui` accessibility-tree dump **in screenshot pixel space** so the model reads labelled
    rows instead of OCR-ing. This is the one design choice two independent projects and one
-   independent critique all converge on, and it is cheap to add to `templates/game/`.
+   independent critique all converge on, and it is cheap to add to `templates/`.
 
 3. **Harden the pass/fail contract beyond the marker.** Add to `run_app.sh`/the test path:
    ERROR-line count must be 0, the expected artefact must exist, a mandatory timeout, and a

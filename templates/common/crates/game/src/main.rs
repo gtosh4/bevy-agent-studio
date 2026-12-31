@@ -10,7 +10,12 @@ use bevy::app::ScheduleRunnerPlugin;
 use bevy::prelude::*;
 use bevy::window::ExitCondition;
 
-use game::{FixedSet, GameState, UpdateSet, world::WorldPlugin};
+// `GamePlugin` and `scenario_actions` are the seam between this file and the
+// variant the repo was scaffolded from. This file is identical for a 2D and a
+// 3D game — plugin list, schedule order, headless handling, the agent and
+// scenario wiring — and the two things that are *not* identical are named here
+// rather than duplicated, so a fix to the composition root lands in both.
+use game::{FixedSet, GamePlugin, GameState, UpdateSet};
 
 /// Printed once the app has produced frames. `$TOOLKIT/scripts/env/run_app.sh
 /// --expect "GAME ready"` judges a headless run by this line rather than by the
@@ -69,14 +74,14 @@ fn main() {
             )
                 .chain(),
         )
-        .configure_sets(FixedUpdate, (FixedSet::Advance, FixedSet::Collide).chain())
+        .configure_sets(FixedUpdate, (FixedSet::Advance, FixedSet::Settle).chain())
         .add_systems(
             Update,
             enter_playing
                 .in_set(UpdateSet::Resolve)
                 .run_if(in_state(GameState::Loading)),
         )
-        .add_plugins(WorldPlugin);
+        .add_plugins(GamePlugin);
 
     #[cfg(feature = "agent")]
     add_agent_view(&mut app);
@@ -90,7 +95,7 @@ fn main() {
 /// Run one scripted scenario and print a verdict:
 ///
 /// ```text
-/// cargo run --features scenario -- --headless --scenario scenarios/boots-and-orbits.toml
+/// cargo run --features scenario -- --headless --scenario scenarios/<name>.toml
 /// ```
 ///
 /// `$TOOLKIT/scripts/test/scenarios.py` runs the whole directory, retries once,
@@ -100,6 +105,12 @@ fn main() {
 #[cfg(feature = "scenario")]
 fn add_scenario(app: &mut App) {
     ensure_observed(app);
+    // The game's own actions, declared next to the game's own code. An action
+    // is what makes a scenario say what it means — `do = "press_begin"` rather
+    // than a key code — and it is also what keeps the scenario tier cheap: the
+    // action reaches the same path a player's input does without a pointer, a
+    // layout pass or a renderer.
+    game::scenario_actions(app);
     if let Some(plugin) = scenario::ScenarioPlugin::from_args() {
         app.add_plugins(plugin);
     }

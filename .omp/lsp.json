@@ -5,7 +5,7 @@
 				"rust-analyzer": {
 					"linkedProjects": [
 						"fixtures/smoke/Cargo.toml",
-						"templates/game/Cargo.toml"
+						"templates/common/Cargo.toml"
 					],
 					"cargo": {
 						"features": []

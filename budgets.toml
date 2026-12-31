@@ -22,7 +22,7 @@ limit = 4
 why = "agent and scenario on the template, remote on agent_view, debug on scenario. Each is a build nobody runs"
 
 [budgets.public_items]
-limit = 51
+limit = 40
 why = "the two shipped crates are the toolkit's API and a game depends on it; surface added is surface kept"
 
 [budgets.long_files]

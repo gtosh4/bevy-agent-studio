@@ -1,0 +1,23 @@
+/target
+/out
+/tmp
+
+# The toolkit, linked rather than vendored. It is a symlink to a checkout on
+# this machine, so committing it would record a path nobody else has.
+/.toolkit
+
+# What a scenario run writes beside a scenario when its hash moves. The blessed
+# dump next to it *is* committed: it is the baseline a mismatch is diffed
+# against, and a baseline that is not in history explains nothing.
+*.state.actual
+
+# No blanket binary ignore. The template ships one, on the argument that art is
+# generated deterministically and therefore recoverable — which was true of a
+# greybox kit exported from a spec and is not true here. This game's art is 2D
+# sprites and UI, some of it drawn and some generated from prompts that are
+# themselves a kind of source. A `*.png` rule would mean the first sprite
+# silently fails to commit, and that is discovered on another machine.
+#
+# Generated output belongs in /out, which is ignored above. If something large
+# and derivable starts living in assets/, give it its own rule and say what
+# regenerates it.

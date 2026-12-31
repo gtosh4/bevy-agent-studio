@@ -27,7 +27,7 @@ AUDIT = ROOT / "scripts" / "art" / "audit.py"
 PROFILE = ROOT / "scripts" / "art" / "profile.greybox.json"
 GREYBOX = ROOT / "scripts" / "art" / "greybox.py"
 BLENDER_SH = ROOT / "scripts" / "art" / "blender.sh"
-KIT = ROOT / "templates" / "game" / "assets" / "greybox" / "kit.example.json"
+KIT = ROOT / "templates" / "3d" / "assets" / "greybox" / "kit.example.json"
 
 GLB_MAGIC = 0x46546C67
 CHUNK_JSON = 0x4E4F534A

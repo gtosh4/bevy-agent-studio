@@ -332,7 +332,7 @@ mod tests {
         // directory is genuinely absent and there is nothing to check.
         let Some(path) = Path::new(env!("CARGO_MANIFEST_DIR"))
             .ancestors()
-            .map(|dir| dir.join("templates/game/scenarios/boots-and-orbits.toml"))
+            .map(|dir| dir.join("templates/3d/scenarios/boots-and-orbits.toml"))
             .find(|candidate| candidate.is_file())
         else {
             return;

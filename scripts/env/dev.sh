@@ -73,7 +73,7 @@ fi
 
 # One build cache for every execution path: the host's registry and the repo's
 # own target dir. Both are reachable from the host, podman and distrobox, and
-# the linker flags below match what templates/game/.cargo/config.toml sets, so
+# the linker flags below match what templates/common/.cargo/config.toml sets, so
 # artifacts are not rebuilt just because the build moved into the container.
 # The repo is mounted at its host path, not /work: cargo fingerprints embed the
 # manifest's absolute path, so a different mount point rebuilds everything the

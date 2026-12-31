@@ -13,7 +13,34 @@
 
 use bevy::prelude::*;
 
-pub mod world;
+pub mod screens;
+
+/// The game's own plugin, under the name `main.rs` adds.
+///
+/// `main.rs` is shared between this toolkit's 2D and 3D scaffolds, so it names
+/// one plugin and one function and lets the variant decide what they are.
+/// Rename this alias, not the composition root, when the game is made of more
+/// than screens.
+pub use screens::ScreensPlugin as GamePlugin;
+
+/// What a scenario can tell this game to do.
+///
+/// One action per control, writing the same message the pointer writes. A
+/// scenario says `do = "press_begin"` and exercises everything behind the
+/// button without a renderer, a layout pass or a pointer — which is what keeps
+/// this tier runnable on a machine with no GPU.
+///
+/// This is **not** a substitute for proving the button is reachable. That is
+/// one scenario's job, under `--features agent`, and it is the expensive tier
+/// on purpose.
+#[cfg(feature = "scenario")]
+pub fn scenario_actions(app: &mut App) {
+    use scenario::ScenarioApp;
+
+    app.add_scenario_action("press_begin", |mut pressed: MessageWriter<screens::Pressed>| {
+        pressed.write(screens::Pressed("begin".into()));
+    });
+}
 
 // One module, two readers: `agent` serves the snapshot over the protocol,
 // `scenario` judges it. Either feature needs it, neither build pays for it.
@@ -36,6 +63,11 @@ pub enum GameState {
 ///
 /// The names are about *when*, not about who: a plugin can put a system in
 /// `Simulate` without knowing which other plugins exist.
+///
+/// `Input` is where a click becomes an intent. It is still the only set
+/// allowed to read raw input even though this game has no keys or axes: a
+/// pointer observer writes a message, and the system that reads that message
+/// belongs here, so the rule holds unchanged.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum UpdateSet {
     /// Turn device input into intent. The only set allowed to read raw input.
@@ -52,10 +84,16 @@ pub enum UpdateSet {
 ///
 /// Separate from [`UpdateSet`] because a schedule's sets must be configured in
 /// that schedule; one shared enum would silently create empty sets in both.
+///
+/// A menu-driven game has no motion to integrate and nothing to collide, and
+/// these names say so. They are kept because the fixed loop is where a
+/// simulation that must be reproducible belongs — a battle resolving over
+/// ticks, an idle accrual — and renaming two variants is a smaller change than
+/// discovering later that the frame rate is in the simulation.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum FixedSet {
-    /// Integrate motion.
+    /// Advance the simulation one tick.
     Advance,
-    /// Detect and resolve overlaps against the integrated positions.
-    Collide,
+    /// Settle what the tick produced before the next one starts.
+    Settle,
 }

@@ -1,0 +1,74 @@
+# Game-facing recipes. Every one is a thin wrapper: the command it prints is
+# the command to run by hand when a recipe gets in the way.
+set positional-arguments
+
+# Where the toolkit (bevy-agent-studio) is checked out, relative to this repo.
+toolkit := env_var_or_default("TOOLKIT", ".toolkit")
+
+default:
+    @just --list
+
+# Typecheck the whole workspace. The fastest signal that a change compiles.
+check *args:
+    cargo check --workspace --all-targets {{args}}
+
+# Run the tests. They are headless by construction: no window, no GPU.
+test *args:
+    cargo test --workspace {{args}}
+
+# `dev` turns on dynamic linking, which is a faster relink and a binary that
+# must not be shipped.
+#
+# `just --list` shows only the *last* comment line above a recipe, so the blank
+# line is load-bearing: everything above it is rationale for a reader of this
+# file, and the line below it is what the index says.
+
+# Play it on the host GPU, in a window.
+run *args:
+    cargo run --features dev {{args}}
+
+# Judged by its marker rather than its exit status: the process can take a
+# signal in driver teardown after a clean exit, and only output proves the
+# renderer actually produced frames.
+
+# Deterministic headless run under software Vulkan.
+run-headless *args:
+    {{toolkit}}/scripts/env/run_app.sh --expect "GAME ready" -- \
+        {{toolkit}}/scripts/env/dev.sh --cpu cargo run --release -- --headless {{args}}
+
+# Mechanical gate on docs/ and work/: front matter, ownership, lifecycle.
+docs-check *args:
+    {{toolkit}}/scripts/docs/docs_check.py . {{args}}
+
+# Regenerate work/STATUS.md; `just status --check` fails instead when stale.
+status *args:
+    {{toolkit}}/scripts/docs/work_status.py . {{args}}
+
+# The binary is built once and named directly rather than run through
+# `cargo run`, because the driver spawns it once per scenario.
+#
+# A scenario with no `expected_hash` fails until it is pinned, which is why the
+# scaffold's one needs `just scenarios --bless` on its first run: the hash is a
+# property of this machine's build and cannot be shipped in a template.
+
+# Run every scenario against this game, with the flake policy applied.
+scenarios *args:
+    cargo build --features scenario
+    {{toolkit}}/scripts/test/scenarios.py --dir scenarios {{args}} -- \
+        "${CARGO_TARGET_DIR:-target}/debug/game"
+
+# Raising one needs `--raise <name>=<n> --why "<argument>"`, which writes the
+# argument into budgets.toml, so the question "do we need this" gets asked
+# once, in writing, by whoever is adding the thing.
+
+# Ceilings on crates, dependencies, features, API surface, files and work.
+budget *args:
+    {{toolkit}}/scripts/budget.py . {{args}}
+
+# A crate has to be republished every engine release, so `crates audit .` is
+# the thing to run before bumping Bevy: a dependency that fell behind fails at
+# the bump, as a solver error nobody can place.
+
+# Ecosystem crates for a need, and whether they still build against this Bevy.
+crates *args:
+    {{toolkit}}/scripts/bevy/crates.py {{args}}

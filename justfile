@@ -6,12 +6,13 @@ set positional-arguments
 # Matches scripts/env/dev.sh's default, so `just build-image` produces the tag
 # dev.sh looks for locally before it tries the registry.
 image := env_var_or_default("BEVY_DEV_IMAGE", "ghcr.io/gtosh4/bevy-dev:0.20")
-kit := "templates/game/assets/greybox/kit.example.json"
+kit := "templates/3d/assets/greybox/kit.example.json"
 
 default:
     @just --list
 
-# Scaffold a new game repo from templates/game and wire this toolkit into it.
+# Scaffold a new game repo from templates/ and wire this toolkit into it.
+# `--kind 2d` (default) or `--kind 3d` picks which scaffold overlays the common one.
 # Add --link to point at this checkout instead of adding a submodule.
 
 # Create a new game repository from the template.

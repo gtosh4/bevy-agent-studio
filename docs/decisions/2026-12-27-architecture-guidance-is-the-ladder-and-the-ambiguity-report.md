@@ -24,7 +24,7 @@ tool, put the rest where it is read at the moment it applies, and write down wha
 
 ## What ships
 
-**A ladder, in the scaffold.** `templates/game/crates/game/src/lib.rs` declares one `SystemSet`
+**A ladder, in the scaffold.** each variant's `templates/<kind>/crates/game/src/lib.rs` declares one `SystemSet`
 enum per schedule — `Input`, `Simulate`, `Resolve`, `Present` for `Update`, and `Advance`,
 `Collide` for `FixedUpdate` — and `main.rs` chains them in the only two `configure_sets` calls
 in the game. A plugin says which set its systems belong to and nothing else. Two consequences

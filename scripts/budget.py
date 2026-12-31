@@ -165,7 +165,21 @@ def count_features(root: Path, settings: dict) -> int:
 
 
 def count_public_items(root: Path, settings: dict) -> int:
-    return sum(len(PUBLIC.findall(read(p))) for p in sources(root, settings, ".rs"))
+    """Public items in this repository's crates. **Templates are excluded.**
+
+    This ceiling is for the surface a dependent must learn and this repository
+    must keep working. A scaffold's `pub struct MainCamera` is neither: nothing
+    imports it, and the game it is copied into owns it. Counting them moved the
+    number by twelve when one template became a 2D and a 3D variant, which
+    changed nobody's import list — the same disease the long-file ceiling had
+    with test files, and the same treatment.
+    """
+    total = 0
+    for path in sources(root, settings, ".rs"):
+        if "templates" in path.relative_to(root).parts:
+            continue
+        total += len(PUBLIC.findall(read(path)))
+    return total
 
 
 def count_long_files(root: Path, settings: dict) -> int:
