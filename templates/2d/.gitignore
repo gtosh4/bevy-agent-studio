@@ -1,6 +1,8 @@
 /target
 /out
 /tmp
+# `just site` output: rebuilt from docs/ and work/ in a second.
+/site
 
 # The toolkit, linked rather than vendored. It is a symlink to a checkout on
 # this machine, so committing it would record a path nobody else has.

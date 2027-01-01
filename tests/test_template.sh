@@ -99,6 +99,15 @@ PY
     "$TOOLKIT/scripts/docs/docs_check.py" "$GAME"
     "$TOOLKIT/scripts/docs/work_status.py" "$GAME" --check
 
+    step "$kind: the scaffolded corpus renders as a site"
+    # A scaffold whose own design doc cannot render ships a broken `just site`
+    # to every project started from it, and the failure would surface in the
+    # game rather than here.
+    "$TOOLKIT/scripts/docs/site.py" "$GAME" --out "$GAME/site"
+    test -f "$GAME/site/index.html" || { echo "$kind: site build produced no index" >&2; exit 1; }
+    grep -q "stage-now" "$GAME/site/index.html" \
+        || { echo "$kind: site has no stage ladder" >&2; exit 1; }
+
     step "$kind: it compiles and its tests pass"
     (cd "$GAME" && cargo test --workspace --quiet)
 

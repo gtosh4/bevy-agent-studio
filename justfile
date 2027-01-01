@@ -150,6 +150,20 @@ docs-check *args:
 status *args:
     scripts/docs/work_status.py {{args}}
 
+# Build the reading surface: decisions, backlog and research as a static site,
+# with the views the Markdown cannot carry -- which decisions share an area,
+# where the project is on the stage ladder, what is at its ceiling. Markdown
+# stays the source; `--serve PORT` builds and then serves.
+
+site *args:
+    scripts/docs/site.py {{args}}
+
+# Render every page and write nothing. Fails on Markdown this renderer will not
+# guess at and on a link to a document that is not there, naming file and line.
+
+site-check:
+    scripts/docs/site.py --check
+
 # Tests for the MCP server and for the docs gate that imports its parser.
 docs-test:
     cd mcp/markdown-outline && python3 -m unittest discover -s tests -q
@@ -161,6 +175,7 @@ docs-test:
     python3 tests/test_determinism.py -q
     python3 tests/test_budget.py -q
     python3 tests/test_crates.py -q
+    python3 tests/test_site.py -q
 
 # Prove the MCP server answers over stdio the way a client will call it.
 mcp-check:

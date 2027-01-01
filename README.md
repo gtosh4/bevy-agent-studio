@@ -66,7 +66,7 @@ agents/                      playtester, art-director, project-manager
 mcp/markdown-outline/        first-party MCP server; the docs corpus is built on it
                              (its tools are documented by skills/project-docs/)
 scripts/env/                 dev.sh, doctor.sh, run_app.sh — the container harness
-scripts/docs/                docs_check.py, work_status.py, mcp_check.py
+scripts/docs/                docs_check.py, work_status.py, mcp_check.py, site.py
 scripts/budget.py            ceilings on what gets bigger; CI fails over budgets.toml
 scripts/art/                 blender.sh, greybox.py
 scripts/bevy/                facts.py and the rename map it enforces, crates.py and the
@@ -166,6 +166,28 @@ just docs-test     # 76 server tests + 22 gate tests
 just mcp-check     # the server answers over stdio as the config promises
 just status        # regenerate work/STATUS.md (--check fails when stale)
 ```
+
+### The same corpus, as something a person reads
+
+Markdown is the source and stays the source — it is what the gate validates, what `md_grep`
+searches, what an agent edits with no toolchain, and what a diff shows line by line. It is a poor
+surface for *weighing* a decision: it needs a viewer, has no spelling for a diagram, and cannot
+say which other decisions touch the same part of the system.
+
+`scripts/docs/site.py` generates that surface. Notes may carry `mermaid` and `svg` diagrams,
+side-by-side `:::columns`, callouts and captures (image syntax pointing at an `.mp4` renders as a
+video). On top of the prose it derives what the files cannot show: **Decided nearby**, ranked by
+shared tags; a page per tag; the stage ladder; the work board; and every ceiling against its live
+measure.
+
+```bash
+just site --serve 8000   # build and read it
+just site-check          # every page renders, every corpus link resolves
+```
+
+`site-check` is a CI gate, and catches two things nothing else did: Markdown the renderer will not
+guess at, and a link to a document that is not there — both named by file and line. The output
+directory is not committed; it is rebuilt from the corpus in about a second.
 
 `skills/project-docs/SKILL.md` is the schema and the lifecycle; read it before touching either
 tree.

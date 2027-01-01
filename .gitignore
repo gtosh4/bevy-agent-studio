@@ -17,6 +17,9 @@ templates/*/Cargo.lock
 templates/*/target
 /out
 /tmp
+# The reading surface, rebuilt from the corpus in a second. Committing it would
+# make a second source of truth that is wrong between an edit and a rebuild.
+/site
 __pycache__/
 .pytest_cache/
 *.log

@@ -51,6 +51,13 @@ jobs:
           python3 tests/test_determinism.py -q
           python3 tests/test_budget.py -q
           python3 tests/test_crates.py -q
+          python3 tests/test_site.py -q
+
+      # Renders every page and writes nothing. Catches Markdown the site
+      # generator will not guess at, and a link to a document that is not
+      # there -- which no other gate looks for.
+      - name: every document renders
+        run: scripts/docs/site.py --check
 
       # Ceilings on crates, dependencies, features, API surface, long files and
       # work in flight. Raising one is a line in a diff carrying its argument,

@@ -44,6 +44,18 @@ docs-check *args:
 status *args:
     {{toolkit}}/scripts/docs/work_status.py . {{args}}
 
+# The design docs, decisions and backlog as a site a person reads: diagrams,
+# side-by-side tradeoffs, and which decisions share an area with the one open.
+# `just site --serve 8000` builds and serves it.
+
+site *args:
+    {{toolkit}}/scripts/docs/site.py . {{args}}
+
+# Every document renders, and no link points at a document that is not there.
+
+site-check:
+    {{toolkit}}/scripts/docs/site.py . --check
+
 # The binary is built once and named directly rather than run through
 # `cargo run`, because the driver spawns it once per scenario.
 #

@@ -1,6 +1,8 @@
 /target
 /out
 /tmp
+# `just site` output: rebuilt from docs/ and work/ in a second.
+/site
 
 # Binary art is generated or fetched, never committed: a .glb or a .png in git
 # history is a permanent clone cost, and a binary conflict has no resolution.

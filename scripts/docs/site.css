@@ -1,0 +1,166 @@
+/* One stylesheet, no build step, no webfont. Colour comes from two custom
+   property sets swapped by `prefers-color-scheme`, so the site matches the
+   reader's system and has no theme toggle to get out of sync. */
+:root {
+  --fg: #1b1f24; --muted: #5b6672; --border: #d8dee6; --surface: #f6f8fa;
+  --bg: #ffffff; --accent: #0a5fd4; --warn: #9a6400; --error: #b3261e;
+  --ok: #1a7f37; --code: #f2f4f7;
+  --max: 46rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6edf3; --muted: #9aa7b4; --border: #2b3440; --surface: #161b22;
+    --bg: #0d1117; --accent: #6cb0ff; --warn: #e3a008; --error: #ff7b72;
+    --ok: #56d364; --code: #161b22;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 16px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+code, pre, .num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+.top {
+  display: flex; gap: 1.5rem; align-items: baseline; flex-wrap: wrap;
+  padding: .9rem 1.4rem; border-bottom: 1px solid var(--border);
+  background: var(--surface); position: sticky; top: 0; z-index: 5;
+}
+.top .home { font-weight: 650; color: var(--fg); text-decoration: none; }
+.top nav { display: flex; gap: 1.1rem; }
+.top nav a { color: var(--muted); text-decoration: none; font-size: .92rem; }
+.top nav a:hover { color: var(--accent); }
+
+.shell { display: flex; gap: 2.5rem; align-items: flex-start; padding: 2rem 1.4rem 5rem; }
+main { flex: 1 1 auto; min-width: 0; max-width: var(--max); margin: 0 auto; }
+article > *:first-child { margin-top: 0; }
+
+h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 1rem; letter-spacing: -.01em; }
+h2 { font-size: 1.3rem; margin: 2.4rem 0 .7rem; padding-bottom: .3rem; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.07rem; margin: 1.8rem 0 .5rem; }
+h4 { font-size: .95rem; margin: 1.2rem 0 .4rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.anchor { margin-left: .4rem; color: var(--border); text-decoration: none; opacity: 0; }
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor { opacity: 1; }
+p { margin: .8rem 0; }
+.lead { color: var(--muted); font-size: 1.05rem; }
+a { color: var(--accent); }
+
+ul, ol { padding-left: 1.3rem; }
+li { margin: .3rem 0; }
+blockquote {
+  margin: 1rem 0; padding: .1rem 1rem; border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+code { background: var(--code); padding: .1em .35em; border-radius: 4px; font-size: .88em; }
+pre {
+  background: var(--code); border: 1px solid var(--border); border-radius: 8px;
+  padding: .9rem 1rem; overflow-x: auto; font-size: .86rem; line-height: 1.5;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+
+table { border-collapse: collapse; width: 100%; margin: 1.2rem 0; font-size: .93rem; }
+th, td { border: 1px solid var(--border); padding: .45rem .7rem; text-align: left; vertical-align: top; }
+th { background: var(--surface); font-weight: 620; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.budget-full td:nth-child(2) { color: var(--warn); font-weight: 650; }
+.budget-over td:nth-child(2) { color: var(--error); font-weight: 700; }
+
+img, video { max-width: 100%; border-radius: 6px; }
+figure { margin: 1.4rem 0; }
+figcaption { color: var(--muted); font-size: .86rem; margin-top: .5rem; }
+.diagram svg { max-width: 100%; height: auto; }
+/* While it is still source it reads as source; once mermaid has replaced the
+   text with a diagram the code frame would be lying about what is inside. */
+pre.mermaid { border-style: dashed; }
+pre.mermaid:has(svg) { background: none; border: 0; padding: 0; text-align: center; }
+pre.mermaid svg { max-width: 100%; height: auto; }
+
+/* Containers: the vocabulary a tradeoff is written in. */
+.callout {
+  margin: 1.3rem 0; padding: .8rem 1rem; border-radius: 8px;
+  border: 1px solid var(--border); border-left-width: 4px; background: var(--surface);
+}
+.callout > *:first-child { margin-top: 0; }
+.callout > *:last-child { margin-bottom: 0; }
+.callout-title { font-weight: 650; }
+.callout-warning, .callout-caution { border-left-color: var(--warn); }
+.callout-important { border-left-color: var(--error); }
+.callout-tip, .callout-insight { border-left-color: var(--ok); }
+.callout-note { border-left-color: var(--accent); }
+details {
+  margin: 1.2rem 0; padding: .6rem 1rem; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface);
+}
+summary { cursor: pointer; font-weight: 600; }
+
+.grid { display: grid; gap: 1rem; margin: 1.3rem 0; }
+.grid-columns { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.grid-cards { grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+.cell {
+  border: 1px solid var(--border); border-radius: 8px; padding: .8rem 1rem;
+  background: var(--surface);
+}
+.cell > *:first-child { margin-top: 0; }
+.cell h4 { display: flex; justify-content: space-between; align-items: baseline; }
+.cell ul { padding-left: 1.1rem; margin: .4rem 0 0; }
+
+.badges { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1.2rem; }
+.badge {
+  font-size: .74rem; padding: .12rem .5rem; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--muted); background: var(--surface);
+  white-space: nowrap;
+}
+.badge-active, .badge-review { color: var(--warn); border-color: var(--warn); }
+.badge-superseded { color: var(--error); border-color: var(--error); margin-left: .5rem; }
+.count { color: var(--muted); font-size: .8rem; margin-left: .4rem; }
+
+.chip {
+  display: inline-block; font-size: .8rem; margin: .15rem .25rem .15rem 0;
+  padding: .1rem .55rem; border-radius: 999px; border: 1px solid var(--border);
+  color: var(--muted); text-decoration: none; background: var(--surface);
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.cloud { margin: 1rem 0; line-height: 2.1; }
+.tags { margin: .3rem 0 1rem; }
+
+ul.cards { list-style: none; padding: 0; display: grid; gap: .5rem; }
+ul.cards > li {
+  border: 1px solid var(--border); border-radius: 8px; padding: .55rem .8rem;
+  background: var(--surface);
+}
+ul.cards a { text-decoration: none; font-weight: 560; }
+.day h3 { color: var(--muted); font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }
+.shared { color: var(--muted); font-size: .78rem; margin-left: .5rem; }
+
+.related {
+  margin-top: 3rem; padding: 1rem 1.2rem; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--surface);
+}
+.related h2 { margin-top: 0; border: 0; font-size: 1rem; }
+.related p { color: var(--muted); font-size: .86rem; margin-top: 0; }
+.related ul { list-style: none; padding: 0; }
+
+.toc {
+  flex: 0 0 14rem; position: sticky; top: 4.5rem; font-size: .85rem;
+  max-height: calc(100vh - 6rem); overflow-y: auto;
+}
+.toc h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); border: 0; margin: 0 0 .4rem; }
+.toc ul { list-style: none; padding: 0; margin: 0 0 1rem; }
+.toc li.lvl3 { padding-left: .9rem; }
+.toc a { color: var(--muted); text-decoration: none; }
+.toc a:hover { color: var(--accent); }
+.source { color: var(--muted); font-size: .78rem; word-break: break-all; }
+@media (max-width: 62rem) { .toc { display: none; } .shell { padding-top: 1.2rem; } }
+
+/* The stage ladder. Reversibility falls to the right; past stages are filled,
+   the current one is outlined in the accent, later ones are quiet. */
+.ladder text { font: 500 13px ui-sans-serif, system-ui, sans-serif; fill: var(--fg); }
+.stage rect { fill: var(--surface); stroke: var(--border); }
+.stage-past rect { fill: var(--border); }
+.stage-past text { fill: var(--muted); }
+.stage-now rect { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.stage-now text { fill: var(--accent); font-weight: 700; }
+.stage-ahead text { fill: var(--muted); }

@@ -123,6 +123,58 @@ Body: **Decision**, **Rationale**, **Verified** (what was measured, with numbers
 (known-latent consequences, honestly). A decision note records a decision already made; it does
 not propose one. Proposals are work items of `kind: decision`.
 
+`tags` are load-bearing and not decoration. The site generates a page per tag and puts a *Decided
+nearby* panel on every decision, ranked by how many tags two notes share — so the tags are what
+tells the next person which other decisions to read before changing this one. Reuse an existing
+tag rather than minting a near-synonym; `just site` prints the tag cloud that shows what exists.
+
+## Show a tradeoff instead of describing it
+
+`just site` renders the corpus for a person, and these blocks exist because a tradeoff is read
+faster as a picture or two columns than as two paragraphs. They are plain text in the Markdown, so
+grep, diff and the outline tools are unaffected.
+
+````markdown
+```mermaid
+graph LR
+  A[press] --> B{hover map from last frame?}
+  B -->|yes| C[Click fires]
+  B -->|no| D[Press and Release only]
+```
+
+```svg
+<svg viewBox="0 0 300 60">…</svg>
+```
+
+::::columns
+:::column What this buys
+- one parser, one corpus
+:::
+:::column What it costs
+- no raw HTML
+:::
+::::
+
+:::warning The one thing that needs the network
+Mermaid is fetched by the reader's browser; offline it stays as its own source.
+:::
+
+![what the agent saw](media/frame.png)
+````
+
+- `mermaid` for flow, sequence, state and dependency — anything with arrows.
+- `svg` for layout, geometry and anything mermaid cannot place. Inlined, scriptless, works offline.
+  Use `currentColor` so it reads in both themes; never paint a background.
+- `:::columns` / `:::cards` for alternatives side by side, `:::details` to fold long evidence, and
+  `:::note` `:::tip` `:::important` `:::warning` `:::caution` `:::insight` for the one line a
+  reader must not miss. A container fence opens with more colons than the ones it contains.
+- Image syntax pointing at `.mp4`/`.webm` renders as a video, which is how a capture from
+  `agent_view` or a determinism run gets into a note.
+
+Numbers stay in tables: the site styles them and a chart of seven rows loses the exact value,
+which is the part anyone acts on. Raw HTML is refused outright — one unbalanced tag silently eats
+the rest of a page and no gate can see it.
+
 ## Work items
 
 Filename is the id — a slug, never a number. Two branches both minting "the next number" collide
