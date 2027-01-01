@@ -145,6 +145,45 @@ class DocsCheckTest(unittest.TestCase):
         self.c.write("work/do-thing.md", GOOD_TASK.replace("status: proposed", "status: planned"))
         self.assertFails("requires a reviewable `## Plan`")
 
+    def test_a_planned_foundation_task_owes_the_cost_of_saying_yes(self):
+        # An approval is a decision with one option, and at foundation the wrong
+        # one is paid for by everything built afterwards.
+        self.c.write(
+            "work/do-thing.md",
+            GOOD_TASK.replace("status: proposed", "status: planned\nstage: foundation")
+            + "\n## Plan\n1. Step.\n",
+        )
+        self.assertFails("requires `## Cost of yes`")
+
+    def test_a_planned_foundation_task_with_the_brief_passes(self):
+        self.c.write(
+            "work/do-thing.md",
+            GOOD_TASK.replace("status: proposed", "status: planned\nstage: foundation")
+            + "\n## Cost of yes\nThe crate boundary.\n\n## Plan\n1. Step.\n",
+        )
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_a_planned_task_at_another_stage_is_not_asked_for_one(self):
+        # Outside foundation, whether a plan needs arguing is the author's
+        # judgement; a rule that fired on every task would be skimmed.
+        self.c.write(
+            "work/do-thing.md",
+            GOOD_TASK.replace("status: proposed", "status: planned\nstage: prototype")
+            + "\n## Plan\n1. Step.\n",
+        )
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
+    def test_a_proposed_foundation_task_is_not_asked_for_one_yet(self):
+        # Nobody is being asked to commit anything until it reaches `planned`.
+        self.c.write(
+            "work/do-thing.md",
+            GOOD_TASK.replace("status: proposed", "status: proposed\nstage: foundation"),
+        )
+        result = self.c.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_parked_task_needs_hardens(self):
         self.c.write("work/do-thing.md", GOOD_TASK.replace("status: proposed", "status: parked"))
         self.assertFails("parked items need `hardens`")

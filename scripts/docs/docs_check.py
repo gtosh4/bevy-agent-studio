@@ -338,6 +338,21 @@ def check_work_item(doc: dict, path: Path, rel: str, slugs: set[str], rep: Repor
             rep.error(rel, f"status `{status}` requires a reviewable `## Plan`")
         if rank >= WORK_STATUSES.index("review") and "report" not in titles:
             rep.error(rel, f"status `{status}` requires `## Report`")
+        # An approval is a decision with one option, and at `foundation` the
+        # cost of the wrong one is paid by everything built afterwards. Only
+        # this stage is gated: elsewhere the judgement of whether a plan needs
+        # arguing is the author's, and a rule that fires on every task would be
+        # ceremony the reviewer learns to skim.
+        if (
+            front.get("stage") == "foundation"
+            and rank >= WORK_STATUSES.index("planned")
+            and "cost of yes" not in titles
+        ):
+            rep.error(
+                rel,
+                "a foundation-stage plan requires `## Cost of yes`: what becomes hard to "
+                "undo, what was rejected, what would falsify it",
+            )
     if kind == "decision":
         # The question is what makes it an item at all. The analysis is what
         # planning it produces, so it is owed from `planned` on and not before.
