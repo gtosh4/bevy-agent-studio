@@ -6,7 +6,7 @@ status: generated
 
 # Work status
 
-3 open item(s)  —  review: 1  ·  proposed: 2
+4 open item(s)  —  review: 1  ·  proposed: 3
 
 Stage: **prototype**. Items for another stage are parked.
 
@@ -16,5 +16,6 @@ Stage: **prototype**. Items for another stage are parked.
 
 ## proposed
 
+- `recipes-added-later-never-arrive` — A recipe added to the toolkit never reaches a game scaffolded before it  _(stage=prototype; track=tooling)_
 - `shared-simulation-layout` — Decide what a simulation shared by two apps looks like, before a game needs it  _(stage=prototype; track=tooling)_
 - `ui-scenarios-without-a-renderer` — Decide whether a scenario can press a button without linking a renderer  _(stage=prototype; track=tooling)_
