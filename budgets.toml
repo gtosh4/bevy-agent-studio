@@ -26,8 +26,8 @@ limit = 40
 why = "the two shipped crates are the toolkit's API and a game depends on it; surface added is surface kept"
 
 [budgets.long_files]
-limit = 6
-why = "six modules whose argument lives in their comments; test files are not counted, because counting them moved this ceiling three times in two commits for growth the project wants"
+limit = 7
+why = "markup.py crossed 400 gaining correct list handling: a wrapped bullet is one paragraph and a fence inside an item is a fence. It is one concern -- text in, HTML out -- and its only seam is between plain Markdown blocks and the dialect this site adds, which share the same dispatch and recurse through the same Renderer. Splitting there would put two halves of one loop in two files to satisfy a number"
 
 [budgets.open_items]
 limit = 4

@@ -78,6 +78,29 @@ class Blocks(unittest.TestCase):
         self.assertIn("<hr>", out)
 
 
+class ListContinuation(unittest.TestCase):
+    """How every multi-line bullet in this corpus is written."""
+
+    def test_a_wrapped_item_stays_one_paragraph(self):
+        got = html_of("- **Lead.** first line\n  second line\n")
+        self.assertNotIn("<p>", got)
+        self.assertIn("first line second line", got)
+
+    def test_a_blank_line_still_starts_a_paragraph_in_the_item(self):
+        got = html_of("- first line\n\n  its own paragraph\n")
+        self.assertIn("<p>its own paragraph</p>", got)
+
+    def test_a_nested_list_under_a_wrapped_item_still_nests(self):
+        got = html_of("- lead wraps\n  onto here\n  - child\n")
+        self.assertIn("lead wraps onto here", got)
+        self.assertIn("<ul><li>child</li></ul>", got)
+
+    def test_a_fence_under_an_item_is_not_folded_into_its_text(self):
+        got = html_of("- lead\n  ```\n  code\n  ```\n")
+        self.assertIn("<pre>", got)
+        self.assertNotIn("lead ```", got)
+
+
 class Containers(unittest.TestCase):
     def test_callout_carries_kind_and_title(self):
         out = html_of(":::warning Mind this\nbody text\n:::\n")
@@ -224,6 +247,54 @@ class Build(unittest.TestCase):
         got = self.run_site("--check")
         self.assertEqual(got.returncode, 1)
         self.assertIn("nowhere.md", got.stderr)
+
+    def design(self, rel, title, area, owns, body="Body.\n", status="living"):
+        front = f"---\nstatus: {status}\narea: {area}\nowns: [{', '.join(owns)}]\n---\n"
+        (self.root / rel).write_text(f"{front}\n# {title}\n\n{body}")
+
+    def test_the_design_page_groups_documents_by_area_and_shows_what_they_own(self):
+        self.design("docs/combat.md", "Combat", "systems", ["hits", "damage"])
+        self.run_site()
+        page = (self.root / "site" / "design.html").read_text()
+        self.assertIn("systems", page)
+        self.assertIn("Combat", page)
+        self.assertIn(">hits<", page)
+
+    def test_design_is_in_the_nav_of_every_page(self):
+        self.run_site()
+        for rel in ("index.html", "work.html", "docs/decisions/a.html"):
+            self.assertIn("design.html", (self.root / "site" / rel).read_text(), rel)
+
+    def test_open_questions_are_gathered_under_the_document_they_came_from(self):
+        self.design("docs/combat.md", "Combat", "systems", ["hits"],
+                    body="Lead.\n\n## Open questions\n\n- Does it scale?\n")
+        self.run_site()
+        for rel in ("index.html", "design.html"):
+            page = (self.root / "site" / rel).read_text()
+            self.assertIn("Does it scale?", page, rel)
+            self.assertIn("docs/combat.html", page, rel)
+
+    def test_the_gathered_section_drops_its_own_heading(self):
+        self.design("docs/combat.md", "Combat", "systems", ["hits"],
+                    body="## Open questions\n\n- Only this.\n")
+        self.run_site()
+        page = (self.root / "site" / "design.html").read_text()
+        self.assertEqual(page.count("Open questions"), 1)
+
+    def test_a_link_out_of_a_gathered_section_resolves_from_the_page_it_lands_on(self):
+        self.design("docs/other.md", "Other", "systems", ["x"])
+        self.design("docs/combat.md", "Combat", "systems", ["hits"],
+                    body="## Open questions\n\n- See [other](other.md).\n")
+        self.run_site()
+        page = (self.root / "site" / "design.html").read_text()
+        self.assertIn('href="docs/other.html"', page)
+
+    def test_a_corpus_with_no_open_questions_still_builds_a_design_page(self):
+        self.design("docs/combat.md", "Combat", "systems", ["hits"])
+        self.run_site()
+        page = (self.root / "site" / "design.html").read_text()
+        self.assertNotIn("Open questions", page)
+        self.assertIn("Combat", page)
 
     def test_a_rebuild_does_not_leave_a_deleted_page_behind(self):
         self.run_site()

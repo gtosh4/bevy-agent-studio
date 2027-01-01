@@ -84,8 +84,15 @@ class Renderer:
 
     # -- entry -------------------------------------------------------------
 
-    def run(self, start: int = 0) -> str:
-        return self._blocks(start, len(self.lines), "")
+    def run(self, start: int = 0, end: int | None = None) -> str:
+        """Render lines `start` to `end`, keeping the whole text for line numbers.
+
+        A view that gathers one section out of many documents renders a slice
+        rather than a file, and an error in it still has to name the line the
+        author would edit -- so the slice is a range over the full text, never a
+        substring parsed on its own.
+        """
+        return self._blocks(start, len(self.lines) if end is None else end, "")
 
     def anchor(self, title: str) -> str:
         base = slug(title)
@@ -232,6 +239,14 @@ class Renderer:
         out.append(f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>")
         return j
 
+    @staticmethod
+    def _opens_block(line: str) -> bool:
+        """Whether a line under a list marker starts something of its own."""
+        if BULLET.match(line) or ORDERED.match(line):
+            return True
+        bare = line.lstrip()
+        return bare.startswith(("```", "~~~", ">", "#", "|", ":::"))
+
     def _quote(self, i, end, strip, line, out):
         if not QUOTE.match(line):
             return None
@@ -286,8 +301,27 @@ class Renderer:
         parts = []
         for item in items:
             first, rest = item[0], [r for r in item[1:]]
+            # Lazy continuation: lines sitting directly under the marker with no
+            # blank line between them are the rest of the same sentence, not a
+            # second paragraph. Rendering them as a block splits a bullet mid
+            # clause, which is how every multi-line item in this corpus is
+            # written, so the run is folded back into the item's own text.
+            lead = []
+            while rest and rest[0].strip() and not self._opens_block(rest[0]):
+                lead.append(rest.pop(0).strip())
+            if lead:
+                first = " ".join([first.rstrip(), *lead])
             inner = ""
             if any(r.strip() for r in rest):
+                # The item's own content is indented under its marker, and a
+                # fence or table only reads as one at the start of a line, so
+                # the block is dedented before it is rendered on its own. The
+                # dedent is common to the whole item, which keeps a nested
+                # list's relative indentation intact.
+                pad = min(
+                    (len(r) - len(r.lstrip()) for r in rest if r.strip()), default=0
+                )
+                rest = [r[pad:] if r.strip() else r for r in rest]
                 sub = Renderer("\n".join(rest), self.rel, self.resolve)
                 sub._seen = self._seen
                 inner = sub.run()

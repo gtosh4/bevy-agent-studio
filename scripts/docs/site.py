@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "mcp" / "markdown-o
 from markup import MarkupError, Renderer  # noqa: E402
 from server import parse_document  # noqa: E402
 from views import (  # noqa: E402
-    Doc, badges, budget_table, chips, decision_list, esc, related,
+    Doc, badges, budget_table, chips, decision_list, design_board, esc, related,
     stage_ladder, tag_cloud, work_board,
 )
 
@@ -42,12 +42,22 @@ from views import (  # noqa: E402
 # definitions are deliberately not: they are prompts, read by the model that
 # loads them, and a styled copy would be a second place they appear to live.
 ROOTS = ["docs", "work", "research"]
-SECTIONS = [
-    ("decisions", "Decisions", "What was decided, when, and what it cost."),
-    ("work", "Work", "The backlog, in lifecycle order."),
-    ("research", "Research", "Evidence gathered before building."),
-    ("docs", "Design", "What the project is."),
-]
+
+# Nav order, and the lead each index page carries. Design comes first because a
+# reader who has not seen the project before needs what it is before what was
+# decided about it.
+SECTIONS = {
+    "design": ("Design", "What the project is, and what is still open about it."),
+    "decisions": ("Decisions", "What was decided, when, and what it cost."),
+    "work": ("Work", "The backlog, in lifecycle order."),
+    "research": ("Research", "Evidence gathered before building."),
+}
+
+# Design docs may gather their risks under this heading. The site collects every
+# one into a single page, because "what is still undecided" is the question a
+# person browsing a young project actually has, and the alternative -- a
+# hand-written open-questions.md -- is a second copy that goes stale silently.
+QUESTIONS = "open questions"
 
 
 def collect(root: Path, cfg: dict) -> list[Doc]:
@@ -64,6 +74,7 @@ def collect(root: Path, cfg: dict) -> list[Doc]:
             start = (heads[0]["line"] - 1) if heads else 0
             doc = Doc(path, rel, front, start)
             doc.heading = heads[0]["title"] if heads else ""
+            doc.headings = heads
             docs.append(doc)
     readme = root / "README.md"
     if readme.is_file():
@@ -73,9 +84,14 @@ def collect(root: Path, cfg: dict) -> list[Doc]:
     return docs
 
 
-def linker(doc: Doc, known: dict[str, Doc]):
-    """Resolve one document's hrefs, failing on a corpus link that is dead."""
-    depth = doc.rel.count("/")
+def linker(doc: Doc, known: dict[str, Doc], depth: int | None = None):
+    """Resolve one document's hrefs, failing on a corpus link that is dead.
+
+    `depth` overrides the document's own: a gathered view renders sections from
+    several documents onto one page, and a link out of that section is relative
+    to the page it lands on, not the file it came from.
+    """
+    depth = doc.rel.count("/") if depth is None else depth
     up = "../" * depth
 
     def resolve(href: str, lineno: int) -> str:
@@ -101,9 +117,7 @@ def page(doc: Doc, body: str, toc: str, cfg: dict, extra: str = "") -> str:
     depth = doc.rel.count("/")
     up = "../" * depth
     nav = "".join(
-        f'<a href="{up}{slug}.html">{esc(label)}</a>'
-        for slug, label, _ in SECTIONS
-        if slug != "docs"
+        f'<a href="{up}{slug}.html">{esc(label)}</a>' for slug, (label, _) in SECTIONS.items()
     )
     # Every page that has a source offers it, because the Markdown is the thing
     # to edit and a reader who wants to fix a sentence should not have to guess
@@ -168,6 +182,36 @@ def render_doc(doc: Doc, known: dict[str, Doc], corpus: list[Doc], cfg: dict) ->
     return page(doc, body, toc_of(r.headings), cfg, extra)
 
 
+def section_of(doc: Doc, title: str) -> tuple[int, int] | None:
+    """The line range of a top-level section, by title, case-insensitively."""
+    for head in doc.headings:
+        if head.get("level") == 2 and str(head.get("title", "")).strip().lower() == title:
+            return head["line"], head["end"]
+    return None
+
+
+def gathered(docs: list[Doc], title: str, known: dict[str, Doc], depth: int = 0) -> str:
+    """One section, rendered out of every document that has it, under its source.
+
+    The source link is not decoration: a gathered view is read and then acted
+    on, and the action is always editing the document the text came from.
+    """
+    out = []
+    up = "../" * depth
+    for doc in docs:
+        span = section_of(doc, title)
+        if not span:
+            continue
+        start, end = span
+        text = doc.path.read_text(encoding="utf-8")
+        body = Renderer(text, doc.rel, linker(doc, known, depth)).run(start, end)
+        out.append(
+            f'<section class="gathered"><h3><a href="{up}{esc(doc.url)}">{esc(doc.name)}</a></h3>'
+            f"{body}</section>"
+        )
+    return "".join(out)
+
+
 def index_page(name: str, title: str, lead: str, body: str, cfg: dict) -> str:
     doc = Doc(Path(name), f"{name}.md", {}, 0)
     doc.heading = title
@@ -190,29 +234,56 @@ def build(root: Path, out: Path, check: bool) -> int:
         reverse=True,
     )
     work = [d for d in corpus if d.rel.startswith("work/") and d.kind]
+    # The README is a design document: for a project whose design lives in
+    # several files it is the entry to them, and for one whose design is a
+    # README it is all of them. Leaving it out gives a toolkit an empty Design
+    # page that reads as "not written yet" when it is in fact written.
+    design = [
+        d for d in corpus
+        if d.rel == "README.md"
+        or (d.rel.startswith("docs/") and not d.rel.startswith("docs/decisions/"))
+    ]
     pages: dict[str, str] = {}
     for doc in corpus:
         pages[doc.url] = render_doc(doc, known, corpus, cfg)
 
     ladder = stage_ladder(str(cfg.get("stage") or ""))
+    questions = gathered(design, QUESTIONS, known)
+    # The index answers "where is this project" in the order a person asks it:
+    # how far along, what it is, what is still open, what is in flight, what was
+    # settled, what is at its limit. A young project has no decisions yet and
+    # the first two sections carry the page; a mature one inverts that. Both
+    # read as the same page because nothing here is conditional on there being
+    # something to show.
     pages["index.html"] = index_page(
         "index", cfg["title"],
-        "Decisions, backlog and evidence for this project, generated from the corpus.",
+        "Design, decisions, backlog and evidence for this project, generated from the corpus.",
         ladder
+        + f"<h2>The design</h2>{design_board(design)}"
+        + (f'<h2>Still open</h2><p class="lead">Risks the design has not settled, '
+           f'gathered from every document that lists them.</p>{questions}' if questions else "")
         + f"<h2>Open work</h2>{work_board(work)}"
-        + f"<h2>Recent decisions</h2>{decision_list(decisions[:8])}"
-        + f"<h2>Areas decided</h2>{tag_cloud(corpus)}"
+        + (f"<h2>Recent decisions</h2>{decision_list(decisions[:8])}" if decisions else "")
+        + (f"<h2>Areas decided</h2>{tag_cloud(corpus)}" if decisions else "")
         + f"<h2>Ceilings</h2>{budget_table(root)}",
         cfg,
     )
+    pages["design.html"] = index_page(
+        "design", *SECTIONS["design"],
+        design_board(design)
+        + (f'<h2 id="open-questions">Open questions</h2>{questions}' if questions else ""),
+        cfg,
+    )
     pages["decisions.html"] = index_page(
-        "decisions", "Decisions", SECTIONS[0][2],
+        "decisions", *SECTIONS["decisions"],
         tag_cloud(corpus) + decision_list(decisions), cfg,
     )
-    pages["work.html"] = index_page("work", "Work", SECTIONS[1][2], ladder + work_board(work), cfg)
+    pages["work.html"] = index_page(
+        "work", *SECTIONS["work"], ladder + work_board(work), cfg
+    )
     research = [d for d in corpus if d.rel.startswith("research/")]
     pages["research.html"] = index_page(
-        "research", "Research", SECTIONS[2][2],
+        "research", *SECTIONS["research"],
         "<ul class='cards'>"
         + "".join(f'<li><a href="{esc(d.url)}">{esc(d.name)}</a></li>'
                   for d in sorted(research, key=lambda d: d.name))

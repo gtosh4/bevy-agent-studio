@@ -49,7 +49,10 @@ class Doc:
         self.track = str(front.get("track") or "")
         self.date = str(front.get("date") or "")
         self.title = str(front.get("title") or "")
+        self.owns = [str(t) for t in (front.get("owns") or [])]
+        self.area = str(front.get("area") or "")
         self.heading = ""
+        self.headings: list[dict] = []
 
     @property
     def name(self) -> str:
@@ -206,6 +209,40 @@ def work_board(items: list[Doc], depth: int = 0) -> str:
             f"<ul>{rows}</ul></section>"
         )
     return f'<div class="grid grid-cards">{"".join(cols)}</div>'
+
+
+def design_board(docs: list[Doc], depth: int = 0) -> str:
+    """Design documents grouped by area, each showing what it owns.
+
+    `owns` is already the corpus's only routing table -- the skill forbids a
+    prose list of which doc covers what, because a second copy drifts. This is
+    that table rendered rather than written, so it cannot drift: a reader asking
+    "what is this project" gets the answer the corpus already maintains.
+    """
+    if not docs:
+        return "<p>No design documents yet.</p>"
+    by_area: dict[str, list[Doc]] = collections.defaultdict(list)
+    for d in docs:
+        by_area[d.area or "overview"].append(d)
+    up = "../" * depth
+    out = []
+    for area in sorted(by_area):
+        rows = []
+        for d in sorted(by_area[area], key=lambda d: d.name):
+            owns = "".join(f'<span class="own">{esc(t)}</span>' for t in sorted(d.owns))
+            draft = (
+                f'<span class="badge badge-{esc(d.status)}">{esc(d.status)}</span>'
+                if d.status and d.status != "living" else ""
+            )
+            rows.append(
+                f'<li><a href="{up}{esc(d.url)}">{esc(d.name)}</a>{draft}'
+                f'<span class="owns">{owns}</span></li>'
+            )
+        out.append(
+            f'<section class="cell"><h4>{esc(area)}<span class="count">{len(by_area[area])}</span></h4>'
+            f'<ul>{"".join(rows)}</ul></section>'
+        )
+    return f'<div class="grid grid-cards">{"".join(out)}</div>'
 
 
 def budget_table(root: Path) -> str:

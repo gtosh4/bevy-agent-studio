@@ -104,6 +104,12 @@ exempt: [length]                             # optional, only `length` and `owns
   and are rebuilt, never edited or merged.
 - Cite by heading, not by number: ``*Hit resolution* in `combat.md` ``. Section numbers rot and
   do not survive a split.
+- **`## Open questions` is gathered by the site.** Every design doc may carry one, and
+  `scripts/docs/site.py` collects them all onto the index and the Design page under the document
+  each came from. Write each as a risk with what would settle it — `*Settled by:* a sweep over
+  the resolver` — because the gathered page is the first thing a person browsing the project
+  reads, and a question with no test attached is a worry rather than a risk. Never hand-maintain
+  a separate open-questions file: the view is generated and a second copy goes stale in silence.
 
 ## Decisions
 
