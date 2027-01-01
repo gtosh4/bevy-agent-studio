@@ -176,14 +176,21 @@ docs-test:
     python3 tests/test_budget.py -q
     python3 tests/test_crates.py -q
     python3 tests/test_site.py -q
+    python3 tests/test_template_scope.py -q
 
 # Prove the MCP server answers over stdio the way a client will call it.
 mcp-check:
     scripts/docs/mcp_check.py
 
 # Prove the scaffold still produces a repo that builds, tests and passes its gate.
-template-test:
-    tests/test_template.sh
+#
+# Two tiers, chosen from what changed rather than from a flag: instantiating the
+# scaffold and checking its shape takes a second, building and running it takes
+# four minutes, and a documentation edit cannot affect the second. The rule
+# fails safe -- an unrecognised path builds. `just template-test --all` forces.
+
+template-test *args:
+    tests/test_template.sh {{args}}
 
 # Interactive shell in the container. Add --gpu for the real GPU.
 shell *args:

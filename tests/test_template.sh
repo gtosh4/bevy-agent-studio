@@ -15,6 +15,60 @@ TOOLKIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
+# Two tiers. The cheap one instantiates the scaffold and checks its shape in a
+# few seconds; the cargo one builds and runs it, and is four minutes of CPU.
+#
+# Which tier runs is decided from what changed rather than from a flag someone
+# has to remember, and it fails safe: the cargo tier is skipped only when every
+# changed path is on the list below, so an unrecognised path builds. A rule that
+# has to be invoked is a rule that is not in force when it matters.
+#
+#   --all       build regardless (what to use when in doubt)
+#   --no-cargo  skip regardless
+#   --dry-run   print the decision and exit, which is how it is tested
+#
+# $TEMPLATE_CHANGED overrides the path list, for the same reason: a rule that
+# silently under-tests is worse than no rule, so this one is exercised directly
+# rather than trusted.
+CORPUS_ONLY='^(docs|work|research|skills|agents|evals|mcp|\.github)/|^scripts/docs/|^README\.md$|^tests/test_(site|docs_check|evals|crates|bevy_facts)\.py$|^budgets\.toml$'
+
+force="" dry=""
+for arg in "$@"; do
+    case "$arg" in
+        --all) force=yes ;;
+        --no-cargo) force=no ;;
+        --dry-run) dry=yes ;;
+        *) echo "usage: ${BASH_SOURCE[0]##*/} [--all|--no-cargo] [--dry-run]" >&2; exit 2 ;;
+    esac
+done
+
+changed_paths() {
+    if [[ -n ${TEMPLATE_CHANGED+x} ]]; then printf '%s\n' "$TEMPLATE_CHANGED"; return; fi
+    git -C "$TOOLKIT" status --porcelain 2>/dev/null | cut -c4- | tr ' ' '\n'
+    # Committed but unpushed work is part of what this run is vouching for.
+    if git -C "$TOOLKIT" rev-parse --verify --quiet origin/main >/dev/null; then
+        git -C "$TOOLKIT" diff --name-only origin/main...HEAD 2>/dev/null
+    fi
+}
+
+decide_cargo() {
+    [[ -n $force ]] && { [[ $force == yes ]] && echo 1 || echo 0; return; }
+    local paths
+    paths="$(changed_paths | grep -v '^$' | sort -u)" || true
+    # Nothing changed, or no git at all: nothing to reason from, so build.
+    [[ -z $paths ]] && { echo 1; return; }
+    if grep -qvE "$CORPUS_ONLY" <<<"$paths"; then echo 1; else echo 0; fi
+}
+
+RUN_CARGO="$(decide_cargo)"
+if [[ -n $dry ]]; then echo "cargo=$RUN_CARGO"; exit 0; fi
+if [[ $RUN_CARGO == 1 ]]; then
+    printf '== building the scaffold as well as instantiating it\n' >&2
+else
+    printf '== corpus-only change: skipping the cargo steps (--all to force)\n' >&2
+    changed_paths | grep -v '^$' | sort -u | sed 's/^/     /' >&2
+fi
+
 # Share the toolkit's build cache: this test is about the scaffold's shape, and
 # compiling Bevy from scratch to learn that would make it too slow to run.
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$TOOLKIT/target}"
@@ -58,6 +112,7 @@ check_kind() {
     # conditions resolve against sections the game actually writes, and the hash is
     # the same twice. It is also the step that found that the template shipped no
     # `scenarios` recipe at all.
+    if [[ $RUN_CARGO == 1 ]]; then
     step "$kind: the scaffold's own scenario runs, blesses and then passes"
     (
         cd "$GAME"
@@ -67,6 +122,7 @@ check_kind() {
         "$TOOLKIT/scripts/test/scenarios.py" --dir scenarios -- \
             "$CARGO_TARGET_DIR/debug/game" | tail -2
     )
+    fi
 
     step "$kind: the MCP server starts from the game repo's own config"
     python3 - "$GAME" <<'PY'
@@ -108,6 +164,7 @@ PY
     grep -q "stage-now" "$GAME/site/index.html" \
         || { echo "$kind: site has no stage ladder" >&2; exit 1; }
 
+    if [[ $RUN_CARGO == 1 ]]; then
     step "$kind: it compiles and its tests pass"
     (cd "$GAME" && cargo test --workspace --quiet)
 
@@ -120,6 +177,7 @@ PY
     (cd "$GAME" && cargo check --workspace --features agent --quiet)
     (cd "$GAME" && cargo check --workspace --features scenario --quiet)
     (cd "$GAME" && cargo check --workspace --features "agent scenario" --quiet)
+    fi
 
     step "$kind: every toolkit path the template names exists"
     python3 - "$GAME" <<'PY'
@@ -181,4 +239,8 @@ for kind in 2d 3d; do
     check_kind "$kind"
 done
 
-printf '\nTEMPLATE ok\n' >&2
+if [[ $RUN_CARGO == 1 ]]; then
+    printf '\nTEMPLATE ok (shape and build)\n' >&2
+else
+    printf '\nTEMPLATE ok (shape only; --all to build)\n' >&2
+fi

@@ -52,6 +52,7 @@ jobs:
           python3 tests/test_budget.py -q
           python3 tests/test_crates.py -q
           python3 tests/test_site.py -q
+          python3 tests/test_template_scope.py -q
 
       # Renders every page and writes nothing. Catches Markdown the site
       # generator will not guess at, and a link to a document that is not
